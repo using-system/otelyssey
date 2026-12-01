@@ -339,12 +339,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/ollygarden/opentelemetry-agent-skills.git",
-        "ref": "v1.0.0",
-        "sha": "ea1a9401c449a43e319a634030bea66390173dff"
+        "ref": "v1.1.0",
+        "sha": "7629532a1735e960018220734069a149d6840516"
       },
       "strict": true,
       "description": "Vendor-neutral OpenTelemetry skills for AI coding agents, grounded in upstream sources: SDK setup per language, the Collector and OCB, OTTL, declarative configuration, semantic conventions, upgrades and migrations.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "instrumentation",
       "keywords": [
         "opentelemetry",
@@ -390,12 +390,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/omarmhaimdat/pepe.git",
-        "ref": "v0.60.0",
-        "sha": "cbed09c4f775e260f38a539ed7aedfe045ba5470"
+        "ref": "v0.61.0",
+        "sha": "05842380a1a20ba137dbb23ea5208c7e788ebbe5"
       },
       "strict": true,
       "description": "Find why an HTTP endpoint is slow and prove a fix: ping it by phase, load-test it, see which operation inside the service the time goes to (from its OpenTelemetry spans), and compare before and after. A skill and pepe's MCP server, under guardrails.",
-      "version": "0.60.0",
+      "version": "0.61.0",
       "category": "observability",
       "keywords": [
         "http",
@@ -418,12 +418,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DataDog/pup.git",
-        "ref": "v2.7.3",
-        "sha": "6c33da656230132834c7294c5a00de2ac3ebdbf1"
+        "ref": "v2.7.5",
+        "sha": "ef988df597fca9db4ff1674980f836866b9cc25f"
       },
       "strict": true,
       "description": "Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agents for monitoring, logs, APM, security, and infrastructure.",
-      "version": "2.7.3",
+      "version": "2.7.5",
       "category": "backend",
       "keywords": [
         "datadog",

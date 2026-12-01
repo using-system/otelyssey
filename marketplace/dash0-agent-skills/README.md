@@ -9,7 +9,7 @@ OpenTelemetry skills and reference documentation for AI coding assistants
 - License: Apache-2.0
 - Keywords: `otel`, `opentelemetry`, `observability`, `o11y`, `instrumentation`, `monitoring`, `ai-agent`, `skills`, `agentic`, `engineering`, `developer`, `coding`, `productivity`
 - Homepage: <https://github.com/dash0hq/agent-skills>
-- Stars 103, forks 18, watchers 0 (refreshed 2026-11-30T13:48:40Z)
+- Stars 104, forks 18, watchers 0 (refreshed 2026-12-01T21:14:03Z)
 
 ## Install
 
