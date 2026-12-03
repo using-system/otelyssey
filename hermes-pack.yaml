@@ -34,7 +34,7 @@ plugins:
     subdir: "plugins/otel-instrumentation-skills"
     ref: "35867cc385c339da1969d5c1f49818076ea75f5e"
   - repo: omarmhaimdat/pepe
-    ref: "05842380a1a20ba137dbb23ea5208c7e788ebbe5"
+    ref: "0d475315698687bf358ad8d99a3709087a1e3eb2"
   - repo: DataDog/pup
     ref: "ef988df597fca9db4ff1674980f836866b9cc25f"
   - repo: respanai/respan
@@ -43,7 +43,7 @@ plugins:
   - repo: latent-sre/save-toolkit
     ref: "c7f0a315c4d9aa0b0e33baf185f30ea1f31a1fb5"
   - repo: getsentry/agent-plugin
-    ref: "2eee4ec823972c222aae89c9213c64c056b64048"
+    ref: "a6b5dffbe228a87593c4678864f1c6e5a2bef085"
   - repo: SigNoz/agent-skills
     subdir: "plugins/signoz"
     ref: "4c157bbe3f27479a2a1ed563a82e7d4ecd8a605b"

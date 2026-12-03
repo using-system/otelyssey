@@ -390,12 +390,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/omarmhaimdat/pepe.git",
-        "ref": "v0.61.0",
-        "sha": "05842380a1a20ba137dbb23ea5208c7e788ebbe5"
+        "ref": "v0.61.1",
+        "sha": "0d475315698687bf358ad8d99a3709087a1e3eb2"
       },
       "strict": true,
       "description": "Find why an HTTP endpoint is slow and prove a fix: ping it by phase, load-test it, see which operation inside the service the time goes to (from its OpenTelemetry spans), and compare before and after. A skill and pepe's MCP server, under guardrails.",
-      "version": "0.61.0",
+      "version": "0.61.1",
       "category": "observability",
       "keywords": [
         "http",
@@ -501,12 +501,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/getsentry/agent-plugin.git",
-        "ref": "v1.4.6",
-        "sha": "2eee4ec823972c222aae89c9213c64c056b64048"
+        "ref": "v1.4.8",
+        "sha": "a6b5dffbe228a87593c4678864f1c6e5a2bef085"
       },
       "strict": true,
       "description": "Set up Sentry, debug production issues, and configure application monitoring.",
-      "version": "1.4.6",
+      "version": "1.4.8",
       "category": "backend",
       "keywords": [
         "sentry",

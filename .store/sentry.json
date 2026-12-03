@@ -6,9 +6,9 @@
   ],
   "repository": "getsentry/agent-plugin",
   "path": "",
-  "ref": "v1.4.6",
-  "sha": "2eee4ec823972c222aae89c9213c64c056b64048",
-  "version": "1.4.6",
+  "ref": "v1.4.8",
+  "sha": "a6b5dffbe228a87593c4678864f1c6e5a2bef085",
+  "version": "1.4.8",
   "author": {
     "name": "Sentry",
     "url": "https://sentry.io"

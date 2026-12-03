@@ -9,7 +9,7 @@ Vendor-neutral OpenTelemetry skills for AI coding agents, grounded in upstream s
 - License: Apache-2.0
 - Keywords: `opentelemetry`, `otel`, `observability`, `collector`, `semantic-conventions`, `skills`
 - Homepage: <https://github.com/ollygarden/opentelemetry-agent-skills>
-- Stars 126, forks 14, watchers 2 (refreshed 2026-11-18T11:49:10Z)
+- Stars 127, forks 14, watchers 2 (refreshed 2026-12-03T02:26:30Z)
 
 ## Install
 
