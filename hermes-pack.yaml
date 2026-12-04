@@ -32,11 +32,11 @@ plugins:
     ref: "7629532a1735e960018220734069a149d6840516"
   - repo: rknightion/otel-instrumentation-skills
     subdir: "plugins/otel-instrumentation-skills"
-    ref: "35867cc385c339da1969d5c1f49818076ea75f5e"
+    ref: "5f1309e3692be595f0b12af79650eef8655809d8"
   - repo: omarmhaimdat/pepe
     ref: "0d475315698687bf358ad8d99a3709087a1e3eb2"
   - repo: DataDog/pup
-    ref: "ef988df597fca9db4ff1674980f836866b9cc25f"
+    ref: "dc9090714bf2201f6656427f5046d2f184178c89"
   - repo: respanai/respan
     subdir: "chatgpt-plugin"
     ref: "cc9a1e326b8191ff32c99bce2d8425d10867ba1f"

@@ -368,11 +368,11 @@
         "url": "https://github.com/rknightion/otel-instrumentation-skills.git",
         "path": "plugins/otel-instrumentation-skills",
         "ref": "main",
-        "sha": "35867cc385c339da1969d5c1f49818076ea75f5e"
+        "sha": "5f1309e3692be595f0b12af79650eef8655809d8"
       },
       "strict": true,
       "description": "OpenTelemetry signal quality with durable workflows and fresh, version-correct upstream evidence.",
-      "version": "3.0.0",
+      "version": "3.0.2",
       "category": "instrumentation",
       "keywords": [
         "opentelemetry",
@@ -418,12 +418,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DataDog/pup.git",
-        "ref": "v2.7.5",
-        "sha": "ef988df597fca9db4ff1674980f836866b9cc25f"
+        "ref": "v3.0.0",
+        "sha": "dc9090714bf2201f6656427f5046d2f184178c89"
       },
       "strict": true,
       "description": "Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agents for monitoring, logs, APM, security, and infrastructure.",
-      "version": "2.7.5",
+      "version": "3.0.0",
       "category": "backend",
       "keywords": [
         "datadog",
