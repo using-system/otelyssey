@@ -9,7 +9,7 @@ For Grafana Cloud: a hosted MCP server with OAuth sign-in for dashboards, metric
 - License: Apache-2.0
 - Keywords: `grafana`, `mcp`, `cloud`, `observability`, `dashboards`, `prometheus`, `loki`, `tempo`, `alerting`, `incidents`, `oncall`, `monitoring`
 - Homepage: <https://github.com/grafana/ai-marketplace/tree/main/plugins/grafana-cloud-mcp>
-- Stars 21, forks 7, watchers 1 (refreshed 2026-12-04T04:23:48Z)
+- Stars 21, forks 8, watchers 1 (refreshed 2026-12-05T12:03:30Z)
 
 ## Install
 

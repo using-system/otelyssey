@@ -9,7 +9,7 @@ For self-hosted Grafana, or any Grafana with a service-account token: dashboards
 - License: Apache-2.0
 - Keywords: `grafana`, `mcp`, `observability`, `dashboards`, `prometheus`, `loki`, `alerting`, `incidents`, `oncall`, `monitoring`
 - Homepage: <https://github.com/grafana/ai-marketplace/tree/main/plugins/grafana-mcp>
-- Stars 21, forks 7, watchers 1 (refreshed 2026-12-04T04:23:48Z)
+- Stars 21, forks 8, watchers 1 (refreshed 2026-12-05T12:03:30Z)
 
 ## Install
 
