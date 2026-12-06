@@ -180,7 +180,7 @@
     {
       "name": "langwatch",
       "description": "Records which repository and branch each coding-agent session worked in, and teaches the agent to read its own traces back from LangWatch.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "keywords": [
         "langwatch",
         "observability",
@@ -195,8 +195,8 @@
       "source": {
         "source": "url",
         "url": "https://github.com/langwatch/agent-plugin.git",
-        "ref": "v1.2.0",
-        "sha": "5ca4f7addc97fd2bb8cfdfe3f086fc7c5407b88d"
+        "ref": "v1.2.1",
+        "sha": "c596ffdf1f595548a82c3a37e41936ddb513f370"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -414,7 +414,7 @@
     {
       "name": "pepe",
       "description": "Find why an HTTP endpoint is slow and prove a fix: ping it by phase, load-test it, see which operation inside the service the time goes to (from its OpenTelemetry spans), and compare before and after. A skill and pepe's MCP server, under guardrails.",
-      "version": "0.61.1",
+      "version": "0.62.0",
       "keywords": [
         "http",
         "load-testing",
@@ -431,8 +431,8 @@
       "source": {
         "source": "url",
         "url": "https://github.com/omarmhaimdat/pepe.git",
-        "ref": "v0.61.1",
-        "sha": "0d475315698687bf358ad8d99a3709087a1e3eb2"
+        "ref": "v0.62.0",
+        "sha": "06ea225e59e691e221c6264986d8f5c662849c8a"
       },
       "policy": {
         "installation": "AVAILABLE",
