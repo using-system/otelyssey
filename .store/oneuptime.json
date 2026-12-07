@@ -8,8 +8,8 @@
   "repository": "OneUptime/oneuptime-agent-plugin",
   "path": "",
   "ref": "main",
-  "sha": "cfe2ead0cb82c8ef31cd8e7fa7ff6b0904e8f68c",
-  "version": "17.3.0",
+  "sha": "9e5f289d6d22a1f75643780abfe2868005c2bcb0",
+  "version": "18.4.0",
   "author": {
     "name": "OneUptime",
     "email": "support@oneuptime.com",

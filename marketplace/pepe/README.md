@@ -4,7 +4,7 @@ Find why an HTTP endpoint is slow and prove a fix: ping it by phase, load-test i
 
 - Repository: [omarmhaimdat/pepe](https://github.com/omarmhaimdat/pepe), the plugin at the root of it
 - Categories: `observability`, `instrumentation`
-- Version: 0.62.0 (`v0.62.0`, commit `06ea225e59e6`)
+- Version: 0.64.0 (`v0.64.0`, commit `bb4ef4ea2557`)
 - Author: [Omar Mhaimdat](https://github.com/omarmhaimdat)
 - License: MIT
 - Keywords: `http`, `load-testing`, `latency`, `performance`, `opentelemetry`, `benchmark`, `mcp`
@@ -60,28 +60,28 @@ Hermes Agent:
 
 ```text
 hermes plugins pack install https://raw.githubusercontent.com/using-system/otelyssey/main/hermes-pack.yaml
-hermes plugins install omarmhaimdat/pepe --ref 06ea225e59e691e221c6264986d8f5c662849c8a
+hermes plugins install omarmhaimdat/pepe --ref bb4ef4ea25571e7edbfa20a788969eaf916160e2
 hermes plugins enable pepe
 ```
 
 OpenClaw:
 
 ```text
-git clone https://github.com/omarmhaimdat/pepe && git -C pepe checkout 06ea225e59e691e221c6264986d8f5c662849c8a
+git clone https://github.com/omarmhaimdat/pepe && git -C pepe checkout bb4ef4ea25571e7edbfa20a788969eaf916160e2
 openclaw plugins install ./pepe --force --accept-capabilities
 ```
 
 Mistral Vibe:
 
 ```text
-git clone https://github.com/omarmhaimdat/pepe && git -C pepe checkout 06ea225e59e691e221c6264986d8f5c662849c8a
+git clone https://github.com/omarmhaimdat/pepe && git -C pepe checkout bb4ef4ea25571e7edbfa20a788969eaf916160e2
 mkdir -p ~/.vibe/plugins/pepe && cp -r ./pepe/. ~/.vibe/plugins/pepe
 ```
 
 OpenCode:
 
 ```text
-git clone https://github.com/omarmhaimdat/pepe ~/.opencode-plugins/pepe && git -C ~/.opencode-plugins/pepe checkout 06ea225e59e691e221c6264986d8f5c662849c8a
+git clone https://github.com/omarmhaimdat/pepe ~/.opencode-plugins/pepe && git -C ~/.opencode-plugins/pepe checkout bb4ef4ea25571e7edbfa20a788969eaf916160e2
 ```
 
 Then merge into `~/.config/opencode/opencode.json`:

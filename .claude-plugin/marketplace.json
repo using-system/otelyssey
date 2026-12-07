@@ -311,11 +311,11 @@
         "source": "url",
         "url": "https://github.com/OneUptime/oneuptime-agent-plugin.git",
         "ref": "main",
-        "sha": "cfe2ead0cb82c8ef31cd8e7fa7ff6b0904e8f68c"
+        "sha": "9e5f289d6d22a1f75643780abfe2868005c2bcb0"
       },
       "strict": true,
       "description": "Work with your OneUptime project from your coding agent: investigate and respond to incidents and alerts, check monitors and status pages, and query logs, metrics and traces.",
-      "version": "17.3.0",
+      "version": "18.4.0",
       "category": "backend",
       "keywords": [
         "incident management",
@@ -390,12 +390,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/omarmhaimdat/pepe.git",
-        "ref": "v0.62.0",
-        "sha": "06ea225e59e691e221c6264986d8f5c662849c8a"
+        "ref": "v0.64.0",
+        "sha": "bb4ef4ea25571e7edbfa20a788969eaf916160e2"
       },
       "strict": true,
       "description": "Find why an HTTP endpoint is slow and prove a fix: ping it by phase, load-test it, see which operation inside the service the time goes to (from its OpenTelemetry spans), and compare before and after. A skill and pepe's MCP server, under guardrails.",
-      "version": "0.62.0",
+      "version": "0.64.0",
       "category": "observability",
       "keywords": [
         "http",

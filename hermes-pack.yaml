@@ -27,14 +27,14 @@ plugins:
     subdir: "marketplace/oddyssey"
     ref: "bad606e2031e644dc72b38d17c8282c5f0b292a0"
   - repo: OneUptime/oneuptime-agent-plugin
-    ref: "cfe2ead0cb82c8ef31cd8e7fa7ff6b0904e8f68c"
+    ref: "9e5f289d6d22a1f75643780abfe2868005c2bcb0"
   - repo: ollygarden/opentelemetry-agent-skills
     ref: "7629532a1735e960018220734069a149d6840516"
   - repo: rknightion/otel-instrumentation-skills
     subdir: "plugins/otel-instrumentation-skills"
     ref: "5f1309e3692be595f0b12af79650eef8655809d8"
   - repo: omarmhaimdat/pepe
-    ref: "06ea225e59e691e221c6264986d8f5c662849c8a"
+    ref: "bb4ef4ea25571e7edbfa20a788969eaf916160e2"
   - repo: DataDog/pup
     ref: "79e996246ff6b5a471a8399d3cd3b79a73ab425e"
   - repo: respanai/respan
