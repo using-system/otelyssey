@@ -36,7 +36,7 @@ plugins:
   - repo: omarmhaimdat/pepe
     ref: "bb4ef4ea25571e7edbfa20a788969eaf916160e2"
   - repo: DataDog/pup
-    ref: "79e996246ff6b5a471a8399d3cd3b79a73ab425e"
+    ref: "5055f1315636607724c1a6004727a49da45ef3e0"
   - repo: respanai/respan
     subdir: "chatgpt-plugin"
     ref: "cc9a1e326b8191ff32c99bce2d8425d10867ba1f"
