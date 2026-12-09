@@ -180,7 +180,7 @@
     {
       "name": "langwatch",
       "description": "Records which repository and branch each coding-agent session worked in, and teaches the agent to read its own traces back from LangWatch.",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "keywords": [
         "langwatch",
         "observability",
@@ -195,8 +195,8 @@
       "source": {
         "source": "url",
         "url": "https://github.com/langwatch/agent-plugin.git",
-        "ref": "v1.2.1",
-        "sha": "c596ffdf1f595548a82c3a37e41936ddb513f370"
+        "ref": "v1.3.0",
+        "sha": "98f81b9217c1f393ba7b574e903feaad8cb100e8"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -328,7 +328,7 @@
     {
       "name": "oneuptime",
       "description": "Work with your OneUptime project from your coding agent: investigate and respond to incidents and alerts, check monitors and status pages, and query logs, metrics and traces.",
-      "version": "18.4.0",
+      "version": "18.5.0",
       "keywords": [
         "incident management",
         "monitoring",
@@ -347,7 +347,7 @@
         "source": "url",
         "url": "https://github.com/OneUptime/oneuptime-agent-plugin.git",
         "ref": "main",
-        "sha": "9e5f289d6d22a1f75643780abfe2868005c2bcb0"
+        "sha": "a76d259c6e5bb42c3a2f8599499d9d153d7e2a69"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -444,7 +444,7 @@
     {
       "name": "pup",
       "description": "Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agents for monitoring, logs, APM, security, and infrastructure.",
-      "version": "3.0.2",
+      "version": "3.0.4",
       "keywords": [
         "datadog",
         "monitoring",
@@ -461,8 +461,8 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DataDog/pup.git",
-        "ref": "v3.0.2",
-        "sha": "5055f1315636607724c1a6004727a49da45ef3e0"
+        "ref": "v3.0.4",
+        "sha": "6303cc94def2655a045059ab0b544284bdd3a281"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -560,7 +560,7 @@
     {
       "name": "signoz",
       "description": "Official SigNoz plugin for MCP setup, docs, queries, dashboards, and alerts",
-      "version": "2026.11.2600",
+      "version": "2026.12.900",
       "keywords": [
         "signoz",
         "opentelemetry",
@@ -579,7 +579,7 @@
         "url": "https://github.com/SigNoz/agent-skills.git",
         "path": "./plugins/signoz",
         "ref": "main",
-        "sha": "4c157bbe3f27479a2a1ed563a82e7d4ecd8a605b"
+        "sha": "15c8b55e24932a32a1cb73e0d1192482ec69c3ce"
       },
       "policy": {
         "installation": "AVAILABLE",

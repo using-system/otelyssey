@@ -4,7 +4,7 @@ Work with your OneUptime project from your coding agent: investigate and respond
 
 - Repository: [OneUptime/oneuptime-agent-plugin](https://github.com/OneUptime/oneuptime-agent-plugin), the plugin at the root of it
 - Categories: `backend`, `instrumentation`
-- Version: 18.4.0 (`main`, commit `9e5f289d6d22`)
+- Version: 18.5.0 (`main`, commit `a76d259c6e5b`)
 - Author: [OneUptime](https://oneuptime.com)
 - License: Apache-2.0
 - Keywords: `incident management`, `monitoring`, `status page`, `on-call`, `observability`, `alerts`, `logs`
@@ -60,28 +60,28 @@ Hermes Agent:
 
 ```text
 hermes plugins pack install https://raw.githubusercontent.com/using-system/otelyssey/main/hermes-pack.yaml
-hermes plugins install OneUptime/oneuptime-agent-plugin --ref 9e5f289d6d22a1f75643780abfe2868005c2bcb0
+hermes plugins install OneUptime/oneuptime-agent-plugin --ref a76d259c6e5bb42c3a2f8599499d9d153d7e2a69
 hermes plugins enable oneuptime
 ```
 
 OpenClaw:
 
 ```text
-git clone https://github.com/OneUptime/oneuptime-agent-plugin && git -C oneuptime-agent-plugin checkout 9e5f289d6d22a1f75643780abfe2868005c2bcb0
+git clone https://github.com/OneUptime/oneuptime-agent-plugin && git -C oneuptime-agent-plugin checkout a76d259c6e5bb42c3a2f8599499d9d153d7e2a69
 openclaw plugins install ./oneuptime-agent-plugin --force --accept-capabilities
 ```
 
 Mistral Vibe:
 
 ```text
-git clone https://github.com/OneUptime/oneuptime-agent-plugin && git -C oneuptime-agent-plugin checkout 9e5f289d6d22a1f75643780abfe2868005c2bcb0
+git clone https://github.com/OneUptime/oneuptime-agent-plugin && git -C oneuptime-agent-plugin checkout a76d259c6e5bb42c3a2f8599499d9d153d7e2a69
 mkdir -p ~/.vibe/plugins/oneuptime && cp -r ./oneuptime-agent-plugin/. ~/.vibe/plugins/oneuptime
 ```
 
 OpenCode:
 
 ```text
-git clone https://github.com/OneUptime/oneuptime-agent-plugin ~/.opencode-plugins/oneuptime && git -C ~/.opencode-plugins/oneuptime checkout 9e5f289d6d22a1f75643780abfe2868005c2bcb0
+git clone https://github.com/OneUptime/oneuptime-agent-plugin ~/.opencode-plugins/oneuptime && git -C ~/.opencode-plugins/oneuptime checkout a76d259c6e5bb42c3a2f8599499d9d153d7e2a69
 ```
 
 Then merge into `~/.config/opencode/opencode.json`:

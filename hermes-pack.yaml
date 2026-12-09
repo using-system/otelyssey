@@ -15,7 +15,7 @@ plugins:
     subdir: "kiro/grafana-mcp"
     ref: "77a6f1a277c35d3205dc34abf78d85e49ca5ccf1"
   - repo: langwatch/agent-plugin
-    ref: "c596ffdf1f595548a82c3a37e41936ddb513f370"
+    ref: "98f81b9217c1f393ba7b574e903feaad8cb100e8"
   - repo: LogPacer/logpacer-marketplace
     ref: "e1d62893fe420523e50eadecbd1d882adb795a67"
   - repo: BastiDood/skills
@@ -27,7 +27,7 @@ plugins:
     subdir: "marketplace/oddyssey"
     ref: "bad606e2031e644dc72b38d17c8282c5f0b292a0"
   - repo: OneUptime/oneuptime-agent-plugin
-    ref: "9e5f289d6d22a1f75643780abfe2868005c2bcb0"
+    ref: "a76d259c6e5bb42c3a2f8599499d9d153d7e2a69"
   - repo: ollygarden/opentelemetry-agent-skills
     ref: "7629532a1735e960018220734069a149d6840516"
   - repo: rknightion/otel-instrumentation-skills
@@ -36,7 +36,7 @@ plugins:
   - repo: omarmhaimdat/pepe
     ref: "bb4ef4ea25571e7edbfa20a788969eaf916160e2"
   - repo: DataDog/pup
-    ref: "5055f1315636607724c1a6004727a49da45ef3e0"
+    ref: "6303cc94def2655a045059ab0b544284bdd3a281"
   - repo: respanai/respan
     subdir: "chatgpt-plugin"
     ref: "cc9a1e326b8191ff32c99bce2d8425d10867ba1f"
@@ -46,7 +46,7 @@ plugins:
     ref: "a6b5dffbe228a87593c4678864f1c6e5a2bef085"
   - repo: SigNoz/agent-skills
     subdir: "plugins/signoz"
-    ref: "4c157bbe3f27479a2a1ed563a82e7d4ecd8a605b"
+    ref: "15c8b55e24932a32a1cb73e0d1192482ec69c3ce"
   - repo: amiable-dev/skills-telemetry
     ref: "c33a407d7ce6d3e686718ccc5a5df5f269f0b9d5"
   - repo: SumoLogic/sumologic-ai-plugins
