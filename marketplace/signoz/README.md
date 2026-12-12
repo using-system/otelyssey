@@ -9,7 +9,7 @@ Official SigNoz plugin for MCP setup, docs, queries, dashboards, and alerts
 - License: MIT
 - Keywords: `signoz`, `opentelemetry`, `observability`, `mcp`, `clickhouse`, `tracing`, `logging`
 - Homepage: <https://signoz.io>
-- Stars 22, forks 14, watchers 2 (refreshed 2026-12-01T21:14:03Z)
+- Stars 23, forks 14, watchers 2 (refreshed 2026-12-12T18:21:50Z)
 
 ## Install
 
