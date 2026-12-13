@@ -9,7 +9,7 @@ Set up Sentry, debug production issues, and configure application monitoring.
 - License: MIT
 - Keywords: `sentry`, `debugging`, `monitoring`, `error-tracking`
 - Homepage: <https://sentry.io>
-- Stars 5, forks 0, watchers 0 (refreshed 2026-10-25T08:28:56Z)
+- Stars 5, forks 1, watchers 0 (refreshed 2026-12-13T17:52:04Z)
 
 ## Install
 
