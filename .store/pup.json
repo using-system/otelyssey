@@ -6,9 +6,9 @@
   ],
   "repository": "DataDog/pup",
   "path": "",
-  "ref": "v3.2.2",
-  "sha": "62d6dd40fad42e206a7eec1f91e901bf5e771757",
-  "version": "3.2.2",
+  "ref": "v3.2.3",
+  "sha": "6695902a13aba6d16452b5fa86ef916f47ae544a",
+  "version": "3.2.3",
   "author": {
     "name": "Datadog",
     "email": "support@datadoghq.com"
