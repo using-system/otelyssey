@@ -444,7 +444,7 @@
     {
       "name": "pup",
       "description": "Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agents for monitoring, logs, APM, security, and infrastructure.",
-      "version": "3.2.3",
+      "version": "3.2.5",
       "keywords": [
         "datadog",
         "monitoring",
@@ -461,8 +461,8 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DataDog/pup.git",
-        "ref": "v3.2.3",
-        "sha": "6695902a13aba6d16452b5fa86ef916f47ae544a"
+        "ref": "v3.2.5",
+        "sha": "c923666587aa2e6ff8278e21f7019eb6afd459ca"
       },
       "policy": {
         "installation": "AVAILABLE",
