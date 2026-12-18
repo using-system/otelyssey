@@ -9,7 +9,7 @@ Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agen
 - License: Apache-2.0
 - Keywords: `datadog`, `monitoring`, `logs`, `apm`, `metrics`, `security`, `infrastructure`
 - Homepage: <https://github.com/DataDog/pup#readme>
-- Stars 1058, forks 145, watchers 4 (refreshed 2026-12-15T23:15:13Z)
+- Stars 1059, forks 145, watchers 4 (refreshed 2026-12-18T09:42:13Z)
 
 ## Install
 
