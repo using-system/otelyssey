@@ -6,9 +6,9 @@
   ],
   "repository": "DataDog/pup",
   "path": "",
-  "ref": "v3.2.6",
-  "sha": "47b54da432688f54e89987eaf9ffeaa7b8ae6d5b",
-  "version": "3.2.6",
+  "ref": "v3.2.7",
+  "sha": "8e237d7a73a223af73e9220e0e70ff1a1eee040b",
+  "version": "3.2.7",
   "author": {
     "name": "Datadog",
     "email": "support@datadoghq.com"
@@ -29,9 +29,9 @@
   "submitted_in": 112,
   "admitted_at": "2026-09-21",
   "stats": {
-    "stars": 1059,
+    "stars": 1060,
     "forks": 145,
     "watchers": 4,
-    "refreshed_at": "2026-12-18T09:42:13Z"
+    "refreshed_at": "2026-12-19T09:18:22Z"
   }
 }
