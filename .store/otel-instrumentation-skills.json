@@ -8,8 +8,8 @@
   "repository": "rknightion/otel-instrumentation-skills",
   "path": "plugins/otel-instrumentation-skills",
   "ref": "main",
-  "sha": "5f1309e3692be595f0b12af79650eef8655809d8",
-  "version": "3.0.2",
+  "sha": "17352ce80add877a423ac549eec5212b08014077",
+  "version": "3.1.0",
   "author": {
     "name": "Rob Knight"
   },

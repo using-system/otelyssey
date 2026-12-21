@@ -388,7 +388,7 @@
     {
       "name": "otel-instrumentation-skills",
       "description": "OpenTelemetry signal quality with durable workflows and fresh, version-correct upstream evidence.",
-      "version": "3.0.2",
+      "version": "3.1.0",
       "keywords": [
         "opentelemetry",
         "instrumentation",
@@ -403,7 +403,7 @@
         "url": "https://github.com/rknightion/otel-instrumentation-skills.git",
         "path": "./plugins/otel-instrumentation-skills",
         "ref": "main",
-        "sha": "5f1309e3692be595f0b12af79650eef8655809d8"
+        "sha": "17352ce80add877a423ac549eec5212b08014077"
       },
       "policy": {
         "installation": "AVAILABLE",
