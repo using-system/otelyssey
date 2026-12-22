@@ -390,12 +390,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/omarmhaimdat/pepe.git",
-        "ref": "v0.64.0",
-        "sha": "bb4ef4ea25571e7edbfa20a788969eaf916160e2"
+        "ref": "v0.66.0",
+        "sha": "2c89c877a84e8f216a7fc6fcd5ac409d7a536e37"
       },
       "strict": true,
       "description": "Find why an HTTP endpoint is slow and prove a fix: ping it by phase, load-test it, see which operation inside the service the time goes to (from its OpenTelemetry spans), and compare before and after. A skill and pepe's MCP server, under guardrails.",
-      "version": "0.64.0",
+      "version": "0.66.0",
       "category": "observability",
       "keywords": [
         "http",
@@ -418,12 +418,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DataDog/pup.git",
-        "ref": "v3.2.7",
-        "sha": "8e237d7a73a223af73e9220e0e70ff1a1eee040b"
+        "ref": "v3.2.8",
+        "sha": "ced0abf719090f2fe9aa9cf2f896eba3d6cdcbeb"
       },
       "strict": true,
       "description": "Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agents for monitoring, logs, APM, security, and infrastructure.",
-      "version": "3.2.7",
+      "version": "3.2.8",
       "category": "backend",
       "keywords": [
         "datadog",

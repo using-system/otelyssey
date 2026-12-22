@@ -34,9 +34,9 @@ plugins:
     subdir: "plugins/otel-instrumentation-skills"
     ref: "17352ce80add877a423ac549eec5212b08014077"
   - repo: omarmhaimdat/pepe
-    ref: "bb4ef4ea25571e7edbfa20a788969eaf916160e2"
+    ref: "2c89c877a84e8f216a7fc6fcd5ac409d7a536e37"
   - repo: DataDog/pup
-    ref: "8e237d7a73a223af73e9220e0e70ff1a1eee040b"
+    ref: "ced0abf719090f2fe9aa9cf2f896eba3d6cdcbeb"
   - repo: respanai/respan
     subdir: "chatgpt-plugin"
     ref: "cc9a1e326b8191ff32c99bce2d8425d10867ba1f"
