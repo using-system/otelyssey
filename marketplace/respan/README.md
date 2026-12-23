@@ -9,7 +9,7 @@ Respan for ChatGPT and Codex: inspect LLM logs and traces, and manage prompts, d
 - License: Apache-2.0
 - Keywords: `llm`, `observability`, `tracing`, `evals`, `prompts`, `datasets`, `mcp`
 - Homepage: <https://respan.ai>
-- Stars 64, forks 17, watchers 2 (refreshed 2026-12-22T10:20:59Z)
+- Stars 65, forks 17, watchers 2 (refreshed 2026-12-23T10:12:36Z)
 
 ## Install
 
