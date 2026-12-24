@@ -36,7 +36,7 @@ plugins:
   - repo: omarmhaimdat/pepe
     ref: "2c89c877a84e8f216a7fc6fcd5ac409d7a536e37"
   - repo: DataDog/pup
-    ref: "ced0abf719090f2fe9aa9cf2f896eba3d6cdcbeb"
+    ref: "b65e568702c3a943fe38020ea5d525380275f92b"
   - repo: respanai/respan
     subdir: "chatgpt-plugin"
     ref: "cc9a1e326b8191ff32c99bce2d8425d10867ba1f"
@@ -46,7 +46,7 @@ plugins:
     ref: "a6b5dffbe228a87593c4678864f1c6e5a2bef085"
   - repo: SigNoz/agent-skills
     subdir: "plugins/signoz"
-    ref: "15c8b55e24932a32a1cb73e0d1192482ec69c3ce"
+    ref: "7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1"
   - repo: amiable-dev/skills-telemetry
     ref: "c33a407d7ce6d3e686718ccc5a5df5f269f0b9d5"
   - repo: SumoLogic/sumologic-ai-plugins

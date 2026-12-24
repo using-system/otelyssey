@@ -7,8 +7,8 @@
   "repository": "SigNoz/agent-skills",
   "path": "plugins/signoz",
   "ref": "main",
-  "sha": "15c8b55e24932a32a1cb73e0d1192482ec69c3ce",
-  "version": "2026.12.900",
+  "sha": "7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1",
+  "version": "2026.12.2200",
   "author": {
     "name": "SigNoz",
     "url": "https://signoz.io"

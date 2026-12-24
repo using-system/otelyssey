@@ -9,7 +9,7 @@ Connect to your Phoenix instance to debug, evaluate, and improve LLM application
 - License: Apache-2.0
 - Keywords: `phoenix`, `arize`, `observability`, `tracing`, `evals`, `llm`, `mcp`
 - Homepage: <https://arize.com/docs/phoenix>
-- Stars 12771, forks 1437, watchers 59 (refreshed 2026-12-23T10:12:36Z)
+- Stars 12789, forks 1438, watchers 59 (refreshed 2026-12-24T10:29:40Z)
 
 ## Install
 

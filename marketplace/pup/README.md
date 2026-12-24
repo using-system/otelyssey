@@ -4,12 +4,12 @@ Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agen
 
 - Repository: [DataDog/pup](https://github.com/DataDog/pup), the plugin at the root of it
 - Categories: `backend`
-- Version: 3.2.8 (`v3.2.8`, commit `ced0abf71909`)
+- Version: 3.3.0 (`v3.3.0`, commit `b65e568702c3`)
 - Author: Datadog
 - License: Apache-2.0
 - Keywords: `datadog`, `monitoring`, `logs`, `apm`, `metrics`, `security`, `infrastructure`
 - Homepage: <https://github.com/DataDog/pup#readme>
-- Stars 1064, forks 147, watchers 4 (refreshed 2026-12-23T10:12:36Z)
+- Stars 1065, forks 149, watchers 4 (refreshed 2026-12-24T10:29:40Z)
 
 ## Install
 
@@ -60,28 +60,28 @@ Hermes Agent:
 
 ```text
 hermes plugins pack install https://raw.githubusercontent.com/using-system/otelyssey/main/hermes-pack.yaml
-hermes plugins install DataDog/pup --ref ced0abf719090f2fe9aa9cf2f896eba3d6cdcbeb
+hermes plugins install DataDog/pup --ref b65e568702c3a943fe38020ea5d525380275f92b
 hermes plugins enable pup
 ```
 
 OpenClaw:
 
 ```text
-git clone https://github.com/DataDog/pup && git -C pup checkout ced0abf719090f2fe9aa9cf2f896eba3d6cdcbeb
+git clone https://github.com/DataDog/pup && git -C pup checkout b65e568702c3a943fe38020ea5d525380275f92b
 openclaw plugins install ./pup --force --accept-capabilities
 ```
 
 Mistral Vibe:
 
 ```text
-git clone https://github.com/DataDog/pup && git -C pup checkout ced0abf719090f2fe9aa9cf2f896eba3d6cdcbeb
+git clone https://github.com/DataDog/pup && git -C pup checkout b65e568702c3a943fe38020ea5d525380275f92b
 mkdir -p ~/.vibe/plugins/pup && cp -r ./pup/. ~/.vibe/plugins/pup
 ```
 
 OpenCode:
 
 ```text
-git clone https://github.com/DataDog/pup ~/.opencode-plugins/pup && git -C ~/.opencode-plugins/pup checkout ced0abf719090f2fe9aa9cf2f896eba3d6cdcbeb
+git clone https://github.com/DataDog/pup ~/.opencode-plugins/pup && git -C ~/.opencode-plugins/pup checkout b65e568702c3a943fe38020ea5d525380275f92b
 ```
 
 Then merge into `~/.config/opencode/opencode.json`:

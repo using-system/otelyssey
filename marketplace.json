@@ -418,12 +418,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DataDog/pup.git",
-        "ref": "v3.2.8",
-        "sha": "ced0abf719090f2fe9aa9cf2f896eba3d6cdcbeb"
+        "ref": "v3.3.0",
+        "sha": "b65e568702c3a943fe38020ea5d525380275f92b"
       },
       "strict": true,
       "description": "Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agents for monitoring, logs, APM, security, and infrastructure.",
-      "version": "3.2.8",
+      "version": "3.3.0",
       "category": "backend",
       "keywords": [
         "datadog",
@@ -528,11 +528,11 @@
         "url": "https://github.com/SigNoz/agent-skills.git",
         "path": "plugins/signoz",
         "ref": "main",
-        "sha": "15c8b55e24932a32a1cb73e0d1192482ec69c3ce"
+        "sha": "7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1"
       },
       "strict": true,
       "description": "Official SigNoz plugin for MCP setup, docs, queries, dashboards, and alerts",
-      "version": "2026.12.900",
+      "version": "2026.12.2200",
       "category": "backend",
       "keywords": [
         "signoz",
