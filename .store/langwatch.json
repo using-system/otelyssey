@@ -6,9 +6,9 @@
   ],
   "repository": "langwatch/agent-plugin",
   "path": "",
-  "ref": "v1.3.0",
-  "sha": "98f81b9217c1f393ba7b574e903feaad8cb100e8",
-  "version": "1.3.0",
+  "ref": "v1.4.0",
+  "sha": "77bbc00b699e47510becc7e500aef9e521c71153",
+  "version": "1.4.0",
   "author": {
     "name": "LangWatch",
     "url": "https://langwatch.ai"

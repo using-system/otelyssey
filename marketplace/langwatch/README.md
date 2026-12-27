@@ -4,7 +4,7 @@ Records which repository and branch each coding-agent session worked in, and tea
 
 - Repository: [langwatch/agent-plugin](https://github.com/langwatch/agent-plugin), the plugin at the root of it
 - Categories: `backend`
-- Version: 1.3.0 (`v1.3.0`, commit `98f81b9217c1`)
+- Version: 1.4.0 (`v1.4.0`, commit `77bbc00b699e`)
 - Author: [LangWatch](https://langwatch.ai)
 - License: MIT
 - Keywords: `langwatch`, `observability`, `telemetry`, `traces`, `coding-agent`
@@ -60,28 +60,28 @@ Hermes Agent:
 
 ```text
 hermes plugins pack install https://raw.githubusercontent.com/using-system/otelyssey/main/hermes-pack.yaml
-hermes plugins install langwatch/agent-plugin --ref 98f81b9217c1f393ba7b574e903feaad8cb100e8
+hermes plugins install langwatch/agent-plugin --ref 77bbc00b699e47510becc7e500aef9e521c71153
 hermes plugins enable langwatch
 ```
 
 OpenClaw:
 
 ```text
-git clone https://github.com/langwatch/agent-plugin && git -C agent-plugin checkout 98f81b9217c1f393ba7b574e903feaad8cb100e8
+git clone https://github.com/langwatch/agent-plugin && git -C agent-plugin checkout 77bbc00b699e47510becc7e500aef9e521c71153
 openclaw plugins install ./agent-plugin --force --accept-capabilities
 ```
 
 Mistral Vibe:
 
 ```text
-git clone https://github.com/langwatch/agent-plugin && git -C agent-plugin checkout 98f81b9217c1f393ba7b574e903feaad8cb100e8
+git clone https://github.com/langwatch/agent-plugin && git -C agent-plugin checkout 77bbc00b699e47510becc7e500aef9e521c71153
 mkdir -p ~/.vibe/plugins/langwatch && cp -r ./agent-plugin/. ~/.vibe/plugins/langwatch
 ```
 
 OpenCode:
 
 ```text
-git clone https://github.com/langwatch/agent-plugin ~/.opencode-plugins/langwatch && git -C ~/.opencode-plugins/langwatch checkout 98f81b9217c1f393ba7b574e903feaad8cb100e8
+git clone https://github.com/langwatch/agent-plugin ~/.opencode-plugins/langwatch && git -C ~/.opencode-plugins/langwatch checkout 77bbc00b699e47510becc7e500aef9e521c71153
 ```
 
 Then merge into `~/.config/opencode/opencode.json`:

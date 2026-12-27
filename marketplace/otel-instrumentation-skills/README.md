@@ -4,7 +4,7 @@ OpenTelemetry signal quality with durable workflows and fresh, version-correct u
 
 - Repository: [rknightion/otel-instrumentation-skills](https://github.com/rknightion/otel-instrumentation-skills), the plugin at `plugins/otel-instrumentation-skills` in it
 - Categories: `instrumentation`, `collector`
-- Version: 3.1.0 (`main`, commit `17352ce80add`)
+- Version: 3.1.2 (`main`, commit `8b1c97c178e4`)
 - Author: Rob Knight
 - License: Apache-2.0
 - Keywords: `opentelemetry`, `instrumentation`, `collector`, `semantic-conventions`
@@ -57,28 +57,28 @@ Hermes Agent:
 
 ```text
 hermes plugins pack install https://raw.githubusercontent.com/using-system/otelyssey/main/hermes-pack.yaml
-hermes plugins install rknightion/otel-instrumentation-skills/plugins/otel-instrumentation-skills --ref 17352ce80add877a423ac549eec5212b08014077
+hermes plugins install rknightion/otel-instrumentation-skills/plugins/otel-instrumentation-skills --ref 8b1c97c178e4f1c187a8e38198d4920e7bb8abf1
 hermes plugins enable otel-instrumentation-skills
 ```
 
 OpenClaw:
 
 ```text
-git clone https://github.com/rknightion/otel-instrumentation-skills && git -C otel-instrumentation-skills checkout 17352ce80add877a423ac549eec5212b08014077
+git clone https://github.com/rknightion/otel-instrumentation-skills && git -C otel-instrumentation-skills checkout 8b1c97c178e4f1c187a8e38198d4920e7bb8abf1
 openclaw plugins install ./otel-instrumentation-skills/plugins/otel-instrumentation-skills --force --accept-capabilities
 ```
 
 Mistral Vibe:
 
 ```text
-git clone https://github.com/rknightion/otel-instrumentation-skills && git -C otel-instrumentation-skills checkout 17352ce80add877a423ac549eec5212b08014077
+git clone https://github.com/rknightion/otel-instrumentation-skills && git -C otel-instrumentation-skills checkout 8b1c97c178e4f1c187a8e38198d4920e7bb8abf1
 mkdir -p ~/.vibe/plugins/otel-instrumentation-skills && cp -r ./otel-instrumentation-skills/plugins/otel-instrumentation-skills/. ~/.vibe/plugins/otel-instrumentation-skills
 ```
 
 OpenCode:
 
 ```text
-git clone https://github.com/rknightion/otel-instrumentation-skills ~/.opencode-plugins/otel-instrumentation-skills && git -C ~/.opencode-plugins/otel-instrumentation-skills checkout 17352ce80add877a423ac549eec5212b08014077
+git clone https://github.com/rknightion/otel-instrumentation-skills ~/.opencode-plugins/otel-instrumentation-skills && git -C ~/.opencode-plugins/otel-instrumentation-skills checkout 8b1c97c178e4f1c187a8e38198d4920e7bb8abf1
 ```
 
 Then merge into `~/.config/opencode/opencode.json`:

@@ -15,7 +15,7 @@ plugins:
     subdir: "kiro/grafana-mcp"
     ref: "77a6f1a277c35d3205dc34abf78d85e49ca5ccf1"
   - repo: langwatch/agent-plugin
-    ref: "98f81b9217c1f393ba7b574e903feaad8cb100e8"
+    ref: "77bbc00b699e47510becc7e500aef9e521c71153"
   - repo: LogPacer/logpacer-marketplace
     ref: "e1d62893fe420523e50eadecbd1d882adb795a67"
   - repo: BastiDood/skills
@@ -32,7 +32,7 @@ plugins:
     ref: "7629532a1735e960018220734069a149d6840516"
   - repo: rknightion/otel-instrumentation-skills
     subdir: "plugins/otel-instrumentation-skills"
-    ref: "17352ce80add877a423ac549eec5212b08014077"
+    ref: "8b1c97c178e4f1c187a8e38198d4920e7bb8abf1"
   - repo: omarmhaimdat/pepe
     ref: "2c89c877a84e8f216a7fc6fcd5ac409d7a536e37"
   - repo: DataDog/pup
