@@ -368,11 +368,11 @@
         "url": "https://github.com/rknightion/otel-instrumentation-skills.git",
         "path": "plugins/otel-instrumentation-skills",
         "ref": "main",
-        "sha": "8b1c97c178e4f1c187a8e38198d4920e7bb8abf1"
+        "sha": "6c8c173ad90c5e5f7b28e5511bc7f7053651e92b"
       },
       "strict": true,
       "description": "OpenTelemetry signal quality with durable workflows and fresh, version-correct upstream evidence.",
-      "version": "3.1.2",
+      "version": "3.1.4",
       "category": "instrumentation",
       "keywords": [
         "opentelemetry",
@@ -390,12 +390,12 @@
       "source": {
         "source": "url",
         "url": "https://github.com/omarmhaimdat/pepe.git",
-        "ref": "v0.66.0",
-        "sha": "2c89c877a84e8f216a7fc6fcd5ac409d7a536e37"
+        "ref": "v0.66.1",
+        "sha": "8bee11618ef52dd1873b3d77b26a086aa8aeb209"
       },
       "strict": true,
       "description": "Find why an HTTP endpoint is slow and prove a fix: ping it by phase, load-test it, see which operation inside the service the time goes to (from its OpenTelemetry spans), and compare before and after. A skill and pepe's MCP server, under guardrails.",
-      "version": "0.66.0",
+      "version": "0.66.1",
       "category": "observability",
       "keywords": [
         "http",

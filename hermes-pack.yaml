@@ -32,9 +32,9 @@ plugins:
     ref: "7629532a1735e960018220734069a149d6840516"
   - repo: rknightion/otel-instrumentation-skills
     subdir: "plugins/otel-instrumentation-skills"
-    ref: "8b1c97c178e4f1c187a8e38198d4920e7bb8abf1"
+    ref: "6c8c173ad90c5e5f7b28e5511bc7f7053651e92b"
   - repo: omarmhaimdat/pepe
-    ref: "2c89c877a84e8f216a7fc6fcd5ac409d7a536e37"
+    ref: "8bee11618ef52dd1873b3d77b26a086aa8aeb209"
   - repo: DataDog/pup
     ref: "8d2208009814078ea62248d8463df1f725123a70"
   - repo: respanai/respan
