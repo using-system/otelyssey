@@ -4,12 +4,12 @@ Official SigNoz plugin for MCP setup, docs, queries, dashboards, and alerts
 
 - Repository: [SigNoz/agent-skills](https://github.com/SigNoz/agent-skills), the plugin at `plugins/signoz` in it
 - Categories: `backend`
-- Version: 2026.12.2200 (`main`, commit `7483a8bdea07`)
+- Version: 2026.12.2800 (`main`, commit `b906e72a754c`)
 - Author: [SigNoz](https://signoz.io)
 - License: MIT
 - Keywords: `signoz`, `opentelemetry`, `observability`, `mcp`, `clickhouse`, `tracing`, `logging`
 - Homepage: <https://signoz.io>
-- Stars 23, forks 16, watchers 2 (refreshed 2026-12-22T10:20:59Z)
+- Stars 24, forks 16, watchers 2 (refreshed 2026-12-29T11:08:21Z)
 
 ## Install
 
@@ -58,28 +58,28 @@ Hermes Agent:
 
 ```text
 hermes plugins pack install https://raw.githubusercontent.com/using-system/otelyssey/main/hermes-pack.yaml
-hermes plugins install SigNoz/agent-skills/plugins/signoz --ref 7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1
+hermes plugins install SigNoz/agent-skills/plugins/signoz --ref b906e72a754c987167f3d5d2f0b1928617816c7e
 hermes plugins enable signoz
 ```
 
 OpenClaw:
 
 ```text
-git clone https://github.com/SigNoz/agent-skills && git -C agent-skills checkout 7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1
+git clone https://github.com/SigNoz/agent-skills && git -C agent-skills checkout b906e72a754c987167f3d5d2f0b1928617816c7e
 openclaw plugins install ./agent-skills/plugins/signoz --force --accept-capabilities
 ```
 
 Mistral Vibe:
 
 ```text
-git clone https://github.com/SigNoz/agent-skills && git -C agent-skills checkout 7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1
+git clone https://github.com/SigNoz/agent-skills && git -C agent-skills checkout b906e72a754c987167f3d5d2f0b1928617816c7e
 mkdir -p ~/.vibe/plugins/signoz && cp -r ./agent-skills/plugins/signoz/. ~/.vibe/plugins/signoz
 ```
 
 OpenCode:
 
 ```text
-git clone https://github.com/SigNoz/agent-skills ~/.opencode-plugins/signoz && git -C ~/.opencode-plugins/signoz checkout 7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1
+git clone https://github.com/SigNoz/agent-skills ~/.opencode-plugins/signoz && git -C ~/.opencode-plugins/signoz checkout b906e72a754c987167f3d5d2f0b1928617816c7e
 ```
 
 Then merge into `~/.config/opencode/opencode.json`:

@@ -560,7 +560,7 @@
     {
       "name": "signoz",
       "description": "Official SigNoz plugin for MCP setup, docs, queries, dashboards, and alerts",
-      "version": "2026.12.2200",
+      "version": "2026.12.2800",
       "keywords": [
         "signoz",
         "opentelemetry",
@@ -579,7 +579,7 @@
         "url": "https://github.com/SigNoz/agent-skills.git",
         "path": "./plugins/signoz",
         "ref": "main",
-        "sha": "7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1"
+        "sha": "b906e72a754c987167f3d5d2f0b1928617816c7e"
       },
       "policy": {
         "installation": "AVAILABLE",

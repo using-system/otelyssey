@@ -46,7 +46,7 @@ plugins:
     ref: "a6b5dffbe228a87593c4678864f1c6e5a2bef085"
   - repo: SigNoz/agent-skills
     subdir: "plugins/signoz"
-    ref: "7483a8bdea07bf589a5b2f31f84fa40ddc1f93f1"
+    ref: "b906e72a754c987167f3d5d2f0b1928617816c7e"
   - repo: amiable-dev/skills-telemetry
     ref: "c33a407d7ce6d3e686718ccc5a5df5f269f0b9d5"
   - repo: SumoLogic/sumologic-ai-plugins
