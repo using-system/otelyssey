@@ -328,7 +328,7 @@
     {
       "name": "oneuptime",
       "description": "Work with your OneUptime project from your coding agent: investigate and respond to incidents and alerts, check monitors and status pages, and query logs, metrics and traces.",
-      "version": "18.5.0",
+      "version": "19.0.0",
       "keywords": [
         "incident management",
         "monitoring",
@@ -347,7 +347,7 @@
         "source": "url",
         "url": "https://github.com/OneUptime/oneuptime-agent-plugin.git",
         "ref": "main",
-        "sha": "a76d259c6e5bb42c3a2f8599499d9d153d7e2a69"
+        "sha": "c470c5f254e00111628deafdf67fe133a029e1cd"
       },
       "policy": {
         "installation": "AVAILABLE",

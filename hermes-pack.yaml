@@ -27,7 +27,7 @@ plugins:
     subdir: "marketplace/oddyssey"
     ref: "bad606e2031e644dc72b38d17c8282c5f0b292a0"
   - repo: OneUptime/oneuptime-agent-plugin
-    ref: "a76d259c6e5bb42c3a2f8599499d9d153d7e2a69"
+    ref: "c470c5f254e00111628deafdf67fe133a029e1cd"
   - repo: ollygarden/opentelemetry-agent-skills
     ref: "7629532a1735e960018220734069a149d6840516"
   - repo: rknightion/otel-instrumentation-skills
