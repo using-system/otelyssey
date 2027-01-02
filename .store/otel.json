@@ -40,6 +40,14 @@
   ],
   "skills": true,
   "mcp": {},
+  "hooks": {
+    "locations": [
+      "hooks/hooks.json"
+    ],
+    "events": [
+      "PostToolUse"
+    ]
+  },
   "submitted_in": 214,
   "admitted_at": "2027-01-02",
   "stats": {

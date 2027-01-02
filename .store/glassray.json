@@ -24,6 +24,7 @@
       "url": "https://app.glassray.ai/api/public/mcp"
     }
   },
+  "hooks": null,
   "submitted_in": 258,
   "admitted_at": "2027-01-02",
   "stats": {

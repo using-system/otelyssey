@@ -10,7 +10,7 @@ Investigate production incidents with Traversal's AI root cause analysis from Co
 - MCP setup: access to `api.prod.traversal.com`, which may ask you to sign in
 - Keywords: `incident-response`, `root-cause-analysis`, `observability`, `sre`
 - Homepage: <https://docs.traversal.com/using-traversal/mcp>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T17:09:18Z)
+- Stars 27, forks 0, watchers 0 (refreshed 2027-01-02T17:12:29Z)
 
 ## Install
 

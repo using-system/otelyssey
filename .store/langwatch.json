@@ -24,6 +24,19 @@
   ],
   "skills": true,
   "mcp": {},
+  "hooks": {
+    "locations": [
+      "hooks/hooks.json"
+    ],
+    "events": [
+      "PostToolUse",
+      "PostToolUseFailure",
+      "SessionEnd",
+      "SessionStart",
+      "Stop",
+      "UserPromptSubmit"
+    ]
+  },
   "submitted_in": 42,
   "admitted_at": "2026-09-20",
   "stats": {

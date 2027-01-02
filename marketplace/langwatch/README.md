@@ -2,6 +2,8 @@
 
 Records which repository and branch each coding-agent session worked in, and teaches the agent to read its own traces back from LangWatch.
 
+Runs its own commands, at least at session start, on each prompt, after tool calls, when the agent stops and at session end ([hooks/hooks.json](https://github.com/langwatch/agent-plugin/blob/77bbc00b699e47510becc7e500aef9e521c71153/hooks/hooks.json)).
+
 - Repository: [langwatch/agent-plugin](https://github.com/langwatch/agent-plugin), the plugin at the root of it
 - Categories: `backend`
 - Version: 1.4.0 (`v1.4.0`, commit `77bbc00b699e`)

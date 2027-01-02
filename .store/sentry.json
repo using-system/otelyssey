@@ -28,6 +28,7 @@
       "url": "https://mcp.sentry.dev/mcp?utm_source=plugin"
     }
   },
+  "hooks": null,
   "submitted_in": 75,
   "admitted_at": "2026-09-20",
   "stats": {

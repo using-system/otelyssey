@@ -23,6 +23,7 @@
       "url": "https://app.last9.io/api/mcp?ref=openai&toolsets=investigate"
     }
   },
+  "hooks": null,
   "submitted_in": 201,
   "admitted_at": "2027-01-02",
   "stats": {

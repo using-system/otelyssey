@@ -2,6 +2,8 @@
 
 OpenTelemetry (SemConv v1.29+ & GenAI), polyglot structured logging best practices, trace-log-metric correlation, PII/secret log redaction, Collector pipelines, and multi-window burn-rate SRE alerts across Python, .NET, TypeScript, Go, Java, and Kubernetes with live PostToolUse AST & Collector YAML guardrails.
 
+Runs its own commands, at least after tool calls ([hooks/hooks.json](https://github.com/Sahib-Sawhney-WH/sahibs-plugin-marketplace/blob/de66a9c8eb3614a1297e1e737a59c53112b3bf47/plugins/otel/hooks/hooks.json)).
+
 - Repository: [Sahib-Sawhney-WH/sahibs-plugin-marketplace](https://github.com/Sahib-Sawhney-WH/sahibs-plugin-marketplace), the plugin at `plugins/otel` in it
 - Categories: `instrumentation`, `collector`, `backend`, `observability`
 - Version: 1.1.0 (`master`, commit `de66a9c8eb36`)

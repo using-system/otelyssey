@@ -2,6 +2,8 @@
 
 Telemetry for standards-as-skills: attributes token cost and policy outcomes to individual skills across Claude Code and GitHub Copilot.
 
+Runs its own commands, at least at session start, before and after tool calls, around subagents, around compaction and when the agent stops ([com.github.copilot/hooks/hooks.json](https://github.com/amiable-dev/skills-telemetry/blob/c33a407d7ce6d3e686718ccc5a5df5f269f0b9d5/com.github.copilot/hooks/hooks.json), [hooks/hooks.json](https://github.com/amiable-dev/skills-telemetry/blob/c33a407d7ce6d3e686718ccc5a5df5f269f0b9d5/hooks/hooks.json)).
+
 - Repository: [amiable-dev/skills-telemetry](https://github.com/amiable-dev/skills-telemetry), the plugin at the root of it
 - Categories: `instrumentation`, `backend`
 - Version: 0.9.1 (`v0.9.1`, commit `c33a407d7ce6`)

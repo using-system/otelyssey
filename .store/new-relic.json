@@ -37,6 +37,7 @@
       "url": "https://mcp.newrelic.com/mcp/"
     }
   },
+  "hooks": null,
   "submitted_in": 226,
   "admitted_at": "2027-01-02",
   "stats": {

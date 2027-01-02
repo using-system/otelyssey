@@ -10,7 +10,7 @@ Explore Braintrust traces, manage prompts and datasets, and run evaluations.
 - MCP setup: access to `api.braintrust.dev`, which may ask you to sign in
 - Keywords: `braintrust`, `evaluations`, `observability`, `mcp`
 - Homepage: <https://docs.braintrust.dev/integrations/developer-tools/mcp>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T16:52:56Z)
+- Stars 3, forks 0, watchers 1 (refreshed 2027-01-02T17:12:29Z)
 
 ## Install
 

@@ -25,6 +25,27 @@
   ],
   "skills": true,
   "mcp": {},
+  "hooks": {
+    "locations": [
+      "com.github.copilot/hooks/hooks.json",
+      "hooks/hooks.json"
+    ],
+    "events": [
+      "PostCompact",
+      "PostToolUse",
+      "PostToolUseFailure",
+      "PreToolUse",
+      "SessionStart",
+      "Stop",
+      "SubagentStart",
+      "SubagentStop",
+      "agentStop",
+      "postToolUse",
+      "postToolUseFailure",
+      "preToolUse",
+      "sessionStart"
+    ]
+  },
   "submitted_in": 29,
   "admitted_at": "2026-09-19",
   "stats": {

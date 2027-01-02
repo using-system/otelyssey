@@ -2,6 +2,8 @@
 
 Official SigNoz plugin for MCP setup, docs, queries, dashboards, and alerts
 
+Runs its own commands, at least at session start and before tool calls ([.grok-plugin/plugin.json](https://github.com/SigNoz/agent-skills/blob/b906e72a754c987167f3d5d2f0b1928617816c7e/plugins/signoz/.grok-plugin/plugin.json), [hooks/hooks.json](https://github.com/SigNoz/agent-skills/blob/b906e72a754c987167f3d5d2f0b1928617816c7e/plugins/signoz/hooks/hooks.json)).
+
 - Repository: [SigNoz/agent-skills](https://github.com/SigNoz/agent-skills), the plugin at `plugins/signoz` in it
 - Categories: `backend`
 - Version: 2026.12.2800 (`main`, commit `b906e72a754c`)
