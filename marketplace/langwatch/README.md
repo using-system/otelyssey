@@ -12,7 +12,6 @@ Runs its own commands, at least at session start, on each prompt, after tool cal
 - Skills: `langwatch`
 - Keywords: `langwatch`, `observability`, `telemetry`, `traces`, `coding-agent`
 - Homepage: <https://docs.langwatch.ai>
-- Stars 0, forks 0, watchers 0 (refreshed 2026-09-20T00:09:29Z)
 
 ## Install
 

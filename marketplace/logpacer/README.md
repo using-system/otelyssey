@@ -11,7 +11,6 @@ Connect your coding agent to the hosted LogPacer MCP server, with skills for set
 - MCP setup: access to `app.logpacer.com`, which may ask you to sign in
 - Keywords: `logpacer`, `logs`, `observability`, `mcp`, `otlp`, `metrics`, `traces`
 - Homepage: <https://logpacer.com>
-- Stars 0, forks 0, watchers 0 (refreshed 2026-11-11T12:46:26Z)
 
 ## Install
 

@@ -11,7 +11,6 @@ Query and analyze SparkLogs: system and application logs plus device health and 
 - MCP setup: access to `mcp.sparklogs.app`, which may ask you to sign in
 - Keywords: `observability`, `incident-response`, `rca`, `msp`
 - Homepage: <https://sparklogs.com/>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T18:04:41Z)
 
 ## Install
 

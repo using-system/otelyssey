@@ -11,7 +11,6 @@ See what your AI agents did and why they failed. Connects the axonpush MCP serve
 - MCP setup: access to `api.axonpush.xyz`, which may ask you to sign in
 - Keywords: `axonpush`, `tracing`, `llm-observability`, `opentelemetry`, `otlp`, `ai-agents`, `exports`, `fine-tuning`, `outcome-checks`, `dashboards`, `alerts`, `mcp`, `langchain`, `langgraph`, `crewai`, `openai-agents`, `anthropic`, `vercel-ai`, `mastra`, `llamaindex`, `google-adk`, `semantic-kernel`, `go`, `sentry`, `logging`
 - Homepage: <https://axonpush.xyz>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T15:38:57Z)
 
 ## Install
 

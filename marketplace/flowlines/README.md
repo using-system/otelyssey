@@ -11,7 +11,6 @@ Flowlines MCP observability: analyse MCP server usage, investigate sessions, and
 - MCP setup: access to `api.flowlines.ai`, which may ask you to sign in
 - Keywords: `flowlines`, `observability`, `mcp`, `telemetry`, `opentelemetry`, `analytics`
 - Homepage: <https://flowlines.ai>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T16:30:58Z)
 
 ## Install
 

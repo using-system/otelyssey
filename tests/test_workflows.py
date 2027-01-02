@@ -195,3 +195,32 @@ def test_the_nightly_says_when_it_cannot_list_its_issues(tmp_path: Path, capfd):
     calls = report(tmp_path, releases, {}, '{"message": "Server Error"}', code=1)
     assert not [call for call in calls if call[0] == "issue"]
     assert "::warning::" in capfd.readouterr().out
+
+
+def skills_step() -> str:
+    text = (WORKFLOWS / "admission.yml").read_text()
+    return text.split("- name: What its skills say, for its page\n")[1].split("      - ")[0]
+
+
+@pytest.mark.parametrize("path", ["", "plugins/otel"])
+def test_the_admission_reads_the_skills_from_the_checkout_it_validated(tmp_path: Path, path):
+    script = textwrap.dedent(re.search(r"<<'PY'\n(.*?)\n +PY\n", skills_step(), re.DOTALL).group(1))
+    root = WORKFLOWS.parent.parent
+    source = root / "tests" / "fixtures" / "store-root" / ".store" / "oddyssey.json"
+    record = {**json.loads(source.read_text()), "path": path}
+    skill = tmp_path / "work" / "validate" / "checkout" / path / "skills" / "tempo" / "SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("---\ndescription: Queries Tempo.\n---\n")
+    file = tmp_path / "record.json"
+    file.write_text(json.dumps(record))
+    env = {**os.environ, "RUNNER_TEMP": str(tmp_path), "PYTHONPATH": str(root)}
+    subprocess.run([sys.executable, "-c", script], cwd=tmp_path, env=env, check=True)
+    skills = [{"name": "tempo", "description": "Queries Tempo."}]
+    assert json.loads(file.read_text()) == {**record, "skill_list": skills}
+
+
+def test_skills_that_cannot_be_read_never_stop_an_admission():
+    step = skills_step()
+    assert "\n        continue-on-error: true\n" in "\n" + step
+    # the plugin's files are there: no token is
+    assert "token" not in step.casefold() and "secrets" not in step

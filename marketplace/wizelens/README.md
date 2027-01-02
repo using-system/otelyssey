@@ -11,7 +11,6 @@ Ask your AI what broke. WizeLens gives it read-only access to your traces, error
 - MCP setup: access to `mcp.wizelens.com`, which may ask you to sign in
 - Keywords: `observability`, `tracing`, `opentelemetry`, `apm`, `errors`, `performance`, `n+1`, `sql`, `security`, `logs`, `metrics`, `mcp`
 - Homepage: <https://wizelens.com/ai/>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T16:44:46Z)
 
 ## Install
 
