@@ -125,6 +125,41 @@
       }
     },
     {
+      "name": "elastic",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/elastic/agent-plugin.git",
+        "ref": "v0.1.1",
+        "sha": "e08fe1d91aa19b2cd0f1e1474cc0261d935be698"
+      },
+      "strict": true,
+      "description": "Skills for building with the Elastic Stack and an MCP connection to Elastic Cloud Serverless projects.",
+      "version": "0.1.1",
+      "category": "backend",
+      "keywords": [
+        "elastic",
+        "elasticsearch",
+        "kibana",
+        "observability",
+        "security",
+        "cloud",
+        "esql",
+        "search"
+      ],
+      "license": "Apache-2.0",
+      "author": {
+        "name": "Elastic",
+        "url": "https://www.elastic.co"
+      },
+      "homepage": "https://github.com/elastic/agent-plugin",
+      "mcpServers": {
+        "elastic": {
+          "type": "streamable-http",
+          "url": "https://mcp.elastic.co/mcp"
+        }
+      }
+    },
+    {
       "name": "grafana-cloud-mcp",
       "source": {
         "source": "git-subdir",

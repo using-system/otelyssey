@@ -8,6 +8,8 @@ plugins:
     ref: "8f066476ab1946e8f1b8db72b52bdc7818e2f230"
   - repo: dynatrace-oss/dynatrace-managed-mcp
     ref: "857cecf40383335b90fffb8bf67c5b0dd2447a64"
+  - repo: elastic/agent-plugin
+    ref: "e08fe1d91aa19b2cd0f1e1474cc0261d935be698"
   - repo: grafana/ai-marketplace
     subdir: "kiro/grafana-cloud-mcp"
     ref: "547f63fd81472e6c2326e2652b0dabf54ba6b97b"

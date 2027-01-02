@@ -108,6 +108,37 @@
       "homepage": "https://github.com/dynatrace-oss/dynatrace-managed-mcp#readme"
     },
     {
+      "name": "elastic",
+      "description": "Skills for building with the Elastic Stack and an MCP connection to Elastic Cloud Serverless projects.",
+      "version": "0.1.1",
+      "keywords": [
+        "elastic",
+        "elasticsearch",
+        "kibana",
+        "observability",
+        "security",
+        "cloud",
+        "esql",
+        "search"
+      ],
+      "author": {
+        "name": "Elastic",
+        "url": "https://www.elastic.co"
+      },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/elastic/agent-plugin.git",
+        "ref": "v0.1.1",
+        "sha": "e08fe1d91aa19b2cd0f1e1474cc0261d935be698"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://github.com/elastic/agent-plugin"
+    },
+    {
       "name": "grafana-cloud-mcp",
       "description": "For Grafana Cloud: a hosted MCP server with OAuth sign-in for dashboards, metrics, logs, traces, alerts, and incidents. Nothing to install.",
       "version": "0.3.2",
