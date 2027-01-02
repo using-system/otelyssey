@@ -224,3 +224,25 @@ def test_skills_that_cannot_be_read_never_stop_an_admission():
     assert "\n        continue-on-error: true\n" in "\n" + step
     # the plugin's files are there: no token is
     assert "token" not in step.casefold() and "secrets" not in step
+
+
+def test_the_weekly_audit_gets_its_pairs_from_the_script():
+    text = (WORKFLOWS / "duplicates.md").read_text()
+    step, prompt = re.search(
+        r"\nsteps:\n(.*?)\nsafe-outputs:.*?\n---\n(.*)", text, re.DOTALL
+    ).groups()
+    written = re.search(r"scripts\.compare > (\S+)", step).group(1)
+    assert f"`{written}`" in prompt
+
+
+def test_the_admission_compares_again_before_it_writes_to_the_store():
+    """A refusal there, as one of the ruling, starts the checks again."""
+    steps = re.split(r"\n      - ", jobs("admission.yml")["admit"])
+    names = [step.partition("\n")[0] for step in steps]
+    again = next(i for i, step in enumerate(steps) if "scripts.compare --admission" in step)
+    restart = next(i for i, step in enumerate(steps) if "gh issue reopen" in step)
+    write = names.index("name: The admission pull request")
+    assert "ref: main" in steps[again - 1] and again < restart < write
+    condition = re.search(r"if: failure\(\) && \((.*)\)\n", steps[restart]).group(1)
+    watched = re.findall(r"steps\.(\w+)\.outcome == 'failure'", condition)
+    assert watched == ["record", "close"] and "id: close\n" in steps[again]

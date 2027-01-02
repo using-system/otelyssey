@@ -88,6 +88,11 @@ def test_only_the_top_keys_of_the_frontmatter_count(tmp_path: Path):
     assert says(tmp_path, front) == {"description": ""}
 
 
+def test_a_quoted_key_is_read(tmp_path: Path):
+    front = """"description": Queries Tempo.\n'compatibility': gcx"""
+    assert says(tmp_path, front) == {"description": "Queries Tempo.", "compatibility": "gcx"}
+
+
 def test_windows_lines_and_a_byte_order_mark_are_read(tmp_path: Path):
     text = "\ufeff---\r\ndescription: >\r\n  Queries\r\n  Tempo.\r\n---\r\n"
     write(tmp_path, {"skills/tempo/SKILL.md": text})

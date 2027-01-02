@@ -8,6 +8,7 @@ import re
 import sys
 from pathlib import Path
 
+from scripts import compare, store
 from scripts import smoke as hosts
 
 MARK = "<!-- otelyssey-intake -->"
@@ -57,6 +58,7 @@ def render(
     validation: dict | None,
     derived: dict | None,
     smoke: dict | None,
+    records: dict[str, dict] | None = None,
 ) -> tuple[str, str]:
     """The comment and its verdict: format-ok, needs-changes or infra-error.
 
@@ -119,6 +121,8 @@ def render(
                     "the rest from plugin.json"
                 )
             lines.append(f"**Record**: {source}")
+            close = compare.line(derived["record"], validation, records or {})
+            lines.append(f"**Store**: {close}")
     if verdict == "format-ok":
         if smoke is None:
             lines.append("**Install**: not run")
@@ -165,6 +169,7 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="what the job that installs says: smoke.py --json output, and of which sha",
     )
+    parser.add_argument("--root", default=".", help="the repository root, for its store")
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     intake = _read_json(args.candidate)
@@ -180,7 +185,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.smoke and validation and not validation["errors"]:
         answer = hosts.said(Path(args.smoke))
         smoke = hosts.heard(answer, validation["sha"], validation["manifest"])
-    body, verdict = render(intake["candidate"], intake["errors"], validation, derived, smoke)
+    records = store.load_store(Path(args.root))
+    body, verdict = render(
+        intake["candidate"], intake["errors"], validation, derived, smoke, records
+    )
     Path(args.out).write_text(body, encoding="utf-8")
     print(verdict)
     return 0

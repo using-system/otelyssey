@@ -165,7 +165,8 @@ empty, never an error: a submission does not fail on it.
 
 It is not in the intake's comment, whose size GitHub limits and which the
 review reads: the admission reads it from the checkout it validates, or,
-when that fails, the nightly does. The agentic workflows read the store without it.
+when that fails, the nightly does. The agentic workflows see it in the
+records they open.
 
 ### Hooks
 
@@ -395,6 +396,33 @@ cannot be told from the path: the ref is one segment (or GitHub's
    path, ref, full sha - and the agent never re-derives what the gates
    established.
 
+The comment's `**Store**` line says which listed plugins are close to the
+submission (#318). `scripts/compare.py` compares it with every record: a
+prompt that asks an agent to read the whole store does not guarantee that
+it does. The reasons, each to compare the
+two and none a proof:
+
+- the same repository and path;
+- a skill described in nearly the same words (half of them in common; two
+  listed plugins share 34 % at most), or the plugin itself;
+- several skill names in common, half of the smaller plugin's at least:
+  one alone is a common word;
+- the same MCP server: the address, or the package, image or program it
+  starts, whatever its version and its options. An address each user sets
+  names none, and a server declared outside `mcp.json` is not compared;
+- the same name, or nearly.
+
+It prints no text of a plugin, only the records' names and numbers. A
+record whose skills are not in the store yet is named too, and the line
+says how many of the submission's skills have no description to compare.
+It does not say how many records there are: the comment would change with
+every admission, and a ruling older than the comment is refused.
+
+A review can come days after the intake. So `admission.yml` compares once
+more, with the store of that moment: a close record the comment does not
+name stops the admission and starts the checks again, like a ruling on
+another record.
+
 ### review (gh-aw, engine copilot, on `format-ok` labelled)
 
 Inputs: the intake comment's facts (name, version, repository, path,
@@ -404,7 +432,8 @@ names for their servers, and a skill's annex files when
 the manifest, the README, the `SKILL.md` files and `mcp.json` leave
 the relevance unsettled: Markdown and JSON under the skill's directory
 only, at most twenty files, two hundred lines and 64 KB each), the
-store, the open and closed submission issues, and the vendor registry,
+records the `**Store**` line names, the open and closed submission
+issues, and the vendor registry,
 `data/ecosystem/vendors.yaml` of `open-telemetry/opentelemetry.io`, read
 through the GitHub tools by its path (its page on opentelemetry.io now
 redirects to a site that lists no vendor, #212). The agent:
@@ -412,9 +441,10 @@ redirects to a site that lists no vendor, #212). The agent:
 - rules on **relevance** to OpenTelemetry in the broad sense, from the
   plugin's own description, skills, `mcp.json` and README, and states the
   evidence;
-- rules on **resubmission** against the store, the same plugin under
-  another name: the same repository and path, the same skills'
-  content at any version or, when neither side has a skill, the same
+- rules on **resubmission**, on the records the intake found close and on
+  a listed plugin the submission itself names as its source. The same
+  plugin under another name has the same repository and path, the same
+  skills' content at any version or, when neither side has a skill, the same
   `mcp.json` servers; two plugins of one repository, each at its own
   path, are compared on their content (#183); scope is not a
   criterion, two distinct plugins that serve the same need are both
@@ -534,7 +564,8 @@ admission one.
    gone; the admission, likewise, checks out with the token only after its `rm -rf work`.
 
 `duplicates.md` (gh-aw, weekly): audits the store for the same plugin
-listed twice, on the review's definition (the same repository and
+listed twice, among the close pairs `scripts/compare.py` gives it before
+it starts, on the review's definition (the same repository and
 path, the same skills' content at any version or, when neither record
 has a skill, the same `mcp.json` servers, a placeholder `url` the user
 configures naming none), and opens one review issue with the

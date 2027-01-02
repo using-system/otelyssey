@@ -19,6 +19,7 @@ VALIDATION = {
         "version": "1.2.0",
         "homepage": "https://contoso.example/plugin",
     },
+    "skill_list": [],
     "errors": [],
     "notes": ["commands: not an entry the Agent Plugins format defines"],
 }
@@ -273,3 +274,25 @@ def test_the_report_states_the_hooks_the_review_rules_on():
     body, _ = report.render(CANDIDATE, [], {**VALIDATION, "hooks": found}, DERIVED, SMOKE)
     assert "**Hooks**: declared in `hooks/hooks.json`, `hooks.json`; events: none read\n" in body
     assert "**Hooks**" not in report.render(CANDIDATE, [], VALIDATION, DERIVED, SMOKE)[0]
+
+
+def test_the_report_names_the_records_close_to_the_submission(tmp_path, capsys):
+    skills = [{"name": "tempo", "description": "Queries the traces kept in Tempo."}]
+    validation = {**VALIDATION, "skill_list": skills}
+    far = {**RECORD, "name": "other", "description": "x", "repository": "a/b"}
+    body, _ = report.render(CANDIDATE, [], validation, DERIVED, SMOKE, {"other": far})
+    none = "**Store**: compared with every record; close ones, for the review to compare: none"
+    assert none in body.splitlines()
+    # main reads the store of the repository, and the candidate block stays the derived record
+    (tmp_path / ".store").mkdir()
+    (tmp_path / ".store" / "other.json").write_text(json.dumps({**far, "skill_list": skills}))
+    args = ["--root", str(tmp_path), "--out", str(tmp_path / "comment.md")]
+    given = {"candidate": CANDIDATE, "errors": []}
+    files = {"candidate": given, "validation": validation, "derived": DERIVED, "smoke": {}}
+    for name, content in files.items():
+        (tmp_path / name).write_text(json.dumps(content))
+        args += [f"--{name}", str(tmp_path / name)]
+    assert report.main(args) == 0
+    body = (tmp_path / "comment.md").read_text()
+    reason = "`other` (skills with nearly the same description: 1, of 1 and 1)"
+    assert f"{none[:-4]}{reason}" in body.splitlines()

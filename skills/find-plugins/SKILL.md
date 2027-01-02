@@ -135,14 +135,15 @@ python3 -m scripts.intake --body-file "$C/body.md" --issue 1 --json > "$C/candid
 python3 -m scripts.validate --repository "$(jq -r .candidate.repository "$C/candidate.json")" --ref "$(jq -r .candidate.sha "$C/candidate.json")" --path "$(jq -r .candidate.path "$C/candidate.json")" --workdir "$C/plugin" --json > "$C/validation.json"
 find "$C/plugin/checkout" -type l -delete
 GH_TOKEN=$(gh auth token) python3 -m scripts.derive --candidate "$C/candidate.json" --validation "$C/validation.json" --out "$C/derived.json"
+python3 -m scripts.compare --submission "$C/derived.json" "$C/validation.json"
 ```
 
-Each exits 0 on a pass and 1 with its `errors`; `derive` refuses a plugin without a licence. An exit 2, or an error that
-starts with `repository:` or `GitHub repository: cannot be read`, is the network or the quota: run it again after a
-minute, twice at most, then name it in the report as not judged, never in the journal. Then apply **Relevance** and
-**Resubmission** of `.github/workflows/review.md` as written, to the plugin's directory in `$C/plugin/checkout`:
-`plugin.json`, `skills/*/SKILL.md`, `mcp.json`, a skill's annex files if needed. What only the repository's README says
-does not count.
+The last one prints the `**Store**` line of the intake's comment: the records close to the candidate. Each exits 0 on a
+pass and 1 with its `errors`; `derive` refuses a plugin without a licence. An exit 2, or an error that starts with
+`repository:` or `GitHub repository: cannot be read`, is the network or the quota: run it again after a minute, twice at
+most, then name it in the report as not judged, never in the journal. Then apply **Relevance** and **Resubmission** of
+`.github/workflows/review.md` as written, to the plugin's directory in `$C/plugin/checkout`: `plugin.json`,
+`skills/*/SKILL.md`, `mcp.json`, a skill's annex files if needed. What only the repository's README says does not count.
 
 - **Submit** when the steps pass and the plugin is relevant: note the file that proves it. Serving the same need as a
   listed plugin is no obstacle. In doubt on the relevance, submit: the review rules.
