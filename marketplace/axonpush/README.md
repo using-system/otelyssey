@@ -7,6 +7,7 @@ See what your AI agents did and why they failed. Connects the axonpush MCP serve
 - Version: 0.0.13 (`v0.0.13`, commit `ec1aa8a57625`), not on Codex
 - Author: [axonpush](https://axonpush.xyz)
 - License: MIT
+- Its MCP server needs: access to `api.axonpush.xyz`, which may ask you to sign in
 - Keywords: `axonpush`, `tracing`, `llm-observability`, `opentelemetry`, `otlp`, `ai-agents`, `exports`, `fine-tuning`, `outcome-checks`, `dashboards`, `alerts`, `mcp`, `langchain`, `langgraph`, `crewai`, `openai-agents`, `anthropic`, `vercel-ai`, `mastra`, `llamaindex`, `google-adk`, `semantic-kernel`, `go`, `sentry`, `logging`
 - Homepage: <https://axonpush.xyz>
 - Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T15:38:57Z)

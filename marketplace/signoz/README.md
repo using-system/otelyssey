@@ -7,6 +7,7 @@ Official SigNoz plugin for MCP setup, docs, queries, dashboards, and alerts
 - Version: 2026.12.2800 (`main`, commit `b906e72a754c`)
 - Author: [SigNoz](https://signoz.io)
 - License: MIT
+- Its MCP server needs: the address to connect to, which you set
 - Keywords: `signoz`, `opentelemetry`, `observability`, `mcp`, `clickhouse`, `tracing`, `logging`
 - Homepage: <https://signoz.io>
 - Stars 24, forks 16, watchers 2 (refreshed 2026-12-29T11:08:21Z)

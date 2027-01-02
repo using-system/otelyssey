@@ -70,6 +70,11 @@ AVATAR_SIZE = 20
 # substitutes {env:NAME} in the rest of its configuration
 OPENCODE_HOME = ".opencode-plugins"
 ENV_REF_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+# what a page prints of a server: a bare program name, and a host that every url parser reads
+# alike (no user, no backslash, ASCII); a program of the plugin is told from one by its path
+PROGRAM_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*\Z")
+OWN_PROGRAM_RE = re.compile(rf"^(?:\./|\$\{{PLUGIN_ROOT\}}/){store.PLAIN}(?:/{store.PLAIN})*\Z")
+HOST_RE = re.compile(r"^https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)(?::[0-9]+)?(?:[/?#]|\Z)")
 
 
 def source_of(record: dict) -> dict:
@@ -241,6 +246,56 @@ def text(value: str) -> str:
     return " ".join(value.split()).translate(MARKDOWN_ESCAPES)
 
 
+def listed(values: list[str]) -> str:
+    """The values in code spans, each once, in their order: `a`, `b` and `c`."""
+    spans = [f"`{value}`" for value in dict.fromkeys(values)]
+    return " and ".join([", ".join(spans[:-1]), spans[-1]] if spans[1:] else spans)
+
+
+def needs_line(record: dict) -> str:
+    """What the record knows that the MCP servers need, one line, nothing without a server. The
+    values are the plugin's: only a bare program name, a host and a variable's name are printed,
+    the rest gets generic words. Whether a variable is required or a host asks for a sign-in,
+    the record does not say, nor does the line."""
+    programs, hosts, needs, own = [], [], [], False
+    for server in record["mcp"].values():
+        if server["type"] == "stdio":
+            command = server["command"]
+            if PROGRAM_RE.match(command):
+                programs.append(command)
+            elif OWN_PROGRAM_RE.match(command) and ".." not in command:
+                own = True
+            else:
+                needs.append("a program on your machine")
+        elif not (match := HOST_RE.match(server["url"])):
+            needs.append("access to a remote server, which may ask you to sign in")
+        elif "." in (host := match[1].lower()) or host == "localhost":
+            hosts.append(host)
+        else:
+            # mcp.json cannot hold an address each user sets: a placeholder, https://not-setup/mcp
+            needs.append("the address to connect to, which you set")
+    if hosts:
+        needs.insert(0, f"access to {listed(hosts)}, which may ask you to sign in")
+    if programs:
+        needs.insert(0, listed(programs))
+    if not needs and not own:
+        return ""
+    several = len(record["mcp"]) > 1
+    line = f"- Its MCP server{'s' if several else ''} "
+    if needs:
+        line += f"{'need' if several else 'needs'}: {'; '.join(dict.fromkeys(needs))}"
+    else:
+        line += "are programs of the plugin" if several else "is a program of the plugin"
+    names = [
+        name
+        for name in ENV_REF_RE.findall(json.dumps(record["mcp"]))
+        if name not in ("PLUGIN_ROOT", "PLUGIN_DATA")
+    ]
+    if names:
+        line += f"; {'they' if several else 'it'} can read {listed(names)}"
+    return f"{line}\n"
+
+
 def plugin_page(record: dict) -> str:
     """The urls (homepage, author url) passed the store's https rule; the free text is escaped;
     what stands in a code span (path, ref, keywords) carries no backtick, the store refuses it."""
@@ -273,6 +328,7 @@ def plugin_page(record: dict) -> str:
         f"{on_codex}\n"
         f"- Author: {author_text}\n"
         f"- License: {text(record['license'])}\n"
+        f"{needs_line(record)}"
         f"- Keywords: {keywords}{homepage}\n"
         f"- Stars {stats['stars']}, forks {stats['forks']}, watchers {stats['watchers']}"
         f" (refreshed {stats['refreshed_at']})\n\n"

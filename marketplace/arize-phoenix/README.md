@@ -7,6 +7,7 @@ Connect to your Phoenix instance to debug, evaluate, and improve LLM application
 - Version: 0.1.0 (`main`, commit `767847c33864`)
 - Author: [Arize AI](https://arize.com)
 - License: Apache-2.0
+- Its MCP server is a program of the plugin; it can read `PHOENIX_ENDPOINT` and `PHOENIX_API_KEY`
 - Keywords: `phoenix`, `arize`, `observability`, `tracing`, `evals`, `llm`, `mcp`
 - Homepage: <https://arize.com/docs/phoenix>
 - Stars 12910, forks 1474, watchers 59 (refreshed 2027-01-02T15:58:16Z)
