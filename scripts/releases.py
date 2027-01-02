@@ -173,7 +173,7 @@ def _follow_one(
         checkout = workdir / "checkout"
         plugin_dir = checkout / record["path"] if record["path"] else checkout
         hosts = smoke_fn(name, sha, plugin_dir, workdir / "smoke")
-        errors = ["install: not run at this commit"] if hosts is None else _install_errors(hosts)
+        errors = [smoke.NOT_RUN] if hosts is None else _install_errors(hosts)
         if errors:
             return _failed(ref, errors)
     if validate.codex_reads(check["manifest"]):

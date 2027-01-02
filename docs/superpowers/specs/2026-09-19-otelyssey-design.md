@@ -480,7 +480,9 @@ admission one.
    followed that night, the latest release the next. After the releases
    it replaces the issue of a plugin held on another commit, starts the
    review again on one left without a ruling, and closes the others,
-   except the one of a refused version, which waits for the next version.
+   except the one of a refused version, which waits for the next version,
+   and the one of an accepted release whose install was not run that
+   night, which is followed the next.
    Rulings that cannot be read hold every release with hooks and touch no
    issue.
    A record without the `hooks` field, from before it existed, then gets

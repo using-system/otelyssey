@@ -15,6 +15,7 @@ from scripts import validate
 
 HOSTS = ("copilot", "claude", "codex", "grok")
 MARKETPLACE = "otelyssey-intake"
+NOT_RUN = "install: not run at this commit"  # the error of a release heard() has nothing on
 SKIPPED = {
     "status": "skipped",
     "output": "Codex does not read this plugin's Agent Plugins version yet",

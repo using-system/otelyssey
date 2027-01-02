@@ -848,6 +848,20 @@ def test_the_accepted_commit_is_followed_not_the_latest(
         assert (record["ref"], record["sha"], record["hooks"]) == (ref, "2" * 40, FOUND)
 
 
+def test_a_ruling_outlives_an_install_that_was_not_run(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(HOOKED))
+    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    accepted = review("accepted", "v1.14.0", "2" * 40)
+    hosts = [{"claude": {"status": "fail", "output": "no"}}, None]
+    close = ("issue", "close", "7")
+    for said, steps in zip(hosts, ([close], []), strict=True):
+        smoke_fn = lambda *args, said=said: said  # noqa: E731
+        result = releases.follow(root, tmp_path / "work", smoke_fn, accepted)["oddyssey"]
+        assert result["status"] == "failed"
+        assert releases.hooks_review.steps(result, accepted["oddyssey"]) == steps
+
+
 def test_a_first_tag_on_the_listed_commit_waits_for_no_ruling(tmp_path: Path, monkeypatch):
     root = store_with(tmp_path)
     branch_record(root)

@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts import report
+from scripts import report, smoke
 
 LABEL = "hooks-review"
 CREATE_LABEL = (
@@ -82,8 +82,10 @@ def steps(result: dict, review: dict | None) -> list[tuple[str, ...]]:
     if review:
         issue, ruled = str(review["number"]), review["verdict"]
         if not ask:
-            # a failure looked at no hooks: what waits for a ruling still does
-            waits = result["status"] == "failed" and ruled != "accepted"
+            # a failure looked at no hooks: what waits for a ruling still does, and what has one
+            # for its install
+            not_run = result.get("errors") == [smoke.NOT_RUN]
+            waits = result["status"] == "failed" and (ruled != "accepted" or not_run)
             return [] if waits else [("issue", "close", issue)]
         if review["sha"] == ask["sha"] and not ruled:
             # the label starts the review
