@@ -207,4 +207,4 @@ def test_list_paths_gives_the_files_as_git_holds_them(tmp_path: Path):
     # a link, and a name that is not UTF-8
     for entry in (f"120000,{blob},A/x", f"100644,{blob},b\udcff"):
         gitrepo._git(["update-index", "--add", "--cacheinfo", entry], cwd=tmp_path)
-    assert gitrepo.list_paths(tmp_path) == ["A/x", "a/caf\u00e9 x.md", "b\udcff"]
+    assert gitrepo.list_paths(tmp_path) == ["A/x", "a/caf\u00e9 x.md", r"b\xff"]

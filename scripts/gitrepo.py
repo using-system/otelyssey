@@ -69,7 +69,7 @@ def _git(args: list[str], cwd: Path | None = None, timeout: int = 300) -> str:
             check=True,
             capture_output=True,
             text=True,
-            errors="surrogateescape",  # git's names are bytes, not always UTF-8
+            errors="backslashreplace",  # git's names are bytes, not always UTF-8
             cwd=cwd,
             env=GIT_ENV,
             timeout=timeout,

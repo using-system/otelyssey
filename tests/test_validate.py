@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -258,7 +259,7 @@ def test_validate_reports_the_hooks_whatever_the_schema(tmp_path: Path, monkeypa
     result = validate.validate("contoso/x", "main", "", "", "", tmp_path / "again")
     assert [e.split(":")[0] for e in result["errors"]] == [
         "hooks.json",
-        "'Plugin.json' and 'plugin.json' differ only by case",
+        "'Plugin.json' and 'plugin.json' differ only by case or by the encoding of an accent",
     ]
 
 
@@ -279,12 +280,19 @@ def test_validate_reports_the_hooks_whatever_the_schema(tmp_path: Path, monkeypa
 )
 def test_two_paths_that_differ_only_by_case_are_refused(paths, plugin):
     [error] = validate.check_case(paths, plugin)
-    assert error.endswith("differ only by case: some systems open both as one file")
+    assert error.endswith("encoding of an accent: some systems open both as one file")
 
 
 def test_the_two_paths_are_named_on_one_line_whatever_their_characters():
-    [error] = validate.check_case(["a\n\udcff", "A\n\udcff"], "")
-    assert error.startswith(r"'a\n\udcff' and 'A\n\udcff' differ only by case")
+    [error] = validate.check_case(["a\n\u00e9", "a\ne\u0301"], "")
+    assert error.startswith(r"'a\ne\u0301' and 'a\n\xe9' differ only by case or by the encoding")
+
+
+def test_many_files_deep_in_the_tree_are_read_once():
+    deep = "d/" * 2000
+    start = time.monotonic()
+    assert validate.check_case([f"{deep}{n}" for n in range(1000)], "") == []
+    assert time.monotonic() - start < 2
 
 
 @pytest.mark.parametrize(

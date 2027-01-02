@@ -183,22 +183,25 @@ def check_hooks(plugin_dir: Path) -> list[str]:
 
 
 def check_case(paths: list[str], plugin: str) -> list[str]:
-    """Two paths that differ only by case, which some systems open as one file: the plugin's
-    directory, what is inside it, or a file in the place of a directory above it."""
-    root = plugin.casefold()
+    """Two paths that differ only by case or by the encoding of an accent, which some systems
+    open as one file: the plugin's directory, what is inside it, or a file in the place of a
+    directory above it."""
     above = [plugin.rsplit("/", n)[0] for n in range(plugin.count("/") + 1)]
     seen = {directory.casefold(): directory for directory in above}
+    # every file and every directory once
+    entries = dict.fromkeys(paths, True)
     for path in paths:
-        parts = path.split("/")
-        for depth in range(1, len(parts) + 1):
-            entry = "/".join(parts[:depth])
-            folded = unicodedata.normalize("NFD", entry).casefold()
-            inside = not root or f"{folded}/".startswith(f"{root}/")
-            if not inside and not (entry == path and folded in seen):
-                continue
-            if seen.setdefault(folded, entry) != entry:
-                both = f"{seen[folded]!r} and {entry!r}"  # repr: the names are the contributor's
-                return [f"{both} differ only by case: some systems open both as one file"]
+        while (path := path.rpartition("/")[0]) and path not in entries:
+            entries[path] = False
+    for entry, is_file in sorted(entries.items()):
+        folded = unicodedata.normalize("NFD", entry).casefold()
+        inside = not plugin or f"{folded}/".startswith(f"{plugin.casefold()}/")
+        if (inside or is_file and folded in seen) and seen.setdefault(folded, entry) != entry:
+            both = f"{seen[folded]!a} and {entry!a}"  # escaped: the names are the contributor's
+            return [
+                f"{both} differ only by case or by the encoding of an accent: "
+                "some systems open both as one file"
+            ]
     return []
 
 
