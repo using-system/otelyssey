@@ -23,6 +23,8 @@ plugins:
     ref: "f063a779b7a6e0227e1b2906be3eea4b4b402c56"
   - repo: LogPacer/logpacer-marketplace
     ref: "e1d62893fe420523e50eadecbd1d882adb795a67"
+  - repo: newrelic-partners/Github-Copilot-plugin
+    ref: "20232c0f125f0fd9939677c4c249e46c612ac583"
   - repo: BastiDood/skills
     subdir: "plugins/observability"
     ref: "a7a73ba335947e9318fe34a736bafd49f2eb3243"
