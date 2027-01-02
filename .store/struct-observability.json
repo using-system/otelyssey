@@ -1,0 +1,31 @@
+{
+  "name": "struct-observability",
+  "description": "Onboard a service to Struct, investigate alerts, add telemetry and monitor coverage after a PR merges, and review observability health.",
+  "categories": [
+    "backend",
+    "instrumentation"
+  ],
+  "repository": "struct-dot-ai/struct",
+  "path": "docs/skill-bundles/struct-observability",
+  "ref": "main",
+  "sha": "1eec15b15f50cd76a2266877d8877431872ca68d",
+  "version": "0.3.2",
+  "author": {
+    "name": "struct-dot-ai",
+    "url": "https://github.com/struct-dot-ai"
+  },
+  "license": "MIT",
+  "homepage": "https://struct.ai",
+  "keywords": [],
+  "skills": true,
+  "mcp": {},
+  "hooks": null,
+  "submitted_in": 293,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T17:40:17Z"
+  }
+}
