@@ -815,6 +815,52 @@
       }
     },
     {
+      "name": "tempo",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/talkops-ai/talkops-mcp.git",
+        "path": "src/tempo-mcp-server",
+        "ref": "main",
+        "sha": "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
+      },
+      "strict": true,
+      "description": "Grafana Tempo 2.x/3.x and Tempo Operator (v1alpha1) plugin for TalkOps: TraceQL search, TraceQL Metrics (RED & compare() cohorts), cross-pillar exemplar/log trace pivots, service topology, per-tenant /api/overrides, and Kubernetes TempoStack/TempoMonolithic management.",
+      "version": "0.2.1",
+      "category": "backend",
+      "keywords": [
+        "tempo",
+        "grafana",
+        "opentelemetry",
+        "traceql",
+        "distributed-tracing",
+        "observability",
+        "kubernetes",
+        "mcp"
+      ],
+      "license": "Apache-2.0",
+      "author": {
+        "name": "TalkOps Contributors"
+      },
+      "homepage": "https://talkops.ai/docs/category/integrations--mcp-servers",
+      "mcpServers": {
+        "tempo": {
+          "type": "stdio",
+          "command": "uvx",
+          "args": [
+            "--from",
+            "talkops-tempo-mcp-server==0.2.1",
+            "tempo-mcp-server",
+            "--transport",
+            "stdio"
+          ],
+          "env": {
+            "FASTMCP_LOG_LEVEL": "ERROR",
+            "MCP_ALLOW_WRITE": "false"
+          }
+        }
+      }
+    },
+    {
       "name": "trogonstack-datadog",
       "source": {
         "source": "git-subdir",

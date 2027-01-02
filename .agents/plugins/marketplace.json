@@ -725,6 +725,37 @@
       "homepage": "https://www.sumologic.com/help/docs/api/mcp-server/"
     },
     {
+      "name": "tempo",
+      "description": "Grafana Tempo 2.x/3.x and Tempo Operator (v1alpha1) plugin for TalkOps: TraceQL search, TraceQL Metrics (RED & compare() cohorts), cross-pillar exemplar/log trace pivots, service topology, per-tenant /api/overrides, and Kubernetes TempoStack/TempoMonolithic management.",
+      "version": "0.2.1",
+      "keywords": [
+        "tempo",
+        "grafana",
+        "opentelemetry",
+        "traceql",
+        "distributed-tracing",
+        "observability",
+        "kubernetes",
+        "mcp"
+      ],
+      "author": {
+        "name": "TalkOps Contributors"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/talkops-ai/talkops-mcp.git",
+        "path": "./src/tempo-mcp-server",
+        "ref": "main",
+        "sha": "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://talkops.ai/docs/category/integrations--mcp-servers"
+    },
+    {
       "name": "trogonstack-datadog",
       "description": "Datadog observability skills for designing, redesigning, and auditing dashboards with proper widget selection, layout patterns, template variables, and operational readiness validation using the pup CLI, and for checking metrics against Datadog's no-cost metrics before creating custom ones",
       "version": "0.5.0",
