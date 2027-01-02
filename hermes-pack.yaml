@@ -62,6 +62,8 @@ plugins:
     ref: "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
   - repo: ollygarden/opentelemetry-agent-skills
     ref: "7629532a1735e960018220734069a149d6840516"
+  - repo: orq-ai/assistant-plugins
+    ref: "e6b5c38a264598a7305f425600aed1e946242843"
   - repo: Sahib-Sawhney-WH/sahibs-plugin-marketplace
     subdir: "plugins/otel"
     ref: "de66a9c8eb3614a1297e1e737a59c53112b3bf47"

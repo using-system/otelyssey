@@ -861,6 +861,37 @@
       "homepage": "https://github.com/ollygarden/opentelemetry-agent-skills"
     },
     {
+      "name": "orq",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/orq-ai/assistant-plugins.git",
+        "ref": "v6.11.2",
+        "sha": "e6b5c38a264598a7305f425600aed1e946242843"
+      },
+      "strict": true,
+      "description": "Agent skills for building, deploying, evaluating, and monitoring LLM pipelines on the orq.ai platform.",
+      "version": "6.11.2",
+      "category": "backend",
+      "keywords": [
+        "orq",
+        "llm",
+        "agents",
+        "prompts",
+        "deployments",
+        "evaluation",
+        "monitoring",
+        "rag",
+        "experiments",
+        "traces"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "orq.ai",
+        "url": "https://orq.ai"
+      },
+      "homepage": "https://orq.ai"
+    },
+    {
       "name": "otel",
       "source": {
         "source": "git-subdir",

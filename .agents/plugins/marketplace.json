@@ -707,6 +707,39 @@
       "homepage": "https://github.com/ollygarden/opentelemetry-agent-skills"
     },
     {
+      "name": "orq",
+      "description": "Agent skills for building, deploying, evaluating, and monitoring LLM pipelines on the orq.ai platform.",
+      "version": "6.11.2",
+      "keywords": [
+        "orq",
+        "llm",
+        "agents",
+        "prompts",
+        "deployments",
+        "evaluation",
+        "monitoring",
+        "rag",
+        "experiments",
+        "traces"
+      ],
+      "author": {
+        "name": "orq.ai",
+        "url": "https://orq.ai"
+      },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/orq-ai/assistant-plugins.git",
+        "ref": "v6.11.2",
+        "sha": "e6b5c38a264598a7305f425600aed1e946242843"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://orq.ai"
+    },
+    {
       "name": "otel",
       "description": "OpenTelemetry (SemConv v1.29+ & GenAI), polyglot structured logging best practices, trace-log-metric correlation, PII/secret log redaction, Collector pipelines, and multi-window burn-rate SRE alerts across Python, .NET, TypeScript, Go, Java, and Kubernetes with live PostToolUse AST & Collector YAML guardrails.",
       "version": "1.1.0",
