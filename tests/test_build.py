@@ -33,8 +33,7 @@ def test_marketplace_entry_pins_the_admitted_commit():
     assert payload["strict"] is True
     [entry] = payload["plugins"]
     assert entry["name"] == "oddyssey"
-    # the url form: Claude Code and Copilot CLI clone it over https and check out the sha
-    # (a github source, Claude Code clones over ssh; verified 2026-09-21)
+    # the url form, in the root catalog: Copilot CLI refuses git-subdir
     assert entry["source"] == {
         "source": "url",
         "url": "https://github.com/using-system/oddyssey.git",
@@ -316,10 +315,6 @@ def test_build_is_idempotent(tmp_path: Path):
         root / ".agents" / "plugins" / "marketplace.json"
     ).read_text()
     assert build.build(root, check=True) == []
-    # Copilot CLI looks at the root first, Claude Code and VS Code in .claude-plugin/: one content
-    assert (root / "marketplace.json").read_bytes() == (
-        root / ".claude-plugin" / "marketplace.json"
-    ).read_bytes()
     assert build.main(["--check", "--root", str(root)]) == 0
 
 
@@ -519,3 +514,19 @@ def test_build_writes_grok_the_release_and_codex_its_pin(tmp_path: Path):
         for host in (".agents/plugins", ".grok-plugin")
     }
     assert shas == {".agents/plugins": "9" * 40, ".grok-plugin": "1" * 40}
+
+
+def test_claude_code_gets_the_subdirectory_and_the_root_catalog_keeps_the_url(tmp_path: Path):
+    root = root_with_fixture(tmp_path)
+    build.build(root, check=False)
+    catalogs = {
+        path: json.loads((root / path).read_text())
+        for path in ("marketplace.json", ".claude-plugin/marketplace.json")
+    }
+    [shared], [claude] = (c["plugins"] for c in catalogs.values())
+    assert shared["source"]["source"] == "url"
+    assert claude["source"] == {**shared["source"], "source": "git-subdir"}
+    # the sources apart, one content
+    assert {**claude, "source": None} == {**shared, "source": None}
+    at_the_root = {**records()["oddyssey"], "path": ""}
+    assert build.claude_source_of(at_the_root) == build.source_of(at_the_root)

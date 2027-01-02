@@ -10,7 +10,7 @@
     {
       "name": "arize-phoenix",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/Arize-ai/phoenix.git",
         "path": "plugins/codex/arize-phoenix",
         "ref": "main",
@@ -104,7 +104,7 @@
     {
       "name": "grafana-cloud-mcp",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/grafana/ai-marketplace.git",
         "path": "kiro/grafana-cloud-mcp",
         "ref": "main",
@@ -138,7 +138,7 @@
     {
       "name": "grafana-mcp",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/grafana/ai-marketplace.git",
         "path": "kiro/grafana-mcp",
         "ref": "main",
@@ -224,7 +224,7 @@
     {
       "name": "observability",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/BastiDood/skills.git",
         "path": "plugins/observability",
         "ref": "main",
@@ -280,7 +280,7 @@
     {
       "name": "oddyssey",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/using-system/oddyssey.git",
         "path": "marketplace/oddyssey",
         "ref": "v1.13.3",
@@ -366,7 +366,7 @@
     {
       "name": "otel-instrumentation-skills",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/rknightion/otel-instrumentation-skills.git",
         "path": "plugins/otel-instrumentation-skills",
         "ref": "main",
@@ -446,7 +446,7 @@
     {
       "name": "respan",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/respanai/respan.git",
         "path": "chatgpt-plugin",
         "ref": "main",
@@ -500,7 +500,7 @@
     {
       "name": "signoz",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/SigNoz/agent-skills.git",
         "path": "plugins/signoz",
         "ref": "main",
@@ -599,7 +599,7 @@
     {
       "name": "trogonstack-datadog",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/TrogonStack/agentskills.git",
         "path": "plugins/trogonstack-datadog",
         "ref": "main",
@@ -625,7 +625,7 @@
     {
       "name": "trogonstack-otel",
       "source": {
-        "source": "url",
+        "source": "git-subdir",
         "url": "https://github.com/TrogonStack/agentskills.git",
         "path": "plugins/trogonstack-otel",
         "ref": "main",

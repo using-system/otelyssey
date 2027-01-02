@@ -9,6 +9,7 @@ import re
 import shlex
 import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
@@ -73,15 +74,22 @@ ENV_REF_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 def source_of(record: dict) -> dict:
-    """The `url` source Claude Code, Copilot CLI and APM all accept: cloned over https, the
-    sha checked out (a `github` source, Claude Code clones over ssh, which fails without a
-    GitHub key). `path` added when the plugin is in a subdirectory."""
+    """The `url` source of the root catalog, which Copilot CLI, VS Code and APM read: cloned
+    over https, the sha checked out. `path` added when the plugin is in a subdirectory."""
     source = {"source": "url", "url": f"https://github.com/{record['repository']}.git"}
     if record["path"]:
         source["path"] = record["path"]
     source["ref"] = record["ref"]
     source["sha"] = record["sha"]
     return source
+
+
+def claude_source_of(record: dict) -> dict:
+    """Claude Code's source: it ignores `path` on a `url` source and installs the repository's
+    root, an empty plugin; `git-subdir`, which Copilot CLI refuses, gives it the directory. (A
+    `github` source it clones over ssh, which fails without a GitHub key.)"""
+    source = source_of(record)
+    return {**source, "source": "git-subdir"} if record["path"] else source
 
 
 def codex_source_of(record: dict) -> dict:
@@ -141,13 +149,14 @@ def codex_marketplace_json(records: dict[str, dict]) -> dict:
     }
 
 
-def marketplace_json(records: dict[str, dict]) -> dict:
+def marketplace_json(records: dict[str, dict], source: Callable[[dict], dict] = source_of) -> dict:
+    """The catalog in Claude Code's shape, which Copilot CLI, VS Code and APM read too."""
     plugins = []
     for name in sorted(records):
         record = records[name]
         entry = {
             "name": record["name"],
-            "source": source_of(record),
+            "source": source(record),
             # the plugin.json is the authority, the entry supplements it: Claude Code's
             # default, declared for the scanners that want it explicit
             "strict": True,
@@ -444,15 +453,16 @@ def build(root: Path, check: bool) -> list[str]:
     records = store.load_store(root)
     readme = (root / "README.md").read_text(encoding="utf-8")
     manifest = render_json(marketplace_json(records))
+    claude = render_json(marketplace_json(records, claude_source_of))
     codex = render_json(codex_marketplace_json(codex_records(records)))
     grok = render_json(codex_marketplace_json(records))
     wanted = {
-        # Copilot CLI looks at the root first, Claude Code and VS Code in .claude-plugin/:
-        # one content, twice; Codex reads its own catalog, with git-backed sources and the
-        # releases it can read, and Grok Build the same shape at its own place (the github
-        # form gives it nothing, verified on 1.0.34)
+        # Copilot CLI, VS Code and APM look at the root first, Claude Code in .claude-plugin/
+        # only: the same entries, their sources apart; Codex reads its own catalog, with
+        # git-backed sources and the releases it can read, and Grok Build the same shape at
+        # its own place (the github form gives it nothing, verified on 1.0.34)
         "marketplace.json": manifest,
-        ".claude-plugin/marketplace.json": manifest,
+        ".claude-plugin/marketplace.json": claude,
         ".agents/plugins/marketplace.json": codex,
         ".grok-plugin/marketplace.json": grok,
         "README.md": splice(readme, readme_list(records)),

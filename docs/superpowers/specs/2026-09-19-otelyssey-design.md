@@ -7,9 +7,9 @@ Date: 2026-09-19. Status: approved design, before the implementation plan.
 A marketplace of agent plugins whose subject is OpenTelemetry, in the
 [Agent Plugins](https://agent-plugins.org/) format (`plugin.json` at
 schema 1.0.0 or 1.1.0), readable by Claude Code and GitHub Copilot CLI today
-(Copilot CLI looks for `marketplace.json` at the repository root first,
-Claude Code and VS Code read `.claude-plugin/marketplace.json`: the
-generator writes the same content at both places), Codex CLI
+(Copilot CLI and VS Code look for `marketplace.json` at the repository
+root first, Claude Code reads `.claude-plugin/marketplace.json`: the
+generator writes the same entries at both places), Codex CLI
 (`.agents/plugins/marketplace.json`, the same generator, with the
 git-backed sources Codex accepts), Grok Build
 (`.grok-plugin/marketplace.json`, the shape of Codex's: it reads that
@@ -80,7 +80,7 @@ store.
 ```text
 .store/<plugin>.json                 one record per admitted plugin - the only source of truth
 marketplace.json                     generated: the marketplace Copilot CLI reads first
-.claude-plugin/marketplace.json      generated: the same content, the one Claude Code reads
+.claude-plugin/marketplace.json      generated: the same entries, the one Claude Code reads
 .agents/plugins/marketplace.json     generated: Codex's catalog, url and git-subdir sources at the sha
 .grok-plugin/marketplace.json        generated: the same shape, the one Grok Build reads
 hermes-pack.yaml                     generated: Hermes Agent's pack, every plugin pinned at its sha
@@ -149,20 +149,23 @@ idempotently:
   digits reading as an int); not written for an empty
   store, which Hermes refuses;
 - `marketplace.json` and `.claude-plugin/marketplace.json`, the same
-  content: `name: otelyssey`, `owner: {"name": "using-system", "url":
+  entries, their sources apart: `name: otelyssey`, `owner: {"name": "using-system", "url":
   ...}`, one entry per record with
   `source: {"source": "url", "url": https://github.com/<repository>.git,
-  "path": <path> when set, "ref": <ref>, "sha": <sha>}` (the one form
-  Claude Code, Copilot CLI and APM all accept and clone over https,
-  checking out the sha; a `github` source Claude Code clones over ssh,
-  which fails without a GitHub key; Copilot CLI rejects a `git-subdir`
-  source, Claude Code a `git` one; verified 2026-09-21 under an
-  isolated HOME without a key, on Claude Code 2.1.278, Copilot CLI
-  1.0.86 and APM 0.31.0: a wrong sha fails on both CLIs, a wrong ref
-  with the right sha installs on Claude Code and fails on Copilot,
-  which fetches the ref too). The smoke keeps a local source and never
-  clones: the url form is proven by that hand check of 2026-09-21, not
-  by the pipeline,
+  "path": <path> when set, "ref": <ref>, "sha": <sha>}` (cloned
+  over https, the sha checked out; a `github` source Claude Code clones
+  over ssh, which fails without a GitHub key; verified 2026-09-21 under
+  an isolated HOME without a key: a wrong sha fails on Claude Code and
+  Copilot CLI, a wrong ref with the right sha installs on Claude Code
+  and fails on Copilot, which fetches the ref too). In
+  `.claude-plugin/marketplace.json` the source of a plugin in a
+  subdirectory is `git-subdir`, the same fields: Claude Code ignores
+  `path` on a `url` source and installs the repository's root, with no
+  skill (#192, on 2.1.278 and 2.1.358). Copilot CLI rejects that form;
+  it reads the root catalog, as VS Code and APM do. The smoke keeps a
+  local source and never clones; `scripts/loads.py`, in CI, installs one
+  such plugin from the generated catalog on Claude Code and counts its
+  skills,
   `strict: true` (Claude Code's default, the plugin's `plugin.json` is
   the authority; declared for the scanners that want it explicit, and
   installed by hand on 2026-09-23 with no change on Claude Code 2.1.280 and

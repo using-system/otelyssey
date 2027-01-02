@@ -34,6 +34,13 @@ jobs:
         # a push run checks nothing there
         if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'admission/')
         run: python3 -m scripts.build --check
+      - name: A plugin in a subdirectory loads on Claude Code
+        # from the catalog of this commit, over the network; not on an admission, which
+        # carries no artifact
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'admission/')
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.278
+          python3 -m scripts.loads
       - name: Agentic workflows compiled
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
