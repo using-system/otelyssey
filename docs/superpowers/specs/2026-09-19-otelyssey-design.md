@@ -323,7 +323,8 @@ cannot be told from the path: the ref is one segment (or GitHub's
    (`name`, `version`, `description`, `license`, `homepage`, `author`,
    `keywords`), the repository's GitHub metadata next (its description,
    `license.spdx_id`, homepage, owner as the author, topics as the
-   keywords of a plugin at the root), through the REST API with the app's token; a description,
+   keywords of a plugin at the root), through the REST API with the
+   job's read-only token; a description,
    a license or an author from neither is an error the contributor
    fixes in `plugin.json`, a `needs-changes`. The comment says which
    fields the repository filled. `skills`, `mcp` and `hooks` come from
@@ -343,7 +344,9 @@ cannot be told from the path: the ref is one segment (or GitHub's
    install must exit 0 and list it as installed. Codex is skipped for a
    schema it does not read (1.1.0), a plugin its catalog then gives at
    an earlier release or not at all. No plugin code is executed
-   beyond the host's install.
+   beyond the host's install. This step has a job of its own (see Errors
+   and guard rails, #274): when it gives no answer for this commit, the
+   comment says the install was not run, `infra-error`.
 5. The workflow comments one result on the issue: each check with pass
    or the exact reason, and sets `format-ok` or `needs-changes`. A
    re-edit re-runs it (concurrency per issue, cancel in progress).
@@ -429,15 +432,16 @@ admission one.
 `nightly.yml`, once a day:
 
 1. `scripts/stats.py`: for each record, stars, forks and watchers from
-   the GitHub API (the app's token); when one moved, the counts and
-   `refreshed_at` are written.
+   the GitHub API (the job's read-only token); when one moved, the
+   counts and `refreshed_at` are written.
 2. `scripts/releases.py`: for each record, the latest release tag of
    the repository (`git ls-remote --tags`, semver-sorted, the reading
    oddyssey-actions does) when it carries the plugin, else the head of
    the default branch; when the tag differs from `ref`, or the head has
    another version than the record, the format
    validation and the install on the hosts are replayed on it (the
-   same scripts as intake, `releases.py --smoke`); on pass, `ref`,
+   same scripts as intake; the install first, in a job of its own,
+   `releases.py --smoke`, which this one reads, #274); on pass, `ref`,
    `sha` and `version` are updated and the derived fields read again
    from the new manifest, the repository's metadata filling the gaps
    as the intake does (a field neither gives keeps its value; an
@@ -454,10 +458,10 @@ admission one.
    fails, the log says why and the next night tries again.
 3. `build.py`, then one commit by the workflow's bot on `main`,
    `chore(store): nightly refresh`, only when something changed. The
-   checkout persists no credential: the plugins are cloned and
-   installed in the same job; the push authenticates through `gh`
-   once the plugin checkouts are gone; the admission, likewise, checks
-   out with the token only after its `rm -rf work`.
+   checkout persists no credential: the plugins are cloned in the
+   same job; the app's token is minted after the releases, and the push
+   authenticates through `gh` once the plugin checkouts are
+   gone; the admission, likewise, checks out with the token only after its `rm -rf work`.
 
 `duplicates.md` (gh-aw, weekly): audits the store for the same plugin
 listed twice, on the review's definition (the same repository and
@@ -474,12 +478,18 @@ again: the owner rules and closes, the next audits read the ruling.
   contributor fixes the issue and the gates re-run.
 - Actions pinned by commit SHA with the version in a comment;
   permissions minimal per job; the install smoke runs under an
-  isolated HOME with no credential. A GitHub App installed on this
-  repository only (Contents, Issues and Pull requests read and write,
+  isolated HOME with no credential. In `intake.yml` and `nightly.yml` a
+  job that installs on the hosts, `installs`, gets only what it uses: a
+  read-only token, no secret, no cache. The job that writes reads the
+  plugin again itself and takes the other's output as data
+  (`smoke.heard`): our four hosts, the statuses we know, the same commit.
+  It can hold a release back, never change a record; missing, garbled or
+  too long, it reads as an install that was not run (#274).
+  A GitHub App installed on this repository only (Contents, Issues and Pull requests read and write,
   Checks read, Metadata read) is the pipeline's identity, `otelyssey-bot[bot]`:
   `intake.yml`, `admission.yml` and `nightly.yml` mint a one-hour
-  installation token in their first step, the agentic workflows sign
-  their safe outputs with it, and it labels the submission issue,
+  installation token (the first and the last once the plugin's own checks
+  are done), the agentic workflows sign their safe outputs with it, and it labels the submission issue,
   merges the admission and pushes the bot commits as the `main`
   ruleset's bypass actor, the app `otelyssey-bot` (the maintainer's
   own pushes are refused): an event produced with `GITHUB_TOKEN` starts no

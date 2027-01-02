@@ -15,6 +15,10 @@ from scripts import validate
 
 HOSTS = ("copilot", "claude", "codex", "grok")
 MARKETPLACE = "otelyssey-intake"
+SKIPPED = {
+    "status": "skipped",
+    "output": "Codex does not read this plugin's Agent Plugins version yet",
+}
 # the line of `plugin list` that shows a plugin installed: Codex (`not installed`) and Copilot CLI
 # (`(disabled)`) also list the marketplace's other plugins
 INSTALLED = {
@@ -131,11 +135,41 @@ def smoke(
     result: dict[str, dict] = {}
     for host in hosts:
         if host == "codex" and not validate.codex_reads(manifest):
-            output = "Codex does not read this plugin's Agent Plugins version yet"
-            result[host] = {"status": "skipped", "output": output}
+            result[host] = SKIPPED
             continue
         status, output = install(host, market, name, workdir / f"home-{host}")
         result[host] = {"status": status, "output": output}
+    return result
+
+
+def said(path: Path) -> dict:
+    """The answer of the job that installs, a JSON object; empty when the file holds none."""
+    try:
+        answer = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return {}
+    return answer if isinstance(answer, dict) else {}
+
+
+def heard(answer: object, sha: str, manifest: dict) -> dict[str, dict] | None:
+    """What smoke() gave in the job that installs, from its answer, {"sha", "hosts"}; None
+    unless each host was run at this commit. The answer is data: only our hosts, install()'s
+    statuses and a printable text are kept, and the manifest alone has Codex skipped."""
+    result: dict[str, dict] = {}
+    try:
+        if answer["sha"] != sha:
+            return None
+        for host in HOSTS:
+            if host == "codex" and not validate.codex_reads(manifest):
+                result[host] = SKIPPED
+                continue
+            status, output = answer["hosts"][host]["status"], answer["hosts"][host]["output"]
+            if status not in ("pass", "fail", "unavailable") or not isinstance(output, str):
+                return None
+            text = "".join(c if c == "\n" or c.isprintable() else " " for c in output[-4000:])
+            result[host] = {"status": status, "output": text}
+    except (KeyError, TypeError):
+        return None
     return result
 
 

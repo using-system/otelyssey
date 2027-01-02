@@ -13,9 +13,80 @@ import pytest
 WORKFLOWS = Path(__file__).parent.parent / ".github" / "workflows"
 
 
-@pytest.mark.parametrize("name", ["intake.yml", "nightly.yml"])
-def test_the_job_has_a_time_limit(name):
-    assert re.search(r"^    timeout-minutes: \d+", (WORKFLOWS / name).read_text(), re.MULTILINE)
+def jobs(name: str) -> dict[str, str]:
+    """The text of each job of a workflow."""
+    text = (WORKFLOWS / name).read_text().split("\njobs:\n")[1]
+    parts = re.split(r"^  ([a-z]+):\n", text, flags=re.MULTILINE)
+    return dict(zip(parts[1::2], parts[2::2], strict=True))
+
+
+INSTALLING = pytest.mark.parametrize(
+    ("name", "writes"), [("intake.yml", "gates"), ("nightly.yml", "refresh")]
+)
+
+
+@INSTALLING
+def test_each_job_has_a_time_limit(name, writes):
+    assert list(jobs(name)) == ["installs", writes]
+    for job in jobs(name).values():
+        assert re.search(r"^    timeout-minutes: \d+", job, re.MULTILINE)
+
+
+@INSTALLING
+def test_the_job_that_installs_gets_only_what_it_uses(name, writes):
+    installs, other = jobs(name).values()
+    assert "npm install -g" in installs and "npm install -g" not in other
+    assert not re.search(r"secrets\.|\.token|permissions:", installs)
+    assert "\n    cache-mode: none\n" in installs
+    assert "\npermissions:\n  contents: read\n\n" in (WORKFLOWS / name).read_text()
+
+
+@INSTALLING
+def test_the_job_that_writes_runs_whatever_the_installs_gave(name, writes):
+    installs, other = jobs(name).values()
+    # a step over its limit fails the job; a job over its own is cancelled
+    assert len(re.findall(r"^        timeout-minutes: \d+", installs, re.MULTILINE)) == 2
+    assert "\n    needs: installs\n    if: ${{ !cancelled()" in "\n" + other
+    # an output too long for the environment fails its own step, and is not run
+    heard = re.search(r"- name: What the hosts said\n(.*?)      - ", other, re.DOTALL).group(1)
+    assert "continue-on-error: true" in heard and "needs.installs.outputs." in heard
+
+
+@INSTALLING
+def test_the_app_token_is_minted_after_the_plugins_checks(name, writes):
+    job = jobs(name)[writes]
+    # an alias is a step of the first job, a plugin's check
+    checks = [m.start() for m in re.finditer(r"scripts\.(?!build|hooks_review)|- \*", job)]
+    assert checks and max(checks) < job.index("actions/create-github-app-token")
+
+
+def test_the_nightly_commits_no_working_file():
+    job = jobs("nightly.yml")["refresh"]
+    removed = re.search(r"rm -rf work (.+)", job).group(1).split()
+    assert sorted(removed) == sorted(set(re.findall(r"work-[a-z]+\.json", job)))
+
+
+def test_the_intake_hands_over_what_the_hosts_said(tmp_path: Path):
+    step = jobs("intake.yml")["installs"].split("- name: Install on the hosts\n")[1]
+    script = textwrap.dedent(re.search(r"<<'PY'\n(.*?)\n +PY\n", step, re.DOTALL).group(1))
+    hosts = {"claude": {"status": "fail", "output": "é\u2028\r\nsmoke=x"}}
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "smoke.py").write_text(
+        "import sys\nassert sys.argv[2:5] == ['a', '--plugin-dir', 'work/validate/checkout/b']\n"
+        f"print({json.dumps(json.dumps(hosts))})\nsys.exit(1)\n"
+    )
+    (tmp_path / "work").mkdir()
+    validation = {"sha": "1" * 40, "errors": [], "manifest": {"name": "a"}}
+    (tmp_path / "work" / "candidate.json").write_text('{"candidate": {"path": "b"}}')
+    env = {**os.environ, "GITHUB_OUTPUT": str(tmp_path / "output")}
+    for errors in ([], ["no"]):
+        (tmp_path / "work" / "validation.json").write_text(
+            json.dumps({**validation, "errors": errors})
+        )
+        subprocess.run([sys.executable, "-c", script], cwd=tmp_path, env=env, check=True)
+    name, _, answer = (tmp_path / "output").read_bytes().decode().partition("=")
+    assert (name, answer.count("\n"), "\r" in answer) == ("smoke", 1, False)
+    assert json.loads(answer) == {"sha": "1" * 40, "hosts": hosts}
 
 
 def report(tmp_path: Path, releases: dict, stats: dict, issues: str, code: int = 0) -> list:

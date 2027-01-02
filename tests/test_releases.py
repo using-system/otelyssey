@@ -356,8 +356,8 @@ def test_a_failed_install_keeps_the_record(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(releases.validate, "validate", fake_validate(PASSING))
     calls = []
 
-    def smoke_fn(name, plugin_dir, workdir):
-        calls.append((name, plugin_dir, workdir))
+    def smoke_fn(name, sha, plugin_dir, workdir):
+        calls.append((name, sha, plugin_dir, workdir))
         return {
             "copilot": {"status": "fail", "output": "plugin install exited 1\nno such skill"},
             "claude": {"status": "pass", "output": "claude: installed and listed oddyssey"},
@@ -369,6 +369,7 @@ def test_a_failed_install_keeps_the_record(tmp_path: Path, monkeypatch):
     assert calls == [
         (
             "oddyssey",
+            "2" * 40,
             tmp_path / "work" / "oddyssey" / "checkout" / "marketplace" / "oddyssey",
             tmp_path / "work" / "oddyssey" / "smoke",
         )
@@ -414,6 +415,75 @@ def test_main_smoke_flag_passes_the_install(tmp_path: Path, monkeypatch, capsys)
     assert result["errors"] == [
         "install on claude: unavailable: the claude CLI is not on this machine"
     ]
+
+
+def two_jobs(tmp_path: Path, monkeypatch, output: str = "ok", **said: object) -> dict:
+    """The fixture record after the nightly's two jobs on a release of its plugin.
+    In the first, every host passes with this output; `said` changes its answer."""
+    root = store_with(tmp_path)
+    before = (root / ".store" / "oddyssey.json").read_bytes()
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+
+    def validate(repository, ref, path, name, version, workdir):
+        plugin = workdir / "checkout" / path
+        plugin.mkdir(parents=True)
+        (plugin / "plugin.json").write_text("{}")
+        return PASSING
+
+    monkeypatch.setattr(releases.validate, "validate", validate)
+    passing = {host: {"status": "pass", "output": output} for host in releases.smoke.HOSTS}
+    monkeypatch.setattr(releases.smoke, "smoke", lambda *a: passing)
+    installs = tmp_path / "installs.json"
+    args = ["--root", str(root), "--workdir", str(tmp_path / "work"), "--installs", str(installs)]
+    assert releases.main([*args, "--smoke"]) == 0
+    (root / ".store" / "oddyssey.json").write_bytes(before)
+    monkeypatch.setattr(releases.smoke, "smoke", lambda *a: pytest.fail("smoke called"))
+    if "text" in said:
+        installs.write_text(said["text"])
+    elif "missing" in said:
+        installs.unlink()
+    else:
+        answer = json.loads(installs.read_text())
+        assert len(installs.read_text()) < 5000
+        answer["oddyssey"] |= said
+        installs.write_text(json.dumps(answer))
+    assert releases.main(args) == 0
+    return json.loads((root / ".store" / "oddyssey.json").read_text())
+
+
+def test_a_release_installed_by_the_other_job_is_repinned(tmp_path: Path, monkeypatch):
+    record = two_jobs(tmp_path, monkeypatch, output="é" * 4000)
+    assert (record["ref"], record["sha"], record["version"]) == ("v1.14.0", "2" * 40, "1.14.0")
+
+
+def test_what_the_other_job_says_gives_no_value_to_the_record(tmp_path: Path, monkeypatch):
+    record = two_jobs(tmp_path, monkeypatch, ref="v9", version="9", repository="a/b")
+    assert (record["ref"], record["version"]) == ("v1.14.0", "1.14.0")
+    assert record["repository"] == "using-system/oddyssey"
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        {"missing": True},
+        {"text": ""},
+        {"text": "[1]"},
+        {"text": "[" * 100_000},
+        {"text": '{"oddyssey": "x"}'},
+        {"sha": "3" * 40},
+        {"hosts": {}},
+    ],
+)
+def test_a_release_the_other_job_did_not_install_is_a_failed_follow(
+    tmp_path: Path, monkeypatch, capsys, said: dict
+):
+    assert two_jobs(tmp_path, monkeypatch, **said)["ref"] == "v1.13.0"
+    assert capsys.readouterr().out.endswith("oddyssey: failed v1.14.0\n")
+
+
+def test_an_install_that_failed_in_the_other_job_keeps_the_record(tmp_path: Path, monkeypatch):
+    hosts = {host: {"status": "fail", "output": "no"} for host in releases.smoke.HOSTS}
+    assert two_jobs(tmp_path, monkeypatch, hosts=hosts)["ref"] == "v1.13.0"
 
 
 def test_a_new_manifest_the_store_refuses_is_named_as_the_manifests(tmp_path: Path, monkeypatch):
@@ -488,7 +558,7 @@ def test_codex_keeps_the_last_release_it_reads(tmp_path: Path, monkeypatch):
     root = store_with(tmp_path)
     before = json.loads((root / ".store" / "oddyssey.json").read_text())
 
-    def smoke_fn(name, plugin_dir, workdir):
+    def smoke_fn(name, sha, plugin_dir, workdir):
         return {
             "claude": {"status": "pass", "output": ""},
             "codex": {"status": "skipped", "output": "not read"},

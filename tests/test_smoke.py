@@ -226,3 +226,60 @@ def test_an_install_passes_only_when_the_list_shows_it_installed(host: str, tmp_
     # the end of another's name, and words the lists print around the plugins
     for name in ("skills", "telemetry", "market", "installed", "enabled", "otelyssey-intake"):
         assert status(name) == "fail", name
+
+
+SHA = "1" * 40
+READ = {"name": "my-otel-plugin"}
+SAID = {host: {"status": "pass", "output": "ok"} for host in smoke.HOSTS}
+
+
+def test_what_the_hosts_said_is_read_back(tmp_path: Path):
+    failed = {**SAID, "grok": {"status": "fail", "output": "no\nsuch"}}
+    (tmp_path / "said.json").write_text(json.dumps({"sha": SHA, "hosts": failed}))
+    assert smoke.heard(smoke.said(tmp_path / "said.json"), SHA, READ) == failed
+
+
+@pytest.mark.parametrize("text", ["", "{", "[1]", '"x"', "3", "null", "[" * 100_000, "\xff"])
+def test_a_file_that_is_no_answer_says_nothing(tmp_path: Path, text: str):
+    assert smoke.said(tmp_path / "missing.json") == {}
+    (tmp_path / "said.json").write_bytes(text.encode("latin-1"))
+    assert smoke.said(tmp_path / "said.json") == {}
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        None,
+        [1],
+        "x",
+        {},
+        {"hosts": SAID},
+        {"sha": "2" * 40, "hosts": SAID},
+        {"sha": SHA},
+        {"sha": SHA, "hosts": [1]},
+        {"sha": SHA, "hosts": {"claude": SAID["claude"]}},
+        {"sha": SHA, "hosts": {**SAID, "claude": "pass"}},
+        {"sha": SHA, "hosts": {**SAID, "claude": {"status": "pass"}}},
+        {"sha": SHA, "hosts": {**SAID, "claude": {"status": "pass", "output": ["ok"]}}},
+        {"sha": SHA, "hosts": {**SAID, "claude": {"status": ["pass"], "output": ""}}},
+        {"sha": SHA, "hosts": {**SAID, "claude": {"status": "passed", "output": ""}}},
+        {"sha": SHA, "hosts": {**SAID, "claude": {"status": "skipped", "output": ""}}},
+        {"sha": SHA, "hosts": {**SAID, "codex": {"status": "skipped", "output": ""}}},
+    ],
+)
+def test_an_answer_that_is_not_the_hosts_at_this_commit_is_none(answer):
+    assert smoke.heard(answer, SHA, READ) is None
+
+
+def test_an_answer_keeps_our_hosts_and_a_bounded_printable_text():
+    long = {"status": "fail", "output": "x" * 9000 + "\ud800\0\nend", "more": 1}
+    answer = {"sha": SHA, "hosts": {**SAID, "claude": long, "vim": SAID["claude"]}}
+    heard = smoke.heard(answer, SHA, READ)
+    assert list(heard) == list(smoke.HOSTS)
+    assert heard["claude"] == {"status": "fail", "output": "x" * 3994 + "  \nend"}
+
+
+def test_the_manifest_decides_that_codex_is_skipped():
+    manifest = {**READ, "$schema": validate.SCHEMA_1_1_URL}
+    heard = smoke.heard({"sha": SHA, "hosts": SAID}, SHA, manifest)
+    assert heard == {**SAID, "codex": smoke.SKIPPED}

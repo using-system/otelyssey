@@ -8,6 +8,8 @@ import re
 import sys
 from pathlib import Path
 
+from scripts import smoke as hosts
+
 MARK = "<!-- otelyssey-intake -->"
 CANDIDATE_MARK = "<!-- otelyssey-candidate "
 
@@ -149,7 +151,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--candidate", required=True, help="intake.py --json output")
     parser.add_argument("--validation", default=None, help="validate.py --json output")
     parser.add_argument("--derived", default=None, help="derive.py --out file")
-    parser.add_argument("--smoke", default=None, help="smoke.py --json output")
+    parser.add_argument(
+        "--smoke",
+        default=None,
+        help="what the job that installs says: smoke.py --json output, and of which sha",
+    )
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     intake = _read_json(args.candidate)
@@ -161,7 +167,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     validation = _read_json(args.validation)
     derived = _read_json(args.derived)
-    smoke = _read_json(args.smoke)
+    smoke = None
+    if args.smoke and validation and not validation["errors"]:
+        answer = hosts.said(Path(args.smoke))
+        smoke = hosts.heard(answer, validation["sha"], validation["manifest"])
     body, verdict = render(intake["candidate"], intake["errors"], validation, derived, smoke)
     Path(args.out).write_text(body, encoding="utf-8")
     print(verdict)
