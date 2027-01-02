@@ -128,7 +128,10 @@ jobs:
             --jq '[.[] | select((.body | startswith("<!-- otelyssey-intake -->")) and .user.login == "otelyssey-bot[bot]")] | last | .body // empty')
           prev_line=$(printf '%s' "$prev_body" | grep -o '<!-- otelyssey-candidate .* -->' || true)
           new_line=$(grep -o '<!-- otelyssey-candidate .* -->' work/comment.md || true)
-          if [ -n "$previous" ]; then
+          # the same comment is not written again: the admission refuses a ruling older than it
+          if [ -n "$previous" ] && [ "$prev_body" = "$(cat work/comment.md)" ]; then
+            echo "comment unchanged"
+          elif [ -n "$previous" ]; then
             gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${previous}" -F body=@work/comment.md >/dev/null
           else
             gh issue comment "$ISSUE" --body-file work/comment.md >/dev/null

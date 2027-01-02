@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # when the review's run was created; the app has no Actions permission
 
 concurrency:
   group: admission-${{ github.event.issue.number }}
@@ -48,6 +49,7 @@ jobs:
         # the record's, and takes the categories from it, an ordered list from an enum
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          RUNS_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           mkdir -p work
@@ -60,7 +62,12 @@ jobs:
           jq -r '[.[][] | select(.user.login == "otelyssey-bot[bot]" and (.body | startswith("<!-- otelyssey-intake -->") | not) and (.body | test("(^|\n)Ruling:")))] | last | .body // empty' \
             work/comments.json > work/ruling.md
           [ -s work/ruling.md ] || { echo "::error::no ruling by the review on #${ISSUE}"; exit 1; }
-          record=$(python3 -m scripts.admission --comment-file work/comment.md --ruling-file work/ruling.md --issue "$ISSUE" --root work) || { echo "::error::no record: ${record:-see above}"; exit 1; }
+          # the review read the comment the record comes from: nothing rewrote it since its run was
+          # created (never run_started_at, which a re-run moves); gh-aw signs the ruling with its run
+          stated=$(jq -r '[.[][] | select((.body | startswith("<!-- otelyssey-intake -->")) and .user.login == "otelyssey-bot[bot]")] | last | .updated_at' work/comments.json)
+          run=$(grep -oE "gh-aw-agentic-workflow:.* run: https://github\.com/${GITHUB_REPOSITORY}/actions/runs/[0-9]+" work/ruling.md | tail -1 | grep -oE '[0-9]+$') || { echo "::error::the ruling on #${ISSUE} does not name its run"; exit 1; }
+          began=$(GH_TOKEN="$RUNS_TOKEN" gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run}" --jq .created_at) || { echo "::error::the review's run ${run} cannot be read"; exit 1; }
+          record=$(python3 -m scripts.admission --comment-file work/comment.md --ruling-file work/ruling.md --stated "$stated" --began "$began" --issue "$ISSUE" --root work) || { echo "::error::no record: ${record:-see above}"; exit 1; }
           cp "$record" "$RUNNER_TEMP/record.json"
           python3 - <<'PY'
           import json, os
@@ -90,7 +97,7 @@ jobs:
             gh issue close "$ISSUE"
             gh issue reopen "$ISSUE"
           else
-            gh issue comment "$ISSUE" --body "$said Edit the issue to start the checks and the review again."
+            gh issue comment "$ISSUE" --body "$said Edit the issue, any change will do, to start the checks and the review again."
           fi
       - name: Not admitted twice
         env:

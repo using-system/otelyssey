@@ -119,7 +119,17 @@ def test_a_block_from_another_issue_is_refused():
         admission.admitted(candidate, 8, "2026-09-19", "2026-09-19T17:00:00Z", ["backend"])
 
 
-def main_args(tmp_path: Path, issue: str, comment: str | None = None, ruling: str = RULING):
+STATED, BEGAN = "2026-09-19T17:00:00Z", "2026-09-19T17:00:05Z"
+
+
+def main_args(
+    tmp_path: Path,
+    issue: str,
+    comment: str | None = None,
+    ruling: str = RULING,
+    stated: str = STATED,
+    began: str = BEGAN,
+):
     (tmp_path / "comment.md").write_text(comment or intake_comment(), encoding="utf-8")
     (tmp_path / "ruling.md").write_text(ruling, encoding="utf-8")
     return [
@@ -127,6 +137,10 @@ def main_args(tmp_path: Path, issue: str, comment: str | None = None, ruling: st
         str(tmp_path / "comment.md"),
         "--ruling-file",
         str(tmp_path / "ruling.md"),
+        "--stated",
+        stated,
+        "--began",
+        began,
         "--issue",
         issue,
         "--root",
@@ -177,6 +191,24 @@ def test_main_fails_on_a_ruling_that_names_another_plugin(tmp_path: Path, capsys
     assert not (tmp_path / ".store").exists()
 
 
+@pytest.mark.parametrize(
+    "stated,began,code",
+    [
+        (STATED, STATED, 0),
+        ("2026-09-19T17:00:06Z", BEGAN, 1),
+        ("2026-09-20T00:00:00Z", BEGAN, 1),
+        # a time that could not be read
+        ("", BEGAN, 1),
+        (STATED, "", 1),
+        (STATED, "null", 1),
+    ],
+)
+def test_main_takes_a_comment_older_than_the_review(tmp_path: Path, capsys, stated, began, code):
+    assert admission.main(main_args(tmp_path, "7", stated=stated, began=began)) == code
+    assert ("changed after the review began" in capsys.readouterr().out) == bool(code)
+    assert (tmp_path / ".store").exists() != bool(code)
+
+
 def test_main_fails_on_a_ruling_without_a_category(tmp_path: Path, capsys):
     bare = RULING.replace(" in `backend`", "")
     code = admission.main(main_args(tmp_path, "7", ruling=bare))
@@ -214,6 +246,10 @@ def test_main_exits_2_when_the_comment_file_is_missing(tmp_path: Path, capsys):
             str(tmp_path / "none.md"),
             "--ruling-file",
             str(tmp_path / "ruling.md"),
+            "--stated",
+            STATED,
+            "--began",
+            BEGAN,
             "--issue",
             "7",
         ]

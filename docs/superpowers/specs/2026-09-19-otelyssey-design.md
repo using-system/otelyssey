@@ -358,15 +358,17 @@ refuses a record the review's latest ruling is not on (the ruling's
 first line copies the name, the version, the repository, the path and
 the sha the intake states, then gives the categories, so an issue edited
 after the ruling is not admitted, and the label alone admits nothing; a
-refusal takes `admissible` and `format-ok` off and reopens the issue,
-which starts the intake again, once, then waits for an edit), checks the plugin still validates at its tag at the
-record's sha, pushes `admission/<name>`,
-opens the pull request labelled `admission` (`ci.yml` validates the
-record against the store schema), waits for `ci`, squash-merges, runs
-`build.py`, commits the generated artifacts to `main`, and closes the
-submission issue with `admitted` and a comment linking the plugin's
-page. One workflow chains the whole admission explicitly: no workflow
-listens to every pull request event to find the admission one.
+ruling whose run was created before the intake's comment last changed is
+refused too; a refusal takes `admissible` and `format-ok` off and
+reopens the issue, which starts the intake again, once, then waits for
+an edit), checks the plugin still validates at the record's sha, pushes
+`admission/<name>`, opens the pull request labelled `admission`
+(`ci.yml` validates the record against the store schema), waits for
+`ci`, squash-merges, runs `build.py`, commits the generated artifacts to
+`main`, and closes the submission issue with `admitted` and a comment
+linking the plugin's page. One workflow chains the whole admission
+explicitly: no workflow listens to every pull request event to find the
+admission one.
 
 ## Nightly
 

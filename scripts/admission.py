@@ -57,6 +57,15 @@ def ruled(body: str) -> tuple[str, list[str]]:
     return found[1], categories
 
 
+def check_times(stated: str, began: str) -> None:
+    """ValueError unless the intake's comment was last written before the review's run began: the
+    whole review read the one the record comes from. Two RFC3339 UTC stamps, which sort."""
+    if not (store.STAMP_RE.match(stated) and store.STAMP_RE.match(began) and stated <= began):
+        raise ValueError(
+            f"the intake's comment changed after the review began ({stated!r}, {began!r})"
+        )
+
+
 def admitted(candidate: dict, issue: int, today: str, now: str, categories: list[str]) -> dict:
     """The candidate with the ruled categories, `admitted_at` and zero `stats`, in the store's
     field order."""
@@ -77,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="write the store record of an admitted submission")
     parser.add_argument("--comment-file", required=True, help="the intake comment's raw body")
     parser.add_argument("--ruling-file", required=True, help="the review's ruling, raw body")
+    parser.add_argument("--stated", required=True, help="when the intake comment last changed")
+    parser.add_argument("--began", required=True, help="when the review's run was created")
     parser.add_argument("--issue", required=True, type=int, help="the submission issue's number")
     parser.add_argument("--root", default=".", help="the repository root")
     args = parser.parse_args(argv)
@@ -88,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     moment = datetime.now(UTC)
     try:
+        check_times(args.stated, args.began)
         candidate = candidate_from_comment(body)
         facts, categories = ruled(ruling)
         record = admitted(
