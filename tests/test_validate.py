@@ -221,3 +221,20 @@ def test_validate_reports_the_hooks_whatever_the_schema(tmp_path: Path, monkeypa
 def test_the_assets_directory_is_an_entry_of_the_format(tmp_path: Path):
     (plugin_1_1(tmp_path) / "assets").mkdir()
     assert validate.check_layout(tmp_path) == []
+
+
+def test_validate_names_the_servers_of_the_other_files(tmp_path: Path, monkeypatch):
+    def clone_at(repository, sha, checkout):
+        checkout.mkdir(parents=True)
+        plugin_1_1(checkout)
+        write_mcp(checkout, {"s": {"type": "streamable-http", "url": "https://x.example/mcp"}})
+        other = {"s": {"type": "http", "url": "${user_config.url}"}}
+        (checkout / ".mcp.json").write_text(json.dumps({"mcpServers": other}))
+
+    monkeypatch.setattr(validate.gitrepo, "resolve", lambda repository, ref: "a" * 40)
+    monkeypatch.setattr(validate.gitrepo, "clone_at", clone_at)
+    result = validate.validate("contoso/x", "main", "", "", "", tmp_path)
+    # a difference is the review's to read, never an error: the record keeps mcp.json's
+    assert result["errors"] == []
+    assert result["servers_elsewhere"] == [{"name": "s", "file": ".mcp.json"}]
+    assert result["mcp"]["s"]["url"] == "https://x.example/mcp"

@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from scripts import gitrepo, store
+from scripts import gitrepo, servers, store
 
 SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 SCHEMA_1_1_URL = "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json"
@@ -209,13 +209,14 @@ def validate(
     expected_version: str,
     workdir: Path,
 ) -> dict:
-    """sha, manifest, skills, MCP servers, errors and notes of the plugin at the ref (a tag,
-    a branch, a full sha); never raises on a bad input."""
+    """sha, manifest, skills, MCP servers, the ones a host loads from another file, errors and
+    notes of the plugin at the ref (a tag, a branch, a full sha); never raises on a bad input."""
     result: dict = {
         "sha": None,
         "manifest": {},
         "skills": False,
         "mcp": {},
+        "servers_elsewhere": [],
         "errors": [],
         "notes": [],
     }
@@ -239,7 +240,8 @@ def validate(
     result["manifest"] = manifest
     result["skills"] = skills
     result["mcp"] = mcp
-    result["errors"] = errors + mcp_errors + check_hooks(plugin_dir)
+    result["servers_elsewhere"], servers_errors = servers.read(plugin_dir, mcp)
+    result["errors"] = errors + mcp_errors + servers_errors + check_hooks(plugin_dir)
     result["notes"] = check_layout(plugin_dir)
     return result
 
