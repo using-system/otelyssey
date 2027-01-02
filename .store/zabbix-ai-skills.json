@@ -1,0 +1,222 @@
+{
+  "name": "zabbix-ai-skills",
+  "description": "Zabbix workflows as skills: status, incident history, investigation, graphs, reports, capacity, audits, maintenance, onboarding. They work through the Zabbix MCP Server.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "initMAX/zabbix-ai-skills",
+  "path": "",
+  "ref": "v2.0.2",
+  "sha": "b8fdc6dc98826d1300abe920c2523ae71bcaeb10",
+  "version": "2.0.2",
+  "author": {
+    "name": "initMAX s.r.o.",
+    "url": "https://www.initmax.com"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/initMAX/zabbix-ai-skills",
+  "keywords": [
+    "zabbix",
+    "monitoring",
+    "mcp",
+    "sre",
+    "devops"
+  ],
+  "skills": true,
+  "skill_list": [
+    {
+      "name": "zabbix-ack",
+      "description": "Acknowledges, comments on, closes, suppresses or re-rates Zabbix problems. Use when the user wants to ack, close or silence a problem, or everything on a host."
+    },
+    {
+      "name": "zabbix-add-check",
+      "description": "Adds an item and a trigger to a host or template from a plain request. Use when the user wants an alert on a disk, port, process or service."
+    },
+    {
+      "name": "zabbix-add-host",
+      "description": "Adds a host to Zabbix with groups, templates, interface and proxy. Use when the user wants to add or onboard a host, server or device."
+    },
+    {
+      "name": "zabbix-anomaly",
+      "description": "Finds hosts whose metric is far from the rest of their host group. Use when the user asks for anomalies, outliers or which server is unlike its peers."
+    },
+    {
+      "name": "zabbix-audit",
+      "description": "Audits the Zabbix configuration for hosts without templates, unsupported items, disabled triggers and empty groups. Use when the user asks for a configuration review."
+    },
+    {
+      "name": "zabbix-audit-security",
+      "description": "Reviews Zabbix security: authentication, users, roles, API tokens, secrets in macros, scripts, encryption. Use when the user asks for a security audit."
+    },
+    {
+      "name": "zabbix-backup",
+      "description": "Exports Zabbix configuration (hosts, custom templates, maps, media types, actions) into dated files. Use when the user wants a backup or a snapshot before a change."
+    },
+    {
+      "name": "zabbix-capacity",
+      "description": "Forecasts when a disk, memory, CPU or another growing metric reaches a threshold. Use when the user asks when a disk will be full or about capacity planning."
+    },
+    {
+      "name": "zabbix-changelog",
+      "description": "Shows who changed what in the Zabbix configuration, from the audit log. Use when the user asks what changed recently or who changed it."
+    },
+    {
+      "name": "zabbix-cleanup",
+      "description": "Finds leftovers in Zabbix (disabled hosts, empty groups, unused templates, expired maintenance) and deletes what the user confirms. Use when the user wants to tidy up."
+    },
+    {
+      "name": "zabbix-compare-hosts",
+      "description": "Compares the monitoring configuration of two hosts and says what differs. Use when the user asks why two similar hosts behave differently."
+    },
+    {
+      "name": "zabbix-correlate",
+      "description": "Finds problems that started together, what their hosts share and the likely cause. Use when the user asks about cascading failures or why many things fired at once."
+    },
+    {
+      "name": "zabbix-create-user",
+      "description": "Creates a Zabbix user with role, user groups and notification media. Use when the user wants to add an account, a colleague or a service user."
+    },
+    {
+      "name": "zabbix-dashboard-create",
+      "description": "Creates a Zabbix dashboard from a plain description. Use when the user asks for a new dashboard or an overview page for a host group."
+    },
+    {
+      "name": "zabbix-db-query",
+      "description": "Writes a read-only SQL query for the Zabbix database with real host and item IDs; the user runs it. Use when the user asks for SQL on history, trends or table sizes."
+    },
+    {
+      "name": "zabbix-diff-config",
+      "description": "Shows how the Zabbix configuration differs from a file backup, or between two Zabbix servers. Use when the user asks what drifted or how test and production differ."
+    },
+    {
+      "name": "zabbix-export-template",
+      "description": "Exports one Zabbix template to a YAML, XML or JSON file. Use when the user wants a template as a file to share, keep or import elsewhere."
+    },
+    {
+      "name": "zabbix-graph",
+      "description": "Renders a Zabbix graph of a host as a picture or a link, with numbers as the fallback. Use when the user asks for a chart of CPU, memory, disk or traffic."
+    },
+    {
+      "name": "zabbix-health",
+      "description": "Checks the monitoring itself: connection to Zabbix, proxies, unavailable interfaces, unsupported items. Use when the user asks whether Zabbix is healthy."
+    },
+    {
+      "name": "zabbix-incident-history",
+      "description": "Lists the problems of a past time range, resolved ones included, with durations and what recurs. Use when the user asks what happened last night or last week."
+    },
+    {
+      "name": "zabbix-inventory",
+      "description": "Builds an inventory of monitored hosts by group, operating system, agent version and template. Use when the user asks what is monitored or which agents are outdated."
+    },
+    {
+      "name": "zabbix-investigate",
+      "description": "Investigates one host: open problems, its last day and week, the metrics behind them, a diagnosis. Use when the user asks what is wrong with a host."
+    },
+    {
+      "name": "zabbix-maintenance",
+      "description": "Creates, lists, ends or removes Zabbix maintenance periods. Use when the user wants to silence alerts during planned work or see what maintenance is active."
+    },
+    {
+      "name": "zabbix-mass-update",
+      "description": "Adds or removes templates, host groups and macros on many hosts, or sets a property on them. Use when the user asks for a bulk change of hosts."
+    },
+    {
+      "name": "zabbix-mcp-doctor",
+      "description": "Diagnoses why the Zabbix MCP Server refuses a call, hides a tool or cannot reach Zabbix. Use when a write is refused, a tool is missing or an error names a token or scope."
+    },
+    {
+      "name": "zabbix-migrate",
+      "description": "Copies templates or hosts between two Zabbix servers of one MCP server, or compares them. Use when the user moves configuration from test to production."
+    },
+    {
+      "name": "zabbix-move-proxy",
+      "description": "Moves hosts between Zabbix proxies, to a proxy group or back to the server. Use when the user wants to rebalance proxies or empty one."
+    },
+    {
+      "name": "zabbix-multi-server",
+      "description": "Compares all Zabbix servers behind one MCP server: version, reachability, hosts, problems. Use when the user asks for the status of all servers or customers."
+    },
+    {
+      "name": "zabbix-nodata",
+      "description": "Finds hosts and items that stopped sending data. Use when the user asks what stopped reporting, why graphs have gaps or which hosts are silent."
+    },
+    {
+      "name": "zabbix-notification-test",
+      "description": "Audits the alerting path from actions over users to media types and shows failed deliveries. Use when the user asks why nobody was notified or who gets which alerts."
+    },
+    {
+      "name": "zabbix-offboard-host",
+      "description": "Takes a host out of monitoring: shows what hangs on it, exports it, disables it, deletes it only on request. Use when a server is retired or replaced."
+    },
+    {
+      "name": "zabbix-oncall-report",
+      "description": "Writes a shift handover: what fired, what was resolved, what is open, who acknowledged what. Use when the user asks for an on-call report or a handover."
+    },
+    {
+      "name": "zabbix-postmortem",
+      "description": "Drafts an incident postmortem from Zabbix data: timeline, notifications, durations, metrics, a root cause marked as inferred. Use when the user asks for a postmortem."
+    },
+    {
+      "name": "zabbix-report",
+      "description": "Generates a PDF report for a host group (availability, capacity, network, backups) as a link, a file or a mail. Use when the user asks for a PDF report."
+    },
+    {
+      "name": "zabbix-sla-report",
+      "description": "Reports availability against a target from Zabbix SLAs, or computed from problems when there are none. Use when the user asks for an SLA report or uptime."
+    },
+    {
+      "name": "zabbix-status",
+      "description": "Shows what is wrong in Zabbix right now: problems by severity, the hosts most affected, what to look at first. Use when the user asks for the current status or what is firing."
+    },
+    {
+      "name": "zabbix-support",
+      "description": "Shows the professional Zabbix services of initMAX and how to get in touch. Use when the user asks for professional help with Zabbix."
+    },
+    {
+      "name": "zabbix-tag-manager",
+      "description": "Lists, adds, removes, renames and audits host tags across many hosts. Use when the user wants to tag hosts, rename a tag or find hosts with missing tags."
+    },
+    {
+      "name": "zabbix-template-import-git",
+      "description": "Imports or updates a Zabbix template from a file in a git repository, with a dry run first. Use when the user deploys a template from version control."
+    },
+    {
+      "name": "zabbix-template-to-git",
+      "description": "Exports a Zabbix template into a git repository and shows what changed since the last export. Use when the user wants templates under version control."
+    },
+    {
+      "name": "zabbix-template-upgrade",
+      "description": "Upgrades a stock template to the version in the official Zabbix repository, with a dry run and a backup. Use when the user asks to update a stock template."
+    },
+    {
+      "name": "zabbix-top",
+      "description": "Ranks hosts by a metric right now: CPU, memory, disk, network or any numeric item. Use when the user asks which hosts are the busiest or fullest."
+    },
+    {
+      "name": "zabbix-trigger-tuning",
+      "description": "Finds noisy, flapping and silent triggers and proposes a change for each. Use when the user complains about alert noise or flapping."
+    },
+    {
+      "name": "zabbix-unsupported-items",
+      "description": "Finds unsupported items and discovery rules, groups their errors by cause and names a fix. Use when the user asks why data is missing although the host is up."
+    },
+    {
+      "name": "zabbix-upgrade-check",
+      "description": "Reviews a Zabbix server before an upgrade: outdated templates, unsupported items, API changes up to the target release. Use when the user plans a Zabbix upgrade."
+    },
+    {
+      "name": "zabbix-why-alerting",
+      "description": "Explains why a trigger fires: the expression in plain words, the values behind it, what makes it recover. Use when the user asks why a problem alerts or whether it is real."
+    }
+  ],
+  "mcp": {},
+  "hooks": null,
+  "submitted_in": 320,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 35,
+    "forks": 5,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T19:00:03Z"
+  }
+}
