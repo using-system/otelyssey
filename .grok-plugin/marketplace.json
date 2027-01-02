@@ -430,6 +430,40 @@
       "homepage": "https://docs.impact.ai/quickstart"
     },
     {
+      "name": "instatus",
+      "description": "Status pages, uptime monitoring and observability for the app you are building: post incidents, add monitors and send logs, traces and errors to Instatus.",
+      "version": "1.0.0",
+      "keywords": [
+        "instatus",
+        "status-page",
+        "incidents",
+        "uptime",
+        "monitoring",
+        "cron",
+        "observability",
+        "opentelemetry",
+        "errors",
+        "vercel",
+        "nextjs"
+      ],
+      "author": {
+        "name": "Instatus",
+        "url": "https://instatus.com"
+      },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/instatushq/instatus-plugin.git",
+        "ref": "main",
+        "sha": "89189f4385f982f2f669f501b155847d715bb0e5"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://instatus.com/help/mcp"
+    },
+    {
       "name": "langwatch",
       "description": "Records which repository and branch each coding-agent session worked in, and teaches the agent to read its own traces back from LangWatch.",
       "version": "1.4.0",

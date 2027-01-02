@@ -500,6 +500,44 @@
       "homepage": "https://docs.impact.ai/quickstart"
     },
     {
+      "name": "instatus",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/instatushq/instatus-plugin.git",
+        "ref": "main",
+        "sha": "89189f4385f982f2f669f501b155847d715bb0e5"
+      },
+      "strict": true,
+      "description": "Status pages, uptime monitoring and observability for the app you are building: post incidents, add monitors and send logs, traces and errors to Instatus.",
+      "version": "1.0.0",
+      "category": "backend",
+      "keywords": [
+        "instatus",
+        "status-page",
+        "incidents",
+        "uptime",
+        "monitoring",
+        "cron",
+        "observability",
+        "opentelemetry",
+        "errors",
+        "vercel",
+        "nextjs"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Instatus",
+        "url": "https://instatus.com"
+      },
+      "homepage": "https://instatus.com/help/mcp",
+      "mcpServers": {
+        "instatus": {
+          "type": "streamable-http",
+          "url": "https://mcp.instatus.com/mcp"
+        }
+      }
+    },
+    {
       "name": "langwatch",
       "source": {
         "source": "url",
