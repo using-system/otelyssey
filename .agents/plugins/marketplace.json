@@ -798,6 +798,40 @@
       "homepage": "https://www.sumologic.com/help/docs/api/mcp-server/"
     },
     {
+      "name": "talkops-loki",
+      "description": "Operational Agent Skills and MCP execution server for Grafana Loki 3.x and Loki Operator (loki.grafana.com/v1): discovery-first LogQL authoring, structured metadata & Bloom filter optimization, service error triage, release regression comparison, cross-pillar trace correlation, FinOps volume attribution, Loki Ruler alerting/recording rules, Compactor log deletion, and Kubernetes LokiStack management.",
+      "version": "0.2.1",
+      "keywords": [
+        "ai-agents",
+        "argocd",
+        "argoproj",
+        "devops-ai",
+        "helm",
+        "mcp-server",
+        "mcp-servers",
+        "talkops",
+        "terraform",
+        "traefik",
+        "traefik-ingress"
+      ],
+      "author": {
+        "name": "TalkOps Team"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/talkops-ai/talkops-mcp.git",
+        "path": "./src/loki-mcp-server",
+        "ref": "main",
+        "sha": "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://talkops.ai"
+    },
+    {
       "name": "tempo",
       "description": "Grafana Tempo 2.x/3.x and Tempo Operator (v1alpha1) plugin for TalkOps: TraceQL search, TraceQL Metrics (RED & compare() cohorts), cross-pillar exemplar/log trace pivots, service topology, per-tenant /api/overrides, and Kubernetes TempoStack/TempoMonolithic management.",
       "version": "0.2.1",

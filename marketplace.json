@@ -748,6 +748,38 @@
       "homepage": "https://www.sumologic.com/help/docs/api/mcp-server/"
     },
     {
+      "name": "talkops-loki",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/talkops-ai/talkops-mcp.git",
+        "path": "src/loki-mcp-server",
+        "ref": "main",
+        "sha": "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
+      },
+      "strict": true,
+      "description": "Operational Agent Skills and MCP execution server for Grafana Loki 3.x and Loki Operator (loki.grafana.com/v1): discovery-first LogQL authoring, structured metadata & Bloom filter optimization, service error triage, release regression comparison, cross-pillar trace correlation, FinOps volume attribution, Loki Ruler alerting/recording rules, Compactor log deletion, and Kubernetes LokiStack management.",
+      "version": "0.2.1",
+      "category": "backend",
+      "keywords": [
+        "ai-agents",
+        "argocd",
+        "argoproj",
+        "devops-ai",
+        "helm",
+        "mcp-server",
+        "mcp-servers",
+        "talkops",
+        "terraform",
+        "traefik",
+        "traefik-ingress"
+      ],
+      "license": "Apache-2.0",
+      "author": {
+        "name": "TalkOps Team"
+      },
+      "homepage": "https://talkops.ai"
+    },
+    {
       "name": "tempo",
       "source": {
         "source": "url",
