@@ -924,6 +924,34 @@
       "homepage": "https://signoz.io"
     },
     {
+      "name": "sparklogs",
+      "description": "Query and analyze SparkLogs: system and application logs plus device health and state over time, one host or the fleet.",
+      "version": "1.15.0",
+      "keywords": [
+        "observability",
+        "incident-response",
+        "rca",
+        "msp"
+      ],
+      "author": {
+        "name": "IT Lightning, LLC",
+        "email": "help@itlightning.com"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/itlightning/sparklogs-ai-plugins.git",
+        "path": "./plugins/generic/sparklogs",
+        "ref": "dist",
+        "sha": "6adb856485cbe30418147114a1d52b136b6710c2"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://sparklogs.com/"
+    },
+    {
       "name": "sre",
       "description": "🐉 SRE plugin for AI agents: incident investigation, SLO management, cloud monitoring, and log auditing.",
       "version": "0.1.25",

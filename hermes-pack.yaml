@@ -80,6 +80,9 @@ plugins:
   - repo: SigNoz/agent-skills
     subdir: "plugins/signoz"
     ref: "b906e72a754c987167f3d5d2f0b1928617816c7e"
+  - repo: itlightning/sparklogs-ai-plugins
+    subdir: "plugins/generic/sparklogs"
+    ref: "6adb856485cbe30418147114a1d52b136b6710c2"
   - repo: GoogleCloudPlatform/sre-plugin
     ref: "1af0c19efd6854e3d818633b1d42830c4a6455bf"
   - repo: amiable-dev/skills-telemetry
