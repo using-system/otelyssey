@@ -7,20 +7,26 @@
   "repository": "BastiDood/skills",
   "path": "plugins/observability",
   "ref": "main",
-  "sha": "a0999a9beb0ca5faada8e3d92382df2cfe1dedcb",
-  "version": "0.2.3",
+  "sha": "a7a73ba335947e9318fe34a736bafd49f2eb3243",
+  "version": "0.3.0",
+  "codex": {
+    "ref": "main",
+    "sha": "a0999a9beb0ca5faada8e3d92382df2cfe1dedcb",
+    "version": "0.2.3"
+  },
   "author": {
     "name": "Basti Ortiz",
     "email": "ortiz@bastidood.dev",
     "url": "https://bastidood.dev/"
   },
   "license": "MPL-2.0",
-  "homepage": "",
+  "homepage": "https://github.com/BastiDood/skills#observability",
   "keywords": [
-    "claude",
-    "codex",
-    "cursor",
-    "skills"
+    "opentelemetry",
+    "instrumentation",
+    "tracing",
+    "metrics",
+    "logging"
   ],
   "skills": true,
   "mcp": {},

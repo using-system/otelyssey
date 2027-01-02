@@ -4,10 +4,11 @@ Opinionated guidance for clear and operationally useful OpenTelemetry instrument
 
 - Repository: [BastiDood/skills](https://github.com/BastiDood/skills), the plugin at `plugins/observability` in it
 - Categories: `instrumentation`
-- Version: 0.2.3 (`main`, commit `a0999a9beb0c`)
+- Version: 0.3.0 (`main`, commit `a7a73ba33594`), 0.2.3 on Codex
 - Author: [Basti Ortiz](https://bastidood.dev/)
 - License: MPL-2.0
-- Keywords: `claude`, `codex`, `cursor`, `skills`
+- Keywords: `opentelemetry`, `instrumentation`, `tracing`, `metrics`, `logging`
+- Homepage: <https://github.com/BastiDood/skills#observability>
 - Stars 16, forks 0, watchers 0 (refreshed 2026-12-03T02:26:30Z)
 
 ## Install
@@ -57,28 +58,28 @@ Hermes Agent:
 
 ```text
 hermes plugins pack install https://raw.githubusercontent.com/using-system/otelyssey/main/hermes-pack.yaml
-hermes plugins install BastiDood/skills/plugins/observability --ref a0999a9beb0ca5faada8e3d92382df2cfe1dedcb
+hermes plugins install BastiDood/skills/plugins/observability --ref a7a73ba335947e9318fe34a736bafd49f2eb3243
 hermes plugins enable observability
 ```
 
 OpenClaw:
 
 ```text
-git clone https://github.com/BastiDood/skills && git -C skills checkout a0999a9beb0ca5faada8e3d92382df2cfe1dedcb
+git clone https://github.com/BastiDood/skills && git -C skills checkout a7a73ba335947e9318fe34a736bafd49f2eb3243
 openclaw plugins install ./skills/plugins/observability --force --accept-capabilities
 ```
 
 Mistral Vibe:
 
 ```text
-git clone https://github.com/BastiDood/skills && git -C skills checkout a0999a9beb0ca5faada8e3d92382df2cfe1dedcb
+git clone https://github.com/BastiDood/skills && git -C skills checkout a7a73ba335947e9318fe34a736bafd49f2eb3243
 mkdir -p ~/.vibe/plugins/observability && cp -r ./skills/plugins/observability/. ~/.vibe/plugins/observability
 ```
 
 OpenCode:
 
 ```text
-git clone https://github.com/BastiDood/skills ~/.opencode-plugins/observability && git -C ~/.opencode-plugins/observability checkout a0999a9beb0ca5faada8e3d92382df2cfe1dedcb
+git clone https://github.com/BastiDood/skills ~/.opencode-plugins/observability && git -C ~/.opencode-plugins/observability checkout a7a73ba335947e9318fe34a736bafd49f2eb3243
 ```
 
 Then merge into `~/.config/opencode/opencode.json`:

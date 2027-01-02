@@ -20,7 +20,7 @@ plugins:
     ref: "e1d62893fe420523e50eadecbd1d882adb795a67"
   - repo: BastiDood/skills
     subdir: "plugins/observability"
-    ref: "a0999a9beb0ca5faada8e3d92382df2cfe1dedcb"
+    ref: "a7a73ba335947e9318fe34a736bafd49f2eb3243"
   - repo: evrentan/observe-lens
     ref: "888ba18bf68f85247218d347e705b74fea29a636"
   - repo: using-system/oddyssey

@@ -238,12 +238,13 @@
     {
       "name": "observability",
       "description": "Opinionated guidance for clear and operationally useful OpenTelemetry instrumentation.",
-      "version": "0.2.3",
+      "version": "0.3.0",
       "keywords": [
-        "claude",
-        "codex",
-        "cursor",
-        "skills"
+        "opentelemetry",
+        "instrumentation",
+        "tracing",
+        "metrics",
+        "logging"
       ],
       "author": {
         "name": "Basti Ortiz",
@@ -255,13 +256,14 @@
         "url": "https://github.com/BastiDood/skills.git",
         "path": "./plugins/observability",
         "ref": "main",
-        "sha": "a0999a9beb0ca5faada8e3d92382df2cfe1dedcb"
+        "sha": "a7a73ba335947e9318fe34a736bafd49f2eb3243"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Instrumentation"
+      "category": "Instrumentation",
+      "homepage": "https://github.com/BastiDood/skills#observability"
     },
     {
       "name": "observe-lens",

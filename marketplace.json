@@ -228,24 +228,26 @@
         "url": "https://github.com/BastiDood/skills.git",
         "path": "plugins/observability",
         "ref": "main",
-        "sha": "a0999a9beb0ca5faada8e3d92382df2cfe1dedcb"
+        "sha": "a7a73ba335947e9318fe34a736bafd49f2eb3243"
       },
       "strict": true,
       "description": "Opinionated guidance for clear and operationally useful OpenTelemetry instrumentation.",
-      "version": "0.2.3",
+      "version": "0.3.0",
       "category": "instrumentation",
       "keywords": [
-        "claude",
-        "codex",
-        "cursor",
-        "skills"
+        "opentelemetry",
+        "instrumentation",
+        "tracing",
+        "metrics",
+        "logging"
       ],
       "license": "MPL-2.0",
       "author": {
         "name": "Basti Ortiz",
         "email": "ortiz@bastidood.dev",
         "url": "https://bastidood.dev/"
-      }
+      },
+      "homepage": "https://github.com/BastiDood/skills#observability"
     },
     {
       "name": "observe-lens",
