@@ -1,0 +1,46 @@
+{
+  "name": "talkops-prometheus",
+  "description": "Operational skills and MCP execution server for Prometheus 3.0+, Thanos, Mimir, Cortex, and VictoriaMetrics: PromQL authoring, RED/SLO triage, trace exemplar pivoting, rule simulation & testing, TSDB cardinality FinOps, Kubernetes Operator scrape CRDs, and exporter lifecycle management.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "talkops-ai/talkops-mcp",
+  "path": "src/prometheus-mcp-server",
+  "ref": "main",
+  "sha": "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5",
+  "version": "0.2.1",
+  "author": {
+    "name": "TalkOps Team"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://talkops.ai/docs/category/integrations--mcp-servers",
+  "keywords": [],
+  "skills": true,
+  "mcp": {
+    "prometheus": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "talkops-prometheus-mcp-server==0.2.1",
+        "prometheus-mcp-server",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "FASTMCP_LOG_LEVEL": "ERROR",
+        "MCP_ALLOW_WRITE": "false",
+        "PROMETHEUS_AUDIT_LOG_PATH": "${PLUGIN_DATA}/prometheus-audit.jsonl"
+      }
+    }
+  },
+  "hooks": null,
+  "submitted_in": 290,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T17:32:17Z"
+  }
+}
