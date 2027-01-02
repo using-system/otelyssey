@@ -139,6 +139,37 @@
       "homepage": "https://github.com/elastic/agent-plugin"
     },
     {
+      "name": "flowlines",
+      "description": "Flowlines MCP observability: analyse MCP server usage, investigate sessions, and instrument MCP servers.",
+      "version": "0.6.0",
+      "keywords": [
+        "flowlines",
+        "observability",
+        "mcp",
+        "telemetry",
+        "opentelemetry",
+        "analytics"
+      ],
+      "author": {
+        "name": "Flowlines",
+        "email": "support@flowlines.ai",
+        "url": "https://flowlines.ai"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/flowlines-ai/plugins.git",
+        "path": "./plugins/flowlines",
+        "ref": "main",
+        "sha": "bf89c0c24b44539409f78410fbb88eb14fcebfad"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://flowlines.ai"
+    },
+    {
       "name": "glassray",
       "description": "Set up tracing, investigate traces, create and calibrate Glassray evaluators, test fixes and write their pull requests with your coding agent.",
       "version": "0.6.0",

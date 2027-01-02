@@ -12,6 +12,9 @@ plugins:
     ref: "857cecf40383335b90fffb8bf67c5b0dd2447a64"
   - repo: elastic/agent-plugin
     ref: "e08fe1d91aa19b2cd0f1e1474cc0261d935be698"
+  - repo: flowlines-ai/plugins
+    subdir: "plugins/flowlines"
+    ref: "bf89c0c24b44539409f78410fbb88eb14fcebfad"
   - repo: glassray/agent-plugin
     subdir: "plugins/glassray"
     ref: "fe6fa7708056ed4af58b2ae16f21d6756be75733"
