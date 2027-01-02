@@ -46,9 +46,9 @@ store.
 ## Decisions taken with the maintainer
 
 - **Admission is the agent's.** The agentic workflow admits or rejects
-  on its own once the deterministic gates are green; the maintainer
-  keeps a right of withdrawal (deleting a store record through a pull
-  request removes the plugin).
+  on its own once the deterministic gates are green; a listed
+  plugin can still be withdrawn (deleting its store record through a
+  pull request removes it).
 - **Engine: GitHub Copilot** for every agentic workflow (gh-aw's
   default engine, billed in premium requests, no engine secret to
   hold). One secret exists anyway: the private key of the GitHub App
