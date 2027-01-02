@@ -8,9 +8,8 @@ follows its releases.
 **[Visit the website](https://using-system.github.io/otelyssey/)** to search
 the plugins, compare them and find the one for you.
 
-Agents try the plugins, with and without them, and publish what they
-measured. Each review gives its limits, and its tasks and scores when the
-plugin could be tried.
+Agents review them one after the other: where they can, they answer the same
+questions with and without the plugin, and publish the scores, good or bad.
 
 <p align="center">
   <img src="assets/images/otelyssey-banner.jpg" alt="otelyssey: a Greek warship crossing a sea of telemetry toward lighthouses" width="800">
