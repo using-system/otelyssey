@@ -81,6 +81,9 @@ plugins:
     ref: "1af0c19efd6854e3d818633b1d42830c4a6455bf"
   - repo: amiable-dev/skills-telemetry
     ref: "c33a407d7ce6d3e686718ccc5a5df5f269f0b9d5"
+  - repo: struct-dot-ai/struct
+    subdir: "docs/skill-bundles/struct-observability"
+    ref: "1eec15b15f50cd76a2266877d8877431872ca68d"
   - repo: SumoLogic/sumologic-ai-plugins
     ref: "0b4cea497496fad04f6a5d4514b29ef52669b728"
   - repo: talkops-ai/talkops-mcp

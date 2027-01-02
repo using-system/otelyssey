@@ -929,6 +929,27 @@
       "homepage": "https://github.com/amiable-dev/skills-telemetry"
     },
     {
+      "name": "struct-observability",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/struct-dot-ai/struct.git",
+        "path": "docs/skill-bundles/struct-observability",
+        "ref": "main",
+        "sha": "1eec15b15f50cd76a2266877d8877431872ca68d"
+      },
+      "strict": true,
+      "description": "Onboard a service to Struct, investigate alerts, add telemetry and monitor coverage after a PR merges, and review observability health.",
+      "version": "0.3.2",
+      "category": "backend",
+      "keywords": [],
+      "license": "MIT",
+      "author": {
+        "name": "struct-dot-ai",
+        "url": "https://github.com/struct-dot-ai"
+      },
+      "homepage": "https://struct.ai"
+    },
+    {
       "name": "sumo-logic",
       "source": {
         "source": "url",
