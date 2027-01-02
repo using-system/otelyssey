@@ -482,3 +482,40 @@ def test_opencode_lines_follow_what_the_plugin_carries():
     assert build.opencode_install_lines({**record, "skills": False, "mcp": {}}) == ""
     sse_only = {"x": {"type": "sse", "url": "https://sse.example/mcp"}}
     assert build.opencode_install_lines({**record, "skills": False, "mcp": sse_only}) == ""
+
+
+CODEX_PIN = {"ref": "v1.12.0", "sha": "9" * 40, "version": "1.12.0"}
+
+
+def test_codex_gets_its_own_pin_and_the_others_the_release():
+    pinned = {"oddyssey": {**records()["oddyssey"], "codex": CODEX_PIN}}
+    [codex] = build.codex_marketplace_json(build.codex_records(pinned))["plugins"]
+    assert codex["version"] == "1.12.0"
+    assert (codex["source"]["ref"], codex["source"]["sha"]) == ("v1.12.0", "9" * 40)
+    assert codex["source"]["path"] == "./marketplace/oddyssey"
+    [other] = build.marketplace_json(pinned)["plugins"]
+    assert (other["version"], other["source"]["sha"]) == ("1.13.0", "1" * 40)
+    page = build.plugin_page(pinned["oddyssey"])
+    assert "- Version: 1.13.0 (`v1.13.0`, commit `111111111111`), 1.12.0 on Codex\n" in page
+    assert "codex plugin add oddyssey@otelyssey" in page
+
+
+def test_a_plugin_codex_does_not_read_is_left_out_of_its_catalog():
+    record = {**records()["oddyssey"], "codex": None}
+    assert build.codex_records({"oddyssey": record}) == {}
+    page = build.plugin_page(record)
+    assert ", not on Codex\n" in page
+    assert "codex plugin" not in page and "grok plugin install oddyssey" in page
+
+
+def test_build_writes_grok_the_release_and_codex_its_pin(tmp_path: Path):
+    root = root_with_fixture(tmp_path)
+    store.write_record(root, {**records()["oddyssey"], "codex": CODEX_PIN})
+    build.build(root, check=False)
+    shas = {
+        host: json.loads((root / host / "marketplace.json").read_text())["plugins"][0]["source"][
+            "sha"
+        ]
+        for host in (".agents/plugins", ".grok-plugin")
+    }
+    assert shas == {".agents/plugins": "9" * 40, ".grok-plugin": "1" * 40}

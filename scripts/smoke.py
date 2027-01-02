@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from scripts import validate
+
 HOSTS = ("copilot", "claude", "codex", "grok")
 MARKETPLACE = "otelyssey-intake"
 
@@ -105,11 +107,18 @@ def install(host: str, marketplace_dir: Path, name: str, home: Path) -> tuple[st
 def smoke(
     name: str, plugin_dir: Path, workdir: Path, hosts: tuple[str, ...] = HOSTS
 ) -> dict[str, dict]:
-    """The workdir is made absolute: the hosts run with the isolated HOME as cwd."""
+    """Per host: pass, fail, unavailable, or skipped for Codex when it does not read the
+    manifest's schema (its catalog then pins an earlier release, or leaves the plugin out).
+    The workdir is made absolute: the hosts run with the isolated HOME as cwd."""
     workdir = workdir.resolve()
     market = ephemeral_marketplace(workdir, name, plugin_dir)
+    manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
     result: dict[str, dict] = {}
     for host in hosts:
+        if host == "codex" and not validate.codex_reads(manifest):
+            output = "Codex does not read this plugin's Agent Plugins version yet"
+            result[host] = {"status": "skipped", "output": output}
+            continue
         status, output = install(host, market, name, workdir / f"home-{host}")
         result[host] = {"status": status, "output": output}
     return result

@@ -36,6 +36,7 @@ FIELDS = (
     "ref",
     "sha",
     "version",
+    "codex",
     "author",
     "license",
     "homepage",
@@ -46,6 +47,10 @@ FIELDS = (
     "admitted_at",
     "stats",
 )
+# present only when Codex does not read the release's schema: the last release it reads, which
+# its catalog pins, or null when the store never had one
+OPTIONAL = ("codex",)
+PIN = ("ref", "sha", "version")
 STATS = ("stars", "forks", "watchers", "refreshed_at")
 
 
@@ -118,9 +123,21 @@ def validate_mcp(mcp: object) -> list[str]:
     return errors
 
 
+def _pin_errors(pin: dict, prefix: str = "") -> list[str]:
+    """ref, sha and version stand in code spans on the pages: no backtick can close one."""
+    errors: list[str] = []
+    if not _is_text(pin["ref"]) or "`" in pin["ref"]:
+        errors.append(f"{prefix}ref: empty or carries a backtick")
+    if not isinstance(pin["sha"], str) or not SHA_RE.match(pin["sha"]):
+        errors.append(f"{prefix}sha: not a 40-hex commit")
+    if not _is_text(pin["version"]) or "`" in pin["version"]:
+        errors.append(f"{prefix}version: empty or carries a backtick")
+    return errors
+
+
 def validate_record(record: dict) -> list[str]:
     """Every rule the record breaks, one line each, empty when it is valid."""
-    errors = [f"{field}: missing" for field in FIELDS if field not in record]
+    errors = [f"{field}: missing" for field in FIELDS if field not in (*record, *OPTIONAL)]
     unknown = sorted(set(record) - set(FIELDS))
     if unknown:
         errors.append(f"unknown fields: {', '.join(unknown)}")
@@ -145,13 +162,13 @@ def validate_record(record: dict) -> list[str]:
     path = record["path"]
     if not isinstance(path, str) or path.startswith("/") or ".." in path or "`" in path:
         errors.append("path: not a relative directory inside the repository, or carries a backtick")
-    # path, ref, version and keywords stand in code spans on the pages: no backtick can close one
-    if not _is_text(record["ref"]) or "`" in record["ref"]:
-        errors.append("ref: empty or carries a backtick")
-    if not isinstance(record["sha"], str) or not SHA_RE.match(record["sha"]):
-        errors.append("sha: not a 40-hex commit")
-    if not _is_text(record["version"]) or "`" in record["version"]:
-        errors.append("version: empty or carries a backtick")
+    errors += _pin_errors(record)
+    codex = record.get("codex")
+    if codex is not None:
+        if isinstance(codex, dict) and set(codex) == set(PIN):
+            errors += _pin_errors(codex, "codex.")
+        else:
+            errors.append(f"codex: null, or exactly {', '.join(PIN)}")
     author = record["author"]
     if not isinstance(author, dict) or not _is_text(author.get("name")):
         errors.append("author: needs a name")
@@ -194,6 +211,8 @@ def validate_record(record: dict) -> list[str]:
     texts.append(("homepage", record["homepage"]))
     if isinstance(keywords, list):
         texts.append(("keywords", "".join(k for k in keywords if isinstance(k, str))))
+    if isinstance(codex, dict):
+        texts += [(f"codex.{k}", codex.get(k)) for k in ("ref", "version")]
     if isinstance(author, dict):
         texts += [(f"author.{k}", v) for k, v in author.items() if k in ("name", "email", "url")]
     for field, value in texts:
@@ -204,7 +223,9 @@ def validate_record(record: dict) -> list[str]:
 
 def canonical(record: dict) -> str:
     """The one serialization the store carries: field order fixed, 2-space indent, final newline."""
-    ordered = {field: record[field] for field in FIELDS}
+    ordered = {field: record[field] for field in FIELDS if field in record}
+    if ordered.get("codex"):
+        ordered["codex"] = {key: record["codex"][key] for key in PIN}
     ordered["stats"] = {key: record["stats"][key] for key in STATS}
     return json.dumps(ordered, indent=2, ensure_ascii=False) + "\n"
 

@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from scripts import stats, store
+from scripts import stats, store, validate
 
 # the store's field, the manifest's key, the repository metadata's key
 FALLBACKS = (("description", "description", "description"), ("license", "license", "license"))
@@ -88,6 +88,9 @@ def derive(candidate: dict, validation: dict, meta: dict) -> tuple[dict, list[st
         "mcp": validation["mcp"],
         "submitted_in": candidate["submitted_in"],
     }
+    if not validate.codex_reads(manifest):
+        # a first release Codex does not read: the store has no earlier one to give it
+        record["codex"] = None
     for field, key, meta_key in FALLBACKS:
         value = _text(manifest.get(key))
         if not value and _text(meta.get(meta_key)):

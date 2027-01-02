@@ -424,3 +424,46 @@ def test_new_servers_the_store_refuses_are_named_as_mcp_json(tmp_path: Path, mon
     result = releases.follow(root, tmp_path / "work")["oddyssey"]
     assert result["status"] == "failed"
     assert result["errors"][0].startswith("mcp.json: mcp.odd: ")
+
+
+def follow_to(root: Path, monkeypatch, schema: str, smoke_fn=None) -> dict:
+    """The fixture record after a follow to v1.14.0, whose manifest declares the schema."""
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+    passing = {
+        "sha": "2" * 40,
+        "manifest": {"$schema": schema, "version": "1.14.0"},
+        "skills": False,
+        "mcp": {},
+        "errors": [],
+        "notes": [],
+    }
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(passing))
+    result = releases.follow(root, root / "work", smoke_fn)
+    assert result["oddyssey"]["status"] == "updated"
+    return json.loads((root / ".store" / "oddyssey.json").read_text())
+
+
+def test_codex_keeps_the_last_release_it_reads(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    before = json.loads((root / ".store" / "oddyssey.json").read_text())
+
+    def smoke_fn(name, plugin_dir, workdir):
+        return {
+            "claude": {"status": "pass", "output": ""},
+            "codex": {"status": "skipped", "output": "not read"},
+        }
+
+    record = follow_to(root, monkeypatch, releases.validate.SCHEMA_1_1_URL, smoke_fn)
+    assert record["version"] == "1.14.0"
+    assert record["codex"] == {k: before[k] for k in ("ref", "sha", "version")}
+
+
+@pytest.mark.parametrize("pin", [None, {"ref": "v1", "sha": "8" * 40, "version": "1.0.0"}])
+def test_the_codex_pin_holds_until_a_release_codex_reads(tmp_path: Path, monkeypatch, pin):
+    root = store_with(tmp_path)
+    path = root / ".store" / "oddyssey.json"
+    before = {**json.loads(path.read_text()), "codex": pin}
+    path.write_text(json.dumps(before))
+    assert follow_to(root, monkeypatch, releases.validate.SCHEMA_1_1_URL)["codex"] == pin
+    path.write_text(json.dumps(before))
+    assert "codex" not in follow_to(root, monkeypatch, releases.validate.SCHEMA_URL)

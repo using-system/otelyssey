@@ -3,7 +3,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from scripts import smoke
+from scripts import smoke, validate
 
 PLUGIN = Path(__file__).parent / "fixtures" / "plugins" / "valid"
 
@@ -151,3 +151,20 @@ def test_ephemeral_marketplace_keeps_symlinks_as_links(tmp_path: Path):
     os.symlink("nowhere", src / "dangling")
     market = smoke.ephemeral_marketplace(tmp_path / "wd", "my-otel-plugin", src)
     assert (market / "plugin" / "dangling").is_symlink()
+
+
+def test_codex_is_skipped_for_a_manifest_it_does_not_read(tmp_path: Path, monkeypatch):
+    src = tmp_path / "src"
+    src.mkdir()
+    manifest = json.loads((PLUGIN / "plugin.json").read_text())
+    manifest["$schema"] = validate.SCHEMA_1_1_URL
+    (src / "plugin.json").write_text(json.dumps(manifest))
+    monkeypatch.setattr(smoke.shutil, "which", lambda host: "/bin/true")
+    monkeypatch.setattr(smoke, "_run", lambda args, home: (0, "my-otel-plugin"))
+    result = smoke.smoke("my-otel-plugin", src, tmp_path / "wd")
+    assert {h: r["status"] for h, r in result.items()} == {
+        "copilot": "pass",
+        "claude": "pass",
+        "codex": "skipped",
+        "grok": "pass",
+    }
