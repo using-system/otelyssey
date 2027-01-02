@@ -254,6 +254,13 @@ def test_without_an_answer_of_the_hosts_the_comment_says_not_run(tmp_path, capsy
     assert "**Install**: not run\n" in body
 
 
+def test_an_output_stays_in_its_block():
+    smoke = {**SMOKE, "claude": {"status": "fail", "output": "no\n```\n**Form**: `x`"}}
+    body, _ = report.render(CANDIDATE, [], VALIDATION, DERIVED, smoke)
+    assert "\n```text\nno\n'''\n**Form**: 'x'\n```\n" in body
+    assert body.count("```") == 2
+
+
 def test_what_the_hosts_said_gives_the_verdict(tmp_path, capsys):
     assert "**Install on grok**: pass\n" in intake(tmp_path, said("1" * 40))
     assert report.CANDIDATE_MARK not in intake(tmp_path, said("1" * 40, "fail", "x\ud800" * 9000))

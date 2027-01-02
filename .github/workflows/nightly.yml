@@ -42,12 +42,12 @@ jobs:
         id: releases
         timeout-minutes: 35
         run: |
-          python3 -m scripts.releases --workdir work --smoke --installs work-installs.json
+          python3 -m scripts.releases --workdir work --smoke --installs work-installs.json --json
           printf 'installs=%s\n' "$(cat work-installs.json)" >> "$GITHUB_OUTPUT"
   # reads the releases itself and takes what the hosts said as data: it can hold a release back
   refresh:
     needs: installs
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() || needs.installs.result == 'cancelled' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 45 # a run takes one or two
     steps:

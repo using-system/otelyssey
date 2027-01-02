@@ -45,7 +45,9 @@ def test_the_job_that_installs_gets_only_what_it_uses(name, writes):
 def test_the_job_that_writes_runs_whatever_the_installs_gave(name, writes):
     installs, other = jobs(name).values()
     # a step over its limit fails the job; a job over its own is cancelled
-    assert len(re.findall(r"^        timeout-minutes: \d+", installs, re.MULTILINE)) == 2
+    steps = re.findall(r"^        timeout-minutes: (\d+)", installs, re.MULTILINE)
+    limit = re.search(r"^    timeout-minutes: (\d+)", installs, re.MULTILINE).group(1)
+    assert len(steps) == 2 and sum(map(int, steps)) < int(limit)
     assert "\n    needs: installs\n    if: ${{ !cancelled()" in "\n" + other
     # an output too long for the environment fails its own step, and is not run
     heard = re.search(r"- name: What the hosts said\n(.*?)      - ", other, re.DOTALL).group(1)
@@ -58,6 +60,12 @@ def test_the_app_token_is_minted_after_the_plugins_checks(name, writes):
     # an alias is a step of the first job, a plugin's check
     checks = [m.start() for m in re.finditer(r"scripts\.(?!build|hooks_review)|- \*", job)]
     assert checks and max(checks) < job.index("actions/create-github-app-token")
+
+
+def test_the_nightly_goes_on_without_the_installs_and_their_log_says_why():
+    installs, refresh = jobs("nightly.yml").values()
+    assert "    if: ${{ !cancelled() || needs.installs.result == 'cancelled' }}\n" in refresh
+    assert re.search(r"scripts\.releases .*--smoke .*--json\n", installs)
 
 
 def test_the_nightly_commits_no_working_file():

@@ -17,7 +17,7 @@ jobs:
   installs:
     if: contains(github.event.issue.labels.*.name, 'submission')
     runs-on: ubuntu-26.04
-    timeout-minutes: 30 # a run takes one or two
+    timeout-minutes: 45 # over the sum of its steps' limits: a step fails, the job is never cancelled
     cache-mode: none
     outputs:
       smoke: ${{ steps.smoke.outputs.smoke }}

@@ -120,7 +120,7 @@ def render(
                 if r["status"] == "skipped":
                     lines[-1] += f" ({r['output']})"
                 elif r["status"] != "pass":
-                    lines += ["", "```text", r["output"].strip(), "```", ""]
+                    lines += ["", "```text", r["output"].strip().replace("`", "'"), "```", ""]
             statuses = {r["status"] for r in smoke.values()}
             if "fail" in statuses:
                 verdict = "needs-changes"
