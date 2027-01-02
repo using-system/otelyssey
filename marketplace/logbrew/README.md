@@ -9,7 +9,7 @@ Error tracking, logs, distributed traces, metrics, OpenTelemetry (OTLP), and pro
 - License: MIT
 - Keywords: `observability`, `error-tracking`, `logging`, `distributed-tracing`, `metrics`, `opentelemetry`, `product-analytics`, `debugging`, `mcp`, `ai-agents`
 - Homepage: <https://logbrew.co>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T15:32:08Z)
+- Stars 5, forks 1, watchers 2 (refreshed 2027-01-02T15:58:16Z)
 
 ## Install
 

@@ -9,7 +9,7 @@
 - License: Apache-2.0
 - Keywords: none
 - Homepage: <https://github.com/GoogleCloudPlatform/sre-plugin#readme>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T14:41:18Z)
+- Stars 162, forks 15, watchers 1 (refreshed 2027-01-02T15:58:16Z)
 
 ## Install
 

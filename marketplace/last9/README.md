@@ -7,9 +7,9 @@ Investigate production telemetry and manage Last9 observability resources.
 - Version: 0.1.0 (`v0.29.0`, commit `f063a779b7a6`)
 - Author: Last9
 - License: Apache-2.0
-- Keywords: `ai`, `ai-agents`, `claude`, `cursor`, `gemini-cli-extension`, `gemini-cli-extensions`, `mcp`, `monitoring`, `observability`, `vibe-coding`
+- Keywords: none
 - Homepage: <https://last9.io/mcp>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T14:33:02Z)
+- Stars 64, forks 15, watchers 3 (refreshed 2027-01-02T15:58:16Z)
 
 ## Install
 

@@ -15,18 +15,7 @@
   },
   "license": "Apache-2.0",
   "homepage": "https://last9.io/mcp",
-  "keywords": [
-    "ai",
-    "ai-agents",
-    "claude",
-    "cursor",
-    "gemini-cli-extension",
-    "gemini-cli-extensions",
-    "mcp",
-    "monitoring",
-    "observability",
-    "vibe-coding"
-  ],
+  "keywords": [],
   "skills": true,
   "mcp": {
     "last9": {
@@ -37,9 +26,9 @@
   "submitted_in": 201,
   "admitted_at": "2027-01-02",
   "stats": {
-    "stars": 0,
-    "forks": 0,
-    "watchers": 0,
-    "refreshed_at": "2027-01-02T14:33:02Z"
+    "stars": 64,
+    "forks": 15,
+    "watchers": 3,
+    "refreshed_at": "2027-01-02T15:58:16Z"
   }
 }

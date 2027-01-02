@@ -7,9 +7,9 @@ OpenTelemetry on Kubernetes — collector provisioning, workload auto-instrument
 - Version: 0.2.1 (`main`, commit `b293ef8cf679`)
 - Author: TalkOps
 - License: Apache-2.0
-- Keywords: `ai-agents`, `argocd`, `argoproj`, `devops-ai`, `helm`, `mcp-server`, `mcp-servers`, `talkops`, `terraform`, `traefik`, `traefik-ingress`
+- Keywords: none
 - Homepage: <https://github.com/talkops/talkops-mcp>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T14:49:44Z)
+- Stars 4, forks 4, watchers 1 (refreshed 2027-01-02T15:58:16Z)
 
 ## Install
 

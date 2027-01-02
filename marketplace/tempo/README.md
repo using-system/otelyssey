@@ -9,7 +9,7 @@ Grafana Tempo 2.x/3.x and Tempo Operator (v1alpha1) plugin for TalkOps: TraceQL 
 - License: Apache-2.0
 - Keywords: `tempo`, `grafana`, `opentelemetry`, `traceql`, `distributed-tracing`, `observability`, `kubernetes`, `mcp`
 - Homepage: <https://talkops.ai/docs/category/integrations--mcp-servers>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T14:56:08Z)
+- Stars 4, forks 4, watchers 1 (refreshed 2027-01-02T15:58:16Z)
 
 ## Install
 

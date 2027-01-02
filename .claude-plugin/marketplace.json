@@ -378,18 +378,7 @@
       "description": "Investigate production telemetry and manage Last9 observability resources.",
       "version": "0.1.0",
       "category": "backend",
-      "keywords": [
-        "ai",
-        "ai-agents",
-        "claude",
-        "cursor",
-        "gemini-cli-extension",
-        "gemini-cli-extensions",
-        "mcp",
-        "monitoring",
-        "observability",
-        "vibe-coding"
-      ],
+      "keywords": [],
       "license": "Apache-2.0",
       "author": {
         "name": "Last9"
@@ -660,19 +649,7 @@
       "description": "OpenTelemetry on Kubernetes — collector provisioning, workload auto-instrumentation, eBPF/OBI zero-code telemetry, OTTL processing, tail sampling, spanmetrics/servicegraph connectors, pipeline diagnostics, and security auditing.",
       "version": "0.2.1",
       "category": "collector",
-      "keywords": [
-        "ai-agents",
-        "argocd",
-        "argoproj",
-        "devops-ai",
-        "helm",
-        "mcp-server",
-        "mcp-servers",
-        "talkops",
-        "terraform",
-        "traefik",
-        "traefik-ingress"
-      ],
+      "keywords": [],
       "license": "Apache-2.0",
       "author": {
         "name": "TalkOps"
@@ -1067,19 +1044,7 @@
       "description": "Operational Agent Skills and MCP execution server for Grafana Loki 3.x and Loki Operator (loki.grafana.com/v1): discovery-first LogQL authoring, structured metadata & Bloom filter optimization, service error triage, release regression comparison, cross-pillar trace correlation, FinOps volume attribution, Loki Ruler alerting/recording rules, Compactor log deletion, and Kubernetes LokiStack management.",
       "version": "0.2.1",
       "category": "backend",
-      "keywords": [
-        "ai-agents",
-        "argocd",
-        "argoproj",
-        "devops-ai",
-        "helm",
-        "mcp-server",
-        "mcp-servers",
-        "talkops",
-        "terraform",
-        "traefik",
-        "traefik-ingress"
-      ],
+      "keywords": [],
       "license": "Apache-2.0",
       "author": {
         "name": "TalkOps Team"

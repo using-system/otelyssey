@@ -9,7 +9,7 @@ OpenTelemetry (SemConv v1.29+ & GenAI), polyglot structured logging best practic
 - License: MIT
 - Keywords: `opentelemetry`, `otel`, `logging`, `structured-logging`, `structlog`, `tracing`, `metrics`, `collector`, `genai`, `sre`, `slo`, `prometheus`, `grafana`, `python`, `dotnet`, `typescript`, `go`, `java`
 - Homepage: <https://opentelemetry.io/docs/>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T15:02:41Z)
+- Stars 4, forks 2, watchers 0 (refreshed 2027-01-02T15:58:16Z)
 
 ## Install
 

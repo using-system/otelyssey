@@ -9,7 +9,7 @@ Set up Honeybadger, debug errors, investigate incidents from logs, build dashboa
 - License: MIT
 - Keywords: `error-tracking`, `debugging`, `monitoring`, `observability`, `logging`, `alarms`, `honeybadger`
 - Homepage: <https://www.honeybadger.io>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T15:51:59Z)
+- Stars 3, forks 0, watchers 0 (refreshed 2027-01-02T15:58:16Z)
 
 ## Install
 

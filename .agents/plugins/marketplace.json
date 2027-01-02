@@ -270,18 +270,7 @@
       "name": "last9",
       "description": "Investigate production telemetry and manage Last9 observability resources.",
       "version": "0.1.0",
-      "keywords": [
-        "ai",
-        "ai-agents",
-        "claude",
-        "cursor",
-        "gemini-cli-extension",
-        "gemini-cli-extensions",
-        "mcp",
-        "monitoring",
-        "observability",
-        "vibe-coding"
-      ],
+      "keywords": [],
       "author": {
         "name": "Last9"
       },
@@ -527,19 +516,7 @@
       "name": "opentelemetry",
       "description": "OpenTelemetry on Kubernetes — collector provisioning, workload auto-instrumentation, eBPF/OBI zero-code telemetry, OTTL processing, tail sampling, spanmetrics/servicegraph connectors, pipeline diagnostics, and security auditing.",
       "version": "0.2.1",
-      "keywords": [
-        "ai-agents",
-        "argocd",
-        "argoproj",
-        "devops-ai",
-        "helm",
-        "mcp-server",
-        "mcp-servers",
-        "talkops",
-        "terraform",
-        "traefik",
-        "traefik-ingress"
-      ],
+      "keywords": [],
       "author": {
         "name": "TalkOps"
       },
@@ -902,19 +879,7 @@
       "name": "talkops-loki",
       "description": "Operational Agent Skills and MCP execution server for Grafana Loki 3.x and Loki Operator (loki.grafana.com/v1): discovery-first LogQL authoring, structured metadata & Bloom filter optimization, service error triage, release regression comparison, cross-pillar trace correlation, FinOps volume attribution, Loki Ruler alerting/recording rules, Compactor log deletion, and Kubernetes LokiStack management.",
       "version": "0.2.1",
-      "keywords": [
-        "ai-agents",
-        "argocd",
-        "argoproj",
-        "devops-ai",
-        "helm",
-        "mcp-server",
-        "mcp-servers",
-        "talkops",
-        "terraform",
-        "traefik",
-        "traefik-ingress"
-      ],
+      "keywords": [],
       "author": {
         "name": "TalkOps Team"
       },
