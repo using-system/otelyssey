@@ -259,10 +259,10 @@ def text(value: str) -> str:
     return " ".join(value.split()).translate(MARKDOWN_ESCAPES)
 
 
-def setup_line(record: dict) -> str:
-    """What the record knows that the MCP servers need, one line, nothing without a server. The
-    values are the plugin's: only a bare program name, a host and a variable's name are printed,
-    the rest gets generic words. What the record does not tell, the line says with "may"."""
+def setup_needs(record: dict) -> list[str]:
+    """What the record knows that the MCP servers need, nothing without a server. The values are
+    the plugin's: only a bare program name, a host and a variable's name are printed, the rest
+    gets generic words. What the record does not tell, a line says with "may"."""
     needs = []
     for server in record["mcp"].values():
         if server["type"] == "stdio":
@@ -284,15 +284,17 @@ def setup_line(record: dict) -> str:
     names = re.findall(r"\$\{([A-Za-z_][A-Za-z0-9_]*)", json.dumps(record["mcp"]))
     if names := [f"`{n}`" for n in dict.fromkeys(names) if n not in ("PLUGIN_ROOT", "PLUGIN_DATA")]:
         needs.append(f"environment variables you may have to set: {', '.join(names)}")
-    return f"- MCP setup: {'; '.join(dict.fromkeys(needs))}\n" if needs else ""
+    return list(dict.fromkeys(needs))
 
 
-def hooks_line(record: dict) -> str:
-    """One sentence, nothing when the plugin has no hook or the nightly has not looked yet: when
-    its commands run, and a link to the hook files at the pinned commit; `may run` when no event
-    could be read. An event's name is the plugin's: it picks a moment, and is never printed."""
-    if not record.get("hooks"):
-        return ""
+def setup_line(record: dict) -> str:
+    needs = setup_needs(record)
+    return f"- MCP setup: {'; '.join(needs)}\n" if needs else ""
+
+
+def hook_moments(record: dict) -> str:
+    """When the plugin's hooks run, empty when no event could be read. An event's name is the
+    plugin's: it picks a moment, and is never printed."""
     events = {event.casefold() for event in record["hooks"]["events"]}
     moments = [moment for moment, names in HOOK_MOMENTS if events & set(names)]
     if events - {name for _, names in HOOK_MOMENTS for name in names}:
@@ -300,13 +302,27 @@ def hooks_line(record: dict) -> str:
     if {"before tool calls", "after tool calls"} <= set(moments):
         moments[moments.index("before tool calls")] = "before and after tool calls"
         moments.remove("after tool calls")
-    when = " and ".join(filter(None, [", ".join(moments[:-1]), *moments[-1:]]))
+    return " and ".join(filter(None, [", ".join(moments[:-1]), *moments[-1:]]))
+
+
+def hook_urls(record: dict) -> list[tuple[str, str]]:
+    """Each hook file of the plugin and its address at the pinned commit."""
     root = f"https://github.com/{record['repository']}/blob/{record['sha']}/"
     root += f"{quote(record['path'])}/" if record["path"] else ""
-    locations = record["hooks"]["locations"]
-    links = [f"[{text(path)}]({root}{quote(path)})" for path in locations[:HOOK_LINKS]]
-    if len(locations) > HOOK_LINKS:
-        links.append(f"and {len(locations) - HOOK_LINKS} more")
+    return [(path, f"{root}{quote(path)}") for path in record["hooks"]["locations"]]
+
+
+def hooks_line(record: dict) -> str:
+    """One sentence, nothing when the plugin has no hook or the nightly has not looked yet: when
+    its commands run, and a link to the hook files at the pinned commit; `may run` when no event
+    could be read."""
+    if not record.get("hooks"):
+        return ""
+    when = hook_moments(record)
+    urls = hook_urls(record)
+    links = [f"[{text(path)}]({url})" for path, url in urls[:HOOK_LINKS]]
+    if len(urls) > HOOK_LINKS:
+        links.append(f"and {len(urls) - HOOK_LINKS} more")
     sentence = f"Runs its own commands, at least {when}" if when else "May run its own commands"
     return f"{sentence} ({', '.join(links)}).\n\n"
 
@@ -346,13 +362,6 @@ def plugin_page(record: dict) -> str:
         on_codex = ", not on Codex"
     elif codex:
         on_codex = f", {text(codex['version'])} on Codex"
-    codex_lines = (
-        "Codex CLI:\n\n"
-        "```text\n"
-        f"codex plugin marketplace add {MARKETPLACE_REPO}\n"
-        f"codex plugin add {record['name']}@{MARKETPLACE_NAME}\n"
-        "```\n\n"
-    )
     return (
         f"# {record['name']}\n\n"
         f"{text(record['description'])}\n\n"
@@ -368,70 +377,131 @@ def plugin_page(record: dict) -> str:
         f"- Keywords: {keywords}\n"
         f"{homepage}"
         f"{stats_line(record)}\n"
-        "## Install\n\n"
-        "Claude Code:\n\n"
-        "```text\n"
-        f"claude plugin marketplace add {MARKETPLACE_REPO}\n"
-        f"claude plugin install {record['name']}@{MARKETPLACE_NAME}\n"
-        "```\n\n"
-        "GitHub Copilot CLI:\n\n"
-        "```text\n"
-        f"copilot plugin marketplace add {MARKETPLACE_REPO}\n"
-        f"copilot plugin install {record['name']}@{MARKETPLACE_NAME}\n"
-        "```\n\n" + ("" if codex is None else codex_lines) + "Grok Build:\n\n"
-        "```text\n"
-        f"grok plugin marketplace add {MARKETPLACE_REPO}\n"
-        f"grok plugin install {record['name']} --trust\n"
-        "```\n\n"
-        "APM:\n\n"
-        "```text\n"
-        f"apm marketplace add {MARKETPLACE_REPO}\n"
-        f"apm install {record['name']}@{MARKETPLACE_NAME} --target copilot\n"
-        "```\n\n"
-        "VS Code, in `settings.json`:\n\n"
-        "```json\n"
-        f'"chat.plugins.marketplaces": ["{MARKETPLACE_REPO}"]\n'
-        "```\n"
-        # Kiro imports a power from its repository's url: a plugin at the root only
-        + (f"\nKiro: Import power from GitHub, `{repo_url}`.\n" if not record["path"] else "")
-        + repository_install_lines(record)
-        + opencode_install_lines(record)
+        "## Install\n\n" + "\n".join(install_section(host) for host in installs(record))
     )
 
 
-def repository_install_lines(record: dict) -> str:
+def install_section(host: dict) -> str:
+    """One host's part of a plugin page's Install section."""
+    parts = []
+    for step in host["steps"]:
+        if step["kind"] == "import":
+            parts.append(f"{host['label']}: Import power from GitHub, `{step['text']}`.\n")
+            continue
+        if step["kind"] == "merge":
+            lead = f"Then merge into `{step['file']}`"
+        elif step["kind"] == "setting":
+            lead = f"{host['label']}, in `{step['file']}`"
+        else:
+            lead = host["label"]
+        language = "text" if step["kind"] == "run" else "json"
+        parts.append(f"{lead}:\n\n```{language}\n{step['text']}\n```\n")
+    return "\n".join(parts)
+
+
+def run(*lines: str) -> dict:
+    return {"kind": "run", "text": "\n".join(lines)}
+
+
+def installs(record: dict) -> list[dict]:
+    """How each host installs the plugin, the hosts that cannot left out: an id, a label and its
+    steps, each of a kind, `run` (shell lines), `setting` and `merge` (json for `file`), `import`
+    (an address to give the host). The plugin pages and the website read it."""
+    name = record["name"]
+    at = f"{name}@{MARKETPLACE_NAME}"
+    hosts = [
+        (
+            "claude-code",
+            "Claude Code",
+            run(
+                f"claude plugin marketplace add {MARKETPLACE_REPO}",
+                f"claude plugin install {at}",
+            ),
+        ),
+        (
+            "copilot-cli",
+            "GitHub Copilot CLI",
+            run(
+                f"copilot plugin marketplace add {MARKETPLACE_REPO}",
+                f"copilot plugin install {at}",
+            ),
+        ),
+    ]
+    if record.get("codex", {}) is not None:
+        lines = f"codex plugin marketplace add {MARKETPLACE_REPO}", f"codex plugin add {at}"
+        hosts.append(("codex", "Codex CLI", run(*lines)))
+    hosts += [
+        (
+            "grok-build",
+            "Grok Build",
+            run(
+                f"grok plugin marketplace add {MARKETPLACE_REPO}",
+                f"grok plugin install {name} --trust",
+            ),
+        ),
+        (
+            "apm",
+            "APM",
+            run(f"apm marketplace add {MARKETPLACE_REPO}", f"apm install {at} --target copilot"),
+        ),
+        (
+            "vscode",
+            "VS Code",
+            {
+                "kind": "setting",
+                "file": "settings.json",
+                "text": f'"chat.plugins.marketplaces": ["{MARKETPLACE_REPO}"]',
+            },
+        ),
+    ]
+    # Kiro imports a power from its repository's url: a plugin at the root only
+    if not record["path"]:
+        address = f"https://github.com/{record['repository']}"
+        hosts.append(("kiro", "Kiro", {"kind": "import", "text": address}))
+    hosts += repository_installs(record)
+    hosts += opencode_installs(record)
+    return [{"id": id, "label": label, "steps": list(steps)} for id, label, *steps in hosts]
+
+
+def repository_installs(record: dict) -> list[tuple]:
     """The hosts that install from the plugin's repository: Hermes Agent opens with the
     marketplace's pack (every plugin, pinned), then pins this plugin's commit and takes a
     subdirectory; OpenClaw and Mistral Vibe take a clone at the sha, OpenClaw installs the
     directory (its git route wants a native package, its marketplace route drops the path),
     Vibe copies it, having no install command."""
     repository = record["repository"]
-    repo_url = f"https://github.com/{repository}"
     clone_dir = repository.rsplit("/", 1)[1]
     name, path, sha = record["name"], record["path"], record["sha"]
     # the store lets a path carry a space or a shell metacharacter: quoted, today's are bare
     hermes_source = shlex.quote(f"{repository}/{path}" if path else repository)
     plugin_dir = shlex.quote(f"{clone_dir}/{path}" if path else clone_dir)
-    clone = f"git clone {repo_url} && git -C {clone_dir} checkout {sha}\n"
-    return (
-        "\nHermes Agent:\n\n"
-        "```text\n"
-        # the pack, every plugin pinned, first; the two lines below install this one alone
-        f"hermes plugins pack install {HERMES_PACK_URL}\n"
-        f"hermes plugins install {hermes_source} --ref {sha}\n"
-        f"hermes plugins enable {name}\n"
-        "```\n\n"
-        "OpenClaw:\n\n"
-        "```text\n"
-        f"{clone}"
-        f"openclaw plugins install ./{plugin_dir} --force --accept-capabilities\n"
-        "```\n\n"
-        "Mistral Vibe:\n\n"
-        "```text\n"
-        f"{clone}"
-        f"mkdir -p ~/.vibe/plugins/{name} && cp -r ./{plugin_dir}/. ~/.vibe/plugins/{name}\n"
-        "```\n"
-    )
+    clone = f"git clone https://github.com/{repository} && git -C {clone_dir} checkout {sha}"
+    vibe = f"~/.vibe/plugins/{name}"
+    return [
+        (
+            "hermes",
+            "Hermes Agent",
+            run(
+                # the pack, every plugin pinned, first; the two lines below install this one alone
+                f"hermes plugins pack install {HERMES_PACK_URL}",
+                f"hermes plugins install {hermes_source} --ref {sha}",
+                f"hermes plugins enable {name}",
+            ),
+        ),
+        (
+            "openclaw",
+            "OpenClaw",
+            run(
+                clone,
+                f"openclaw plugins install ./{plugin_dir} --force --accept-capabilities",
+            ),
+        ),
+        (
+            "mistral-vibe",
+            "Mistral Vibe",
+            run(clone, f"mkdir -p {vibe} && cp -r ./{plugin_dir}/. {vibe}"),
+        ),
+    ]
 
 
 def opencode_mcp(record: dict) -> dict:
@@ -469,36 +539,42 @@ def opencode_mcp(record: dict) -> dict:
     return servers
 
 
-def opencode_install_lines(record: dict) -> str:
+def opencode_installs(record: dict) -> list[tuple]:
     """OpenCode has no marketplace and installs no plugin: the plugin is cloned at the sha, and
     its configuration names the skills directory and the MCP servers. Nothing when the plugin
     carries neither."""
     name, path = record["name"], record["path"]
+    clone_dir = f"~/{OPENCODE_HOME}/{name}"
     config: dict = {}
     if record["skills"]:
-        skills = (
-            f"~/{OPENCODE_HOME}/{name}/{path}/skills"
-            if path
-            else f"~/{OPENCODE_HOME}/{name}/skills"
-        )
-        config["skills"] = {"paths": [skills]}
+        config["skills"] = {
+            "paths": [f"{clone_dir}/{path}/skills" if path else f"{clone_dir}/skills"]
+        }
     mcp = opencode_mcp(record)
     if mcp:
         config["mcp"] = mcp
     if not config:
-        return ""
-    clone_dir = f"~/{OPENCODE_HOME}/{name}"
-    return (
-        "\nOpenCode:\n\n"
-        "```text\n"
-        f"git clone https://github.com/{record['repository']} {clone_dir}"
-        f" && git -C {clone_dir} checkout {record['sha']}\n"
-        "```\n\n"
-        "Then merge into `~/.config/opencode/opencode.json`:\n\n"
-        "```json\n"
-        f"{json.dumps(config, indent=2, ensure_ascii=False)}\n"
-        "```\n"
-    )
+        return []
+    return [
+        (
+            "opencode",
+            "OpenCode",
+            run(
+                f"git clone https://github.com/{record['repository']} {clone_dir}"
+                f" && git -C {clone_dir} checkout {record['sha']}"
+            ),
+            {
+                "kind": "merge",
+                "file": "~/.config/opencode/opencode.json",
+                "text": json.dumps(config, indent=2, ensure_ascii=False),
+            },
+        )
+    ]
+
+
+def opencode_install_lines(record: dict) -> str:
+    hosts = [host for host in installs(record) if host["id"] == "opencode"]
+    return "".join(f"\n{install_section(host)}" for host in hosts)
 
 
 def badge(kind: str, record: dict) -> str:
