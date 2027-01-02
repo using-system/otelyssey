@@ -42,7 +42,7 @@ HOST_VARIABLE_RE = re.compile(r"\$\{(?:CLAUDE|CURSOR)_(PLUGIN_(?:ROOT|DATA))\}")
 # in the text of a YAML file, loose on purpose: one named for nothing costs the review one read,
 # and an escape, or a quoted value cut at a line's end, can spell the word another way
 AGENT_RE = re.compile(r"mcp-servers|\\[xuU\r\n]", re.IGNORECASE)  # the key Copilot reads
-TOOLS_RE = re.compile(r"mcp|\\[xuU\r\n]", re.IGNORECASE)  # the type of a skill's tool
+TOOLS_RE = re.compile(r"mcp|\\[xuU\r\n\x85\u2028\u2029]", re.IGNORECASE)  # a skill's tool's type
 
 
 def one_span(value: str) -> str:

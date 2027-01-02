@@ -128,6 +128,10 @@ def test_an_agent_that_may_declare_servers_is_named(tmp_path: Path, path, text):
         '- type: "m\\\n    cp"\n',
         '- type: "m\\\r\n    cp"\r\n',
         '- type: "\\x6dcp"\n',
+        # the line breaks YAML 1.1 adds
+        '- type: "m\\\x85    cp"\n',
+        '- type: "m\\\u2028    cp"\n',
+        '- type: "m\\\u2029    cp"\n',
     ],
 )
 def test_a_skill_whose_tools_may_be_servers_is_named(tmp_path: Path, text):
