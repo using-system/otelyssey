@@ -1,0 +1,194 @@
+{
+  "name": "neatlogs",
+  "description": "Set up application tracing and verify finalized traces in NeatLogs.",
+  "categories": [
+    "backend",
+    "instrumentation"
+  ],
+  "repository": "neatlogs/skills",
+  "path": "plugins/neatlogs",
+  "ref": "main",
+  "sha": "a722b57945ca4b0faa0640bfe55359d5653c343e",
+  "version": "1.2.44",
+  "author": {
+    "name": "neatlogs",
+    "url": "https://github.com/neatlogs"
+  },
+  "license": "MIT",
+  "homepage": "",
+  "keywords": [],
+  "skills": true,
+  "skill_list": [
+    {
+      "name": "alerts",
+      "description": "Notify people when something happens in an AI app, using NeatLogs alert rules. Use when the user wants an email, Slack message or webhook for errors, cost, latency, detections, incidents or missing data, asks why an alert did or did not arrive, or wants to test, change or turn off an alert."
+    },
+    {
+      "name": "datasets",
+      "description": "Save real runs as test cases in NeatLogs datasets. Use when the user wants to keep failing or good examples, build a regression or test set from traces, import cases, set the expected answers, remove cases, or see what a dataset contains."
+    },
+    {
+      "name": "detections",
+      "description": "Automatically flag traces that show a specific behavior, using NeatLogs detections. Use when the user wants to catch or count something across runs, such as leaked personal data, refusals, a wrong tool order, a phrase, or slow runs, wants to know how often it happens, or wants to preview, create…"
+    },
+    {
+      "name": "evaluations",
+      "description": "Judge the quality of an AI app's answers in NeatLogs, with AI or code evaluators or with human reviewers. Use when the user asks whether answers are good, wants a first quality check or does not know what to measure, wants to score traces, build or test an LLM judge, set up a review form for…"
+    },
+    {
+      "name": "experiments",
+      "description": "Prove that a change to an AI app is better before shipping it, with NeatLogs experiments. Use when the user wants to compare two prompts, models or versions, check that a fix works and breaks nothing else, run a regression test or CI gate on an AI app, or have NeatLogs test a fix in a sandbox and…"
+    },
+    {
+      "name": "incidents",
+      "description": "Find out what is going wrong in a deployed AI app using NeatLogs incidents. Use when the user asks what broke, why an agent is failing or behaving badly in production, how many users are affected, or wants to triage, investigate, assign, close or reopen an incident, or change how often NeatLogs…"
+    },
+    {
+      "name": "maintain",
+      "description": "Keep an AI app's tracing working while its code changes. Use whenever you add, edit, refactor or review code that calls an LLM or runs an agent, including its tools, prompts, conversation memory, retrieval, streaming, entry points, background jobs, or user and session handling, even when the user…"
+    },
+    {
+      "name": "neatlogs-go",
+      "description": "Use when adding neatlogs observability to a Go project — Google Gemini (genai), Google ADK, direct LLM/provider calls, retrieval, service boundaries, or custom code. Covers Init, WrapGenAI, the private-provider ADK integration, explicit span helpers, Trace, and Identify."
+    },
+    {
+      "name": "neatlogs-ingest",
+      "description": "Use when sending traces to Neatlogs from a language without a supported Neatlogs SDK, or when configuring direct HTTP ingest, OTLP/gRPC, an OpenTelemetry exporter, or an OpenTelemetry Collector. Defaults unsupported languages to POST /v1/trace nested JSON and documents the separate OTLP transports."
+    },
+    {
+      "name": "neatlogs-local-testing",
+      "description": "Test and improve a user's real agent with the Neatlogs CLI and SDK. Create or resume local experiments, capture or select dataset cases, run current and candidate versions with quality checks, and compare recorded evidence in Neatlogs."
+    },
+    {
+      "name": "neatlogs-multi-workflow",
+      "description": "Language-agnostic guidance for instrumenting a codebase that runs MULTIPLE independent workflows/features in one process (e.g. a copilot + a summarizer + a background job) with neatlogs, so each shows up as a distinct, filterable workflow in the dashboard. Use this in addition to the language skill…"
+    },
+    {
+      "name": "neatlogs-public-api-cli",
+      "description": "Use when reading NeatLogs traces or managing a cloud project through the supported Public API or neatlogs-cli. Covers project-scoped authentication, CLI commands, safe trace readback, pagination, and the boundary between SDK ingest and public reads."
+    },
+    {
+      "name": "neatlogs-py",
+      "description": "NeatLogs is an AI agent debugging and observability platform. Use this skill when instrumenting Python LLM applications with neatlogs for tracing, monitoring, debugging, observability, decorators, spans, or instrumentation of LLM providers and agent frameworks."
+    },
+    {
+      "name": "neatlogs-py-agno",
+      "description": "Use when adding neatlogs observability to a Python project that uses the Agno agent framework (imports `agno`, constructs Agno `Agent`s)."
+    },
+    {
+      "name": "neatlogs-py-crewai",
+      "description": "Use when adding neatlogs observability to a Python project that uses CrewAI (imports `crewai`, builds a Crew/Flow with agents and tasks)."
+    },
+    {
+      "name": "neatlogs-py-dspy",
+      "description": "Use when adding neatlogs observability to a Python project that uses DSPy (imports `dspy`, defines `dspy.Module`s / signatures)."
+    },
+    {
+      "name": "neatlogs-py-google-adk",
+      "description": "Use when adding neatlogs observability to a Python project that uses the Google Agent Development Kit (imports `google.adk`, builds an ADK agent/runner)."
+    },
+    {
+      "name": "neatlogs-py-hermes",
+      "description": "Use when adding neatlogs observability to a Python project that uses the Hermes agent (NousResearch/hermes-agent) as a LIBRARY — i.e. it imports `run_agent` / constructs `AIAgent(...)` in its own code."
+    },
+    {
+      "name": "neatlogs-py-langchain",
+      "description": "Use when adding neatlogs observability to a Python project that uses LangChain or LangGraph (imports `langchain*` / `langgraph`, builds chains, runnables, or a graph)."
+    },
+    {
+      "name": "neatlogs-py-openai",
+      "description": "Use when adding neatlogs observability to a Python project that calls LLM provider SDKs directly (OpenAI, Anthropic, Google GenAI, Groq, etc.) and uses no agent framework."
+    },
+    {
+      "name": "neatlogs-py-openai-agents",
+      "description": "Use when adding neatlogs observability to a Python project that uses the OpenAI Agents SDK (imports `agents` / `openai-agents`, defines `Agent`s and calls `Runner.run`)."
+    },
+    {
+      "name": "neatlogs-py-pydantic-ai",
+      "description": "Use when adding neatlogs observability to a Python project that uses Pydantic AI (imports `pydantic_ai`, constructs an `Agent`)."
+    },
+    {
+      "name": "neatlogs-py-setup",
+      "description": "Use when adding neatlogs observability to a Python LLM/agent project and no framework-specific neatlogs skill matches the stack — i.e. the generic fallback for instrumenting Python apps that call LLMs or run agents."
+    },
+    {
+      "name": "neatlogs-py-strands",
+      "description": "Use when adding neatlogs observability to a Python project that uses Strands Agents (imports `strands`, builds a Strands `Agent`)."
+    },
+    {
+      "name": "neatlogs-ts",
+      "description": "NeatLogs is an AI agent debugging and observability platform. Use this skill when instrumenting TypeScript/Node.js LLM applications with neatlogs for tracing, monitoring, debugging, observability, spans, or instrumentation of LLM providers and agent frameworks."
+    },
+    {
+      "name": "neatlogs-ts-langchain",
+      "description": "Use when adding neatlogs observability to a TypeScript/Node.js project that uses LangChain or LangGraph (depends on `@langchain/*` / `@langchain/langgraph`)."
+    },
+    {
+      "name": "neatlogs-ts-mastra",
+      "description": "Use when adding neatlogs observability to a TypeScript/Node.js project that uses the Mastra framework (depends on `@mastra/core`, builds a Mastra agent/workflow)."
+    },
+    {
+      "name": "neatlogs-ts-openai",
+      "description": "Use when adding neatlogs observability to a TypeScript/Node.js project that calls LLM provider SDKs directly (OpenAI, Anthropic, Google GenAI, Bedrock) and uses no agent framework."
+    },
+    {
+      "name": "neatlogs-ts-pi-agent",
+      "description": "Use when adding neatlogs observability to a TypeScript/Node.js project that uses maintained `@earendil-works/pi-agent-core` / `@earendil-works/pi-ai` or legacy `@mariozechner` Pi packages, including `Agent`, `AgentHarness`, functional loops, and standalone stream functions."
+    },
+    {
+      "name": "neatlogs-ts-vercel-ai",
+      "description": "Use when adding neatlogs observability to a TypeScript/Node.js project that uses the Vercel AI SDK (depends on the `ai` package, calls `generateText`/`streamText`)."
+    },
+    {
+      "name": "setup",
+      "description": "Set up or repair NeatLogs tracing for a selected application workflow, using the matching existing SDK or ingest skill and verifying its real finalized trace. Use for /neatlogs:setup, when the user wants tracing or observability for an AI app, or when they ask what its traces, spans or sessions…"
+    },
+    {
+      "name": "setup-discover",
+      "description": "Discover phase of NeatLogs setup. Finds the application and production workflow to trace and maps its path. Invoked by the setup skill; not run directly."
+    },
+    {
+      "name": "setup-instrument",
+      "description": "Instrument phase of NeatLogs setup. Applies the smallest complete tracing change on the selected workflow and checks it before verification. Invoked by the setup skill; not run directly."
+    },
+    {
+      "name": "setup-route",
+      "description": "Route phase of NeatLogs setup. Chooses SDK, OpenTelemetry or direct HTTP for the selected workflow and configures the matching NeatLogs key. Invoked by the setup skill; not run directly."
+    },
+    {
+      "name": "traces",
+      "description": "Find and explain real runs of an AI app in NeatLogs. Use when the user asks what happened in a run or conversation, why a response was wrong, slow, expensive or failed, wants to find traces by text, user, session or time, or wants to compare a good run with a bad one."
+    },
+    {
+      "name": "verify",
+      "description": "Verify a real application run in NeatLogs after finalization, checking readable operation names, hierarchy, I/O, identity, usage and pricing, and distinguishing instrumentation, SDK and processing gaps. Use for /neatlogs:verify or missing/incorrect traces; not for grading application answer quality."
+    }
+  ],
+  "mcp": {
+    "NeatLogs": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "-c",
+        "if [ -n \"$NEATLOGS_SETUP_CLI_ENTRY\" ]; then exec \"$NEATLOGS_SETUP_CLI_NODE\" \"$NEATLOGS_SETUP_CLI_ENTRY\" mcp-proxy; fi; f=\"${XDG_CONFIG_HOME:-$HOME/.config}/neatlogs/cli-entry\"; if [ -r \"$f\" ]; then { read -r n; read -r e; } < \"$f\"; if [ -x \"$n\" ] && [ -f \"$e\" ]; then exec \"$n\" \"$e\" mcp-proxy; fi; fi; echo \"NeatLogs CLI not found. Run setup once with the NeatLogs CLI (see its README), then restart the agent.\" >&2; exit 1"
+      ]
+    }
+  },
+  "hooks": {
+    "locations": [
+      "hooks/codex.json",
+      "plugin.json"
+    ],
+    "events": [
+      "Stop"
+    ]
+  },
+  "submitted_in": 335,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 2,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T19:23:30Z"
+  }
+}
