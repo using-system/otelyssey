@@ -1,0 +1,43 @@
+{
+  "name": "flowlines",
+  "description": "Flowlines MCP observability: analyse MCP server usage, investigate sessions, and instrument MCP servers.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "flowlines-ai/plugins",
+  "path": "plugins/flowlines",
+  "ref": "main",
+  "sha": "bf89c0c24b44539409f78410fbb88eb14fcebfad",
+  "version": "0.6.0",
+  "author": {
+    "name": "Flowlines",
+    "email": "support@flowlines.ai",
+    "url": "https://flowlines.ai"
+  },
+  "license": "MIT",
+  "homepage": "https://flowlines.ai",
+  "keywords": [
+    "flowlines",
+    "observability",
+    "mcp",
+    "telemetry",
+    "opentelemetry",
+    "analytics"
+  ],
+  "skills": true,
+  "mcp": {
+    "flowlines": {
+      "type": "streamable-http",
+      "url": "https://api.flowlines.ai/mcp"
+    }
+  },
+  "hooks": null,
+  "submitted_in": 272,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T16:30:58Z"
+  }
+}
