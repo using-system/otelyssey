@@ -25,7 +25,8 @@ one remains, and a `release-follow` issue says why.
 
 To withdraw a plugin, say so in a
 [bug report](https://github.com/using-system/otelyssey/issues/new?template=bug_report.yml);
-its record is then deleted in a pull request. That is the only
+once it is verified that you maintain the plugin's repository, its record
+is deleted in a pull request. That is the only
 hand edit the store ever gets: never open a pull request against
 `.store/` or the generated files, the pipeline writes them.
 
