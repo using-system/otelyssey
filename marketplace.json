@@ -84,6 +84,33 @@
       "homepage": "https://axonpush.xyz"
     },
     {
+      "name": "braintrust",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/braintrustdata/braintrust-codex-plugin.git",
+        "path": "plugins/braintrust",
+        "ref": "v2.2.4",
+        "sha": "00451f0984327dd4a2c39a0d6a3e2fe071ec68cc"
+      },
+      "strict": true,
+      "description": "Explore Braintrust traces, manage prompts and datasets, and run evaluations.",
+      "version": "2.2.4",
+      "category": "backend",
+      "keywords": [
+        "braintrust",
+        "evaluations",
+        "observability",
+        "mcp"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Braintrust",
+        "email": "support@braintrust.dev",
+        "url": "https://www.braintrust.dev/"
+      },
+      "homepage": "https://docs.braintrust.dev/integrations/developer-tools/mcp"
+    },
+    {
       "name": "dash0-agent-skills",
       "source": {
         "source": "url",

@@ -88,6 +88,35 @@
       "homepage": "https://axonpush.xyz"
     },
     {
+      "name": "braintrust",
+      "description": "Explore Braintrust traces, manage prompts and datasets, and run evaluations.",
+      "version": "2.2.4",
+      "keywords": [
+        "braintrust",
+        "evaluations",
+        "observability",
+        "mcp"
+      ],
+      "author": {
+        "name": "Braintrust",
+        "email": "support@braintrust.dev",
+        "url": "https://www.braintrust.dev/"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/braintrustdata/braintrust-codex-plugin.git",
+        "path": "./plugins/braintrust",
+        "ref": "v2.2.4",
+        "sha": "00451f0984327dd4a2c39a0d6a3e2fe071ec68cc"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://docs.braintrust.dev/integrations/developer-tools/mcp"
+    },
+    {
       "name": "dash0-agent-skills",
       "description": "OpenTelemetry skills and reference documentation for AI coding assistants",
       "version": "1.5.0",
