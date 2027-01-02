@@ -23,8 +23,8 @@
   ],
   "limits": [
     "Not tried: it needs a Braintrust account, so its usefulness is not rated",
-    "No skill: the agent gets tools, and no guidance on how to use them for an investigation",
+    "The plugin ships no skill of its own: the guidance comes from the server's tools, such as load_braintrust_skill, which were not tried",
     "The address is fixed to the North American data plane; for the EU or a private one, the README asks for a modified copy of the plugin",
-    "The README mixes the user's instructions with notes on the vendor's own pending submission to a directory"
+    "The README mixes the user's instructions with notes on the vendor's planned listing in a public directory"
   ]
 }

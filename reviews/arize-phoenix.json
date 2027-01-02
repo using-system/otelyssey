@@ -24,7 +24,7 @@
   "limits": [
     "Not tried: it needs a Phoenix server, so its usefulness is not rated",
     "scripts/phoenix-mcp downloads mcp-remote through npx without a pinned version: what runs can change from one day to the next",
-    "No skill: the agent gets tools, and no guidance on how to use them for an investigation",
+    "The plugin ships no skill of its own: the guidance comes from the Phoenix server, which was not run",
     "Needs Node.js, and Phoenix 19.0.0 or later"
   ]
 }

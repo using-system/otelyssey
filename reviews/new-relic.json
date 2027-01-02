@@ -33,12 +33,12 @@
       "task": "Correct three wrong NRQL queries",
       "without": 4.5,
       "with": 6.8,
-      "why": "With the skill, all three see that LIKE needs wildcards and does not depend on the case, and two explain why summing a gauge over time is wrong. None, with or without it, writes the nested query that takes the latest value first."
+      "why": "With the skill, all three see that LIKE needs wildcards, and none claims that it depends on the case, as two do without it; two explain why summing a gauge over time is wrong. None, with or without it, writes the nested query that takes the latest value first."
     }
   ],
   "strengths": [
     "The Kafka skill covers four sources of data, the OpenTelemetry receiver included, and says what each failure looks like",
-    "The NRQL skill is short and warns about the cost of wide queries before showing them",
+    "The NRQL skill is short, and gives its rules on the time range, the limits and the grouping before any query",
     "Sign-in through OAuth: no key to store"
   ],
   "limits": [

@@ -8,7 +8,7 @@
     "judge": "claude-sonnet-5"
   },
   "method": "with-without",
-  "verdict": "Uneven: a large gain on GenAI instrumentation, close to none on k6, none on Azure Monitor. Much of the plugin is in its scripts, its agents and its local stack, which a text trial does not show.",
+  "verdict": "Uneven: a large gain on GenAI instrumentation, close to none on k6 and on Azure Monitor. The mean gain, 2.4 points, is close to the noise. Much of it is in its scripts, its agents and its local stack, which a text trial does not show.",
   "best_for": "Teams that want an agent to observe a run, plan a fix and check it, and accept a complete toolbox",
   "ratings": {
     "usefulness": 3,
@@ -19,9 +19,9 @@
   "trials": [
     {
       "task": "Observe a service on Azure Monitor from the terminal only",
-      "without": 5.0,
-      "with": 4.8,
-      "why": "No gain. The guide sends the agent to the plugin's own Python scripts and away from plain commands: the answers call scripts that a reader without the plugin cannot check, and lose points on the commands the task asked for."
+      "without": 4.8,
+      "with": 5.5,
+      "why": "Close to the noise, and not blind: two of the three answers with the skill name its directory of scripts, which tells the judge what they are. Those two call scripts that a reader without the plugin cannot check. The third writes the commands and the queries, and does best."
     },
     {
       "task": "Write a k6 benchmark that can prove a fix",
@@ -32,18 +32,18 @@
     {
       "task": "Instrument an LLM call and a tool execution with the GenAI conventions",
       "without": 3.0,
-      "with": 8.7,
-      "why": "With the skill, all three use the current attribute names, the right tool span and the two histograms. Without it, the answers use the removed gen_ai.system and invented span names."
+      "with": 8.0,
+      "why": "With the skill, all three use the current attribute names and name the tool span as they should, one with the wrong kind. Their two histograms are the ones the conventions replaced in November 2026. Without it, the answers use the removed gen_ai.system and invented span names."
     }
   ],
   "strengths": [
     "The GenAI reference gives each attribute its requirement level and the instrumentation library for each SDK",
-    "Says when and against what version each fact was checked",
+    "Says when its notes were last checked, and for the GenAI one against which revision",
     "Covers five observability backends with one method: discover first, then query"
   ],
   "limits": [
     "Disclosure: this plugin belongs to the owner of this marketplace; it was tried and rated like the others",
-    "The links of skills/otel-guides/references/genai.md to the convention pages are dead: the upstream repository was reorganised since",
+    "Eleven links of skills/otel-guides/references/genai.md to convention pages are dead, and its two client metrics were replaced: the upstream repository was reorganised since",
     "The references mix instructions with long notes on how they were checked, which an agent pays for at each read",
     "Runs Python hooks before and after the agent's tool calls, and needs uvx, a command line for each backend, and Docker for its local stack",
     "Three of its skills were tried as text; its agents, scripts and MCP server were not run"

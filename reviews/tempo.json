@@ -8,11 +8,11 @@
     "judge": "claude-sonnet-5"
   },
   "method": "with-without",
-  "verdict": "A large gain: without its skills, the model invents TraceQL; with them, it writes TraceQL metrics that hold. Its syntax page lacks the union operators and describes a negated one the wrong way round.",
+  "verdict": "A large gain: without its skills, the model invents TraceQL; with them, it writes TraceQL metrics that hold. Its syntax page lacks the union operators and describes the negated ones the wrong way round.",
   "best_for": "Teams that query Grafana Tempo and alert on its generated metrics",
   "ratings": {
     "usefulness": 5,
-    "accuracy": 3,
+    "accuracy": 2,
     "clarity": 4,
     "setup": 3
   },
@@ -21,29 +21,30 @@
       "task": "Write TraceQL searches for slow and failing database calls",
       "without": 2.2,
       "with": 6.0,
-      "why": "With the skill, scopes, unquoted values, count and select are right; without it, they are mostly invented. But no answer uses the union operators, absent from the syntax reference, and all three trust the negated operator for a question it does not answer."
+      "why": "With the skill, scopes, unquoted values and select are right, and one answer out of three gets count wrong in a part of its queries; without it, they are mostly invented. But no answer uses the union operators, absent from the syntax reference, and all three trust the negated operator for a question it does not answer."
     },
     {
       "task": "Find what distinguishes the slow requests with TraceQL metrics",
-      "without": 1.8,
+      "without": 1.3,
       "with": 10.0,
-      "why": "With the skill, all three use quantile_over_time, topk and compare as Tempo documents them, and say what the server needs. Without it, none knows compare. The skill covers this subject directly, which helps it here."
+      "why": "With the skill, all three use quantile_over_time, topk and compare as Tempo documents them, and name the processor that Tempo 2 needs for them, which Tempo 3 removed. Without it, none knows compare. The skill covers this subject directly, which helps it here."
     },
     {
       "task": "Alert on a failing call between two services from Tempo's metrics",
       "without": 4.2,
       "with": 8.7,
-      "why": "With the skill, every answer names the right service graph metrics and labels; without it, two of three invent them. Only one answer, with the skill, handles a series that disappears."
+      "why": "With the skill, every answer names the right service graph metrics and labels; without it, each has at least one name wrong, and one answer invents them all. Only one answer, with the skill, handles a series that disappears."
     }
   ],
   "strengths": [
     "Short references on the syntax and on TraceQL metrics, with queries ready to adapt",
-    "Explains what the metrics need on the server, and why unpaired spans make a service graph wrong",
+    "Explains what leaves spans unpaired in a service graph, and how to fix both causes",
     "Its MCP server is pinned to a version and starts with writing switched off"
   ],
   "limits": [
-    "references/traceql-syntax.md says that the not-descendant operator keeps the spans without a matching descendant; Tempo documents the reverse, the spans of the second set that have no such ancestor",
-    "The same file does not list the union operators, which return both sides of a relation",
+    "references/traceql-syntax.md says that the not-child and not-descendant operators keep the spans without a matching child or descendant; Tempo documents the reverse, the spans of the second set that have no such parent or ancestor",
+    "references/traceql-metrics.md requires the local-blocks processor for Tempo 2 and 3; Tempo 3.0 removed it",
+    "The same syntax file does not list the union operators, which return both sides of a relation",
     "The skills are written around the plugin's MCP server, which was not run: their steps need it, uvx and a Tempo server",
     "Three tasks on two of its six skills were tried"
   ]

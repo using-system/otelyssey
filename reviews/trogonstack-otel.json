@@ -27,18 +27,19 @@
       "task": "Rename the spans of a service and place their attributes",
       "without": 5.2,
       "with": 8.0,
-      "why": "With the skill, messaging spans put the operation before the destination and the gateway call keeps its method. Most answers, with it or not, invent a route for the HTTP client, where the task said none is known."
+      "why": "With the skill, messaging spans put the operation before the destination and the gRPC span loses the leading slash the others give it. Most answers, with it or not, invent a route for the HTTP client, where the task said none is known."
     }
   ],
   "strengths": [
     "Short and focused: one skill for metrics, one for spans, each with a checklist",
     "Tables of wrong and right names with the reason, which an agent can apply line by line",
-    "The reminder that an up-down counter needs the same attributes on both sides is rare, and useful"
+    "Reminds that an up-down counter needs the same attributes on both sides, which is easy to forget"
   ],
   "limits": [
     "references/anti-patterns.md corrects latency_ms into a name with the unit ms, while SKILL.md asks for seconds",
     "The same table proposes http.server.request.rate and process.runtime.memory, which are not in the conventions: a rate is computed from a counter by the backend",
     "references/namespaces.md still lists rpc.server.duration, now rpc.server.call.duration",
-    "Both skills ask the agent to fetch three web pages before any rule: this trial did without them"
+    "Both skills ask the agent to fetch three web pages before any rule: this trial did without them",
+    "Two tasks were tried, one for each of its skills: they show less than three"
   ]
 }

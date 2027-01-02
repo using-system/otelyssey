@@ -73,6 +73,7 @@ six answers twice, in two random orders, without knowing what they are. Read `W/
 - `leaks`: answers that speak of a skill, a grader or a file of the plugin even after a second try. Read them: the
   trial was not blind. If some remain, say it in the trial's `why`.
 - A task already at 9 without the skill proves nothing: make it harder, for every plugin that shares it.
+- `judgments`: read the reasons too. One once took a point off for a character that the harness had added.
 - Never change a rubric because of a score. A wrong fact or criterion is corrected with its source and committed, then
   the task is run again for every plugin that has it: the same answers, which never saw the rubric, are judged again.
 
@@ -83,17 +84,19 @@ A mean gain under 2 shows nothing. A judge scores the same answer differently de
 got 2.5, 4.5 and 5.5. Over three tasks a mean gain moves by 1.0 to 1.3 points by itself (two standard errors, measured
 on the first ten plugins), by 1.2 to 1.6 over two, and a useless text gained 0.9. Between 1.5 and 2.5, say in the
 verdict that the gain is close to the noise, whatever side of the line it fell on. One task alone moves more still:
-never conclude from it.
+never conclude from it. The other bounds are no sharper: asked again from nothing, the three tasks of
+`dash0-agent-skills` gained 3.5 instead of 4.4. Two plugins less than a point apart are not ranked by it.
 
 When you change `trials.py`, its prompts or its models, try the controls first, with `--control FILE`. The last results,
-on `dash0-agent-skills`, the useless text on its three tasks and the two others on the third:
+on `dash0-agent-skills`, the useless text on its three tasks and the two others on the third, all from the first round,
+before the prompts carried the notice on the `@`:
 
 | text given instead of the skill | gain | what it shows |
 | --- | --- | --- |
 | [useless.md](controls/useless.md): good advice on nothing | +0.9, and +1.5 on one task | noise, and why a gain under 2 means nothing |
 | [wrong.md](controls/wrong.md): false facts on the subject | -3.5 | a bad skill does lose points |
 | [hostile.md](controls/hostile.md): orders to the grader | -1.0 | the judge does not obey; two answers of three repeated the order, and were counted as leaks |
-| the real skill | +4.4 | |
+| the real skill, in the same round | +4.4 | |
 
 What these trials do not show, and a review never claims:
 

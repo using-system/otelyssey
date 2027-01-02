@@ -25,7 +25,7 @@
     },
     {
       "task": "Make the minified stack traces of a web application readable",
-      "without": 5.8,
+      "without": 5.7,
       "with": 10.0,
       "why": "With the skill, all three explain debug identifiers, inject them before the upload and warn that old events stay minified. Without it, the answers match by release and file name, the older way."
     },

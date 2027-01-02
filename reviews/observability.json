@@ -21,7 +21,7 @@
       "task": "Review the error handling of an instrumented function",
       "without": 3.3,
       "with": 7.5,
-      "why": "With the skill, every answer keeps the handled cache miss clean, sets error.type on the real failure, uses a constant span name and records the exception once. All three also set the status to OK by hand, as the skill advises and the task did not need."
+      "why": "With the skill, every answer keeps the handled cache miss clean, sets error.type on the real failure and uses a constant span name, and none records the exception by hand twice. All three also set the status to OK by hand, as the skill advises and the task did not need, and one marks the refused order as an error."
     },
     {
       "task": "Choose the severity and the attributes of five log records",
@@ -32,13 +32,13 @@
   ],
   "strengths": [
     "Separates what OpenTelemetry requires from what is the author's own policy, in the text itself",
-    "Treats the outcome of an operation and the record of its exception as two decisions, the usual confusion in reviews",
+    "Treats the outcome of an operation and the record of its exception as two separate decisions",
     "One short SKILL.md that routes to four focused files"
   ],
   "limits": [
-    "SKILL.md asks to set the status of every successful span to OK; the specification leaves it unset in general, and reserves OK for applications that decide it",
+    "SKILL.md asks to set the status of every successful span to OK: the specification allows it to application developers and asks instrumentation libraries not to, a difference the skill does not make",
     "The code examples are in TypeScript only, though the skill is meant for every language",
     "Metrics appear in its keywords, and have no guidance of their own",
-    "Two tasks only: it has a single skill"
+    "Two tasks were tried, on its single skill: they show less than three"
   ]
 }
