@@ -1,0 +1,35 @@
+{
+  "name": "glassray",
+  "description": "Set up tracing, investigate traces, create and calibrate Glassray evaluators, test fixes and write their pull requests with your coding agent.",
+  "categories": [
+    "backend",
+    "instrumentation",
+    "observability"
+  ],
+  "repository": "glassray/agent-plugin",
+  "path": "plugins/glassray",
+  "ref": "main",
+  "sha": "fe6fa7708056ed4af58b2ae16f21d6756be75733",
+  "version": "0.6.0",
+  "author": {
+    "name": "Glassray"
+  },
+  "license": "MIT",
+  "homepage": "https://glassray.ai",
+  "keywords": [],
+  "skills": true,
+  "mcp": {
+    "glassray": {
+      "type": "streamable-http",
+      "url": "https://app.glassray.ai/api/public/mcp"
+    }
+  },
+  "submitted_in": 258,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T16:07:59Z"
+  }
+}
