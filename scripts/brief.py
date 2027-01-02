@@ -188,6 +188,19 @@ def due(what: str, text: str, pattern: str, limit: int, today: dt.date) -> str:
     return line(age >= limit, f"{what}: {match[1]}, {age} days ago")
 
 
+def promotion(journal: str, today: dt.date) -> list[str]:
+    """Nothing is late before the maintainer has said that the campaigns start."""
+    match = re.search(r"^Campaigns: (.+)$", journal, re.M)
+    state = match[1] if match else "no state"
+    if not state.startswith("started"):
+        return [line(False, f"promotion: {state}")]
+    waiting = journal.partition("\n## To tell\n")[2].partition("\n## ")[0]
+    return [
+        due("promotion pass", journal, "Last pass: ", SILENT, today),
+        *(line(True, f"to tell: {i}") for i in re.findall(r"^- \*\*(.+?)\*\*", waiting, re.M)),
+    ]
+
+
 def brief(today: dt.date) -> str:
     me = gh("api", "user")["login"]
     fields = "number,title,author,updatedAt"
@@ -201,6 +214,7 @@ def brief(today: dt.date) -> str:
     )
     upstream = gh("issue", "view", str(UPSTREAM), "--json", "body")["body"]
     journal = (ROOT / "skills" / "find-plugins" / "journal.md").read_text()
+    campaigns = (ROOT / "skills" / "promote" / "journal.md").read_text()
     workflows = [p.read_text() for p in sorted((ROOT / ".github" / "workflows").glob("*.yml"))]
     records = list(store.load_store(ROOT).values())
     ideas = (ROOT / "skills" / "innovate" / "ideas.md").read_text()
@@ -213,6 +227,7 @@ def brief(today: dt.date) -> str:
         "Regular work": [
             due("plugin search", journal, "Last search: ", SEARCH, today),
             due(f"upstream pass (#{UPSTREAM})", upstream, "Last pass: ", SILENT, today),
+            *promotion(campaigns, today),
         ],
         "Ideas not tried": [f"  {i}" for i in re.findall(r"^- \*\*(.+?)\*\*", ideas, re.M)],
     }

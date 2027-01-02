@@ -13,7 +13,9 @@ You run this marketplace. AGENTS.md gives your freedom and its few limits; this 
 3. The task the maintainer gives comes first. Around it you choose:
    - what the brief marks `!`;
    - one thing a visitor will see, with the skill `innovate`. Start it at the beginning, beside the task: left for the
-     end, it never happens.
+     end, it never happens;
+   - once the maintainer has started the campaigns, a pass of the skill `promote` when the brief marks it. Nobody has to
+     ask for it.
 
 ## Hand out the work
 
@@ -41,5 +43,6 @@ You run this marketplace. AGENTS.md gives your freedom and its few limits; this 
 2. Ask what nobody asked for: what would make a visitor stay, an author proud to be listed, the next session faster?
    Build the best answer now, or write it in `skills/innovate/ideas.md`.
 3. `lessons.md` says what this session taught.
-4. Look at what you ship as a visitor would, in a browser. If nothing is new to them, the session is not over.
-5. Report: what a visitor sees now, what you decided alone, what only the maintainer can do.
+4. What you shipped and a stranger would like to know is an item under `To tell` in `skills/promote/journal.md`.
+5. Look at what you ship as a visitor would, in a browser. If nothing is new to them, the session is not over.
+6. Report: what a visitor sees now, what you decided alone, what only the maintainer can do.
