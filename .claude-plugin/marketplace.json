@@ -48,6 +48,58 @@
       }
     },
     {
+      "name": "axonpush",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/axonpush/skills.git",
+        "ref": "v0.0.13",
+        "sha": "ec1aa8a57625c5df0973fc68c5b6edf60b6cbcf5"
+      },
+      "strict": true,
+      "description": "See what your AI agents did and why they failed. Connects the axonpush MCP server to search traces, logs, errors and costs, and adds skills to set up tracing over OpenTelemetry, investigate failed runs, build dashboards and alerts, and check outcomes.",
+      "version": "0.0.13",
+      "category": "instrumentation",
+      "keywords": [
+        "axonpush",
+        "tracing",
+        "llm-observability",
+        "opentelemetry",
+        "otlp",
+        "ai-agents",
+        "exports",
+        "fine-tuning",
+        "outcome-checks",
+        "dashboards",
+        "alerts",
+        "mcp",
+        "langchain",
+        "langgraph",
+        "crewai",
+        "openai-agents",
+        "anthropic",
+        "vercel-ai",
+        "mastra",
+        "llamaindex",
+        "google-adk",
+        "semantic-kernel",
+        "go",
+        "sentry",
+        "logging"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "axonpush",
+        "url": "https://axonpush.xyz"
+      },
+      "homepage": "https://axonpush.xyz",
+      "mcpServers": {
+        "axonpush": {
+          "type": "streamable-http",
+          "url": "https://api.axonpush.xyz/mcp"
+        }
+      }
+    },
+    {
       "name": "dash0-agent-skills",
       "source": {
         "source": "url",

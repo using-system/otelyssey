@@ -40,6 +40,54 @@
       "homepage": "https://arize.com/docs/phoenix"
     },
     {
+      "name": "axonpush",
+      "description": "See what your AI agents did and why they failed. Connects the axonpush MCP server to search traces, logs, errors and costs, and adds skills to set up tracing over OpenTelemetry, investigate failed runs, build dashboards and alerts, and check outcomes.",
+      "version": "0.0.13",
+      "keywords": [
+        "axonpush",
+        "tracing",
+        "llm-observability",
+        "opentelemetry",
+        "otlp",
+        "ai-agents",
+        "exports",
+        "fine-tuning",
+        "outcome-checks",
+        "dashboards",
+        "alerts",
+        "mcp",
+        "langchain",
+        "langgraph",
+        "crewai",
+        "openai-agents",
+        "anthropic",
+        "vercel-ai",
+        "mastra",
+        "llamaindex",
+        "google-adk",
+        "semantic-kernel",
+        "go",
+        "sentry",
+        "logging"
+      ],
+      "author": {
+        "name": "axonpush",
+        "url": "https://axonpush.xyz"
+      },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/axonpush/skills.git",
+        "ref": "v0.0.13",
+        "sha": "ec1aa8a57625c5df0973fc68c5b6edf60b6cbcf5"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Instrumentation",
+      "homepage": "https://axonpush.xyz"
+    },
+    {
       "name": "dash0-agent-skills",
       "description": "OpenTelemetry skills and reference documentation for AI coding assistants",
       "version": "1.5.0",

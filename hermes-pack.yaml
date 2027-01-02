@@ -4,6 +4,8 @@ plugins:
   - repo: Arize-ai/phoenix
     subdir: "plugins/codex/arize-phoenix"
     ref: "767847c3386492f9783b623cf78e3eee47d0cea3"
+  - repo: axonpush/skills
+    ref: "ec1aa8a57625c5df0973fc68c5b6edf60b6cbcf5"
   - repo: dash0hq/agent-skills
     ref: "8f066476ab1946e8f1b8db72b52bdc7818e2f230"
   - repo: dynatrace-oss/dynatrace-managed-mcp
