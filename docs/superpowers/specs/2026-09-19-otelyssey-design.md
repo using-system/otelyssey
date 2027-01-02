@@ -257,7 +257,9 @@ cannot be told from the path: the ref is one segment (or GitHub's
    `.claude-plugin/plugin.json` exists. Either file is an error when it
    is not JSON, a symbolic link or larger than 64 KB, and so are an
    `mcp.json` whose servers are not of the Agent Plugins MCP schema's
-   shape and a `hooks.json` at the
+   shape, two paths of the plugin that differ only by case or by the
+   encoding of an accent (some systems open both as one file) and a
+   `hooks.json` at the
    plugin's root, whatever the schema and the case (commands a client
    runs on its own, which neither the review nor the pages show yet,
    #190), a `needs-changes` (at the nightly, a release that stays on

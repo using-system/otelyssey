@@ -7,6 +7,7 @@ import json
 import re
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 from scripts import gitrepo, servers, store
@@ -181,6 +182,29 @@ def check_hooks(plugin_dir: Path) -> list[str]:
     return []
 
 
+def check_case(paths: list[str], plugin: str) -> list[str]:
+    """Two paths that differ only by case or by the encoding of an accent, which some systems
+    open as one file: the plugin's directory, what is inside it, or a file in the place of a
+    directory above it."""
+    above = [plugin.rsplit("/", n)[0] for n in range(plugin.count("/") + 1)]
+    seen = {directory.casefold(): directory for directory in above}
+    # every file and every directory once
+    entries = dict.fromkeys(paths, True)
+    for path in paths:
+        while (path := path.rpartition("/")[0]) and path not in entries:
+            entries[path] = False
+    for entry, is_file in sorted(entries.items()):
+        folded = unicodedata.normalize("NFD", entry).casefold()
+        inside = not plugin or f"{folded}/".startswith(f"{plugin.casefold()}/")
+        if (inside or is_file and folded in seen) and seen.setdefault(folded, entry) != entry:
+            both = f"{seen[folded]!a} and {entry!a}"  # escaped: the names are the contributor's
+            return [
+                f"{both} differ only by case or by the encoding of an accent: "
+                "some systems open both as one file"
+            ]
+    return []
+
+
 def check_components(plugin_dir: Path) -> tuple[bool, dict, list[str]]:
     """Whether the plugin has a skill, its MCP servers as mcp.json declares them, and every
     error in mcp.json's shape. A key the schema does not define is not carried."""
@@ -240,6 +264,7 @@ def validate(
         result["sha"] = sha
         checkout = workdir / "checkout"
         gitrepo.clone_at(repository, sha, checkout)
+        paths = gitrepo.list_paths(checkout)
     except (LookupError, gitrepo.RepositoryError) as error:
         result["errors"].append(f"repository: {error}")
         return result
@@ -253,7 +278,9 @@ def validate(
     result["skills"] = skills
     result["mcp"] = mcp
     result["servers_elsewhere"], servers_errors = servers.read(plugin_dir, mcp)
-    result["errors"] = errors + mcp_errors + servers_errors + check_hooks(plugin_dir)
+    result["errors"] = (
+        errors + mcp_errors + servers_errors + check_hooks(plugin_dir) + check_case(paths, path)
+    )
     result["notes"] = check_layout(plugin_dir)
     return result
 

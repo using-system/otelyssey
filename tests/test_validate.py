@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -245,12 +246,67 @@ def test_portable_hooks_are_refused(tmp_path: Path, name):
 def test_validate_reports_the_hooks_whatever_the_schema(tmp_path: Path, monkeypatch, schema):
     def clone_at(repository, sha, checkout):
         checkout.mkdir(parents=True)
+        validate.gitrepo._git(["init", "-q"], cwd=checkout)
         (plugin_1_1(checkout, **{"$schema": schema}) / "hooks.json").write_text("{}")
 
     monkeypatch.setattr(validate.gitrepo, "resolve", lambda repository, ref: "a" * 40)
     monkeypatch.setattr(validate.gitrepo, "clone_at", clone_at)
     result = validate.validate("contoso/x", "main", "", "", "", tmp_path)
     assert [e.split(":")[0] for e in result["errors"]] == ["hooks.json"]
+    # the paths are the commit's, whatever the disk made of them
+    both = ["Plugin.json", "plugin.json"]
+    monkeypatch.setattr(validate.gitrepo, "list_paths", lambda checkout: both)
+    result = validate.validate("contoso/x", "main", "", "", "", tmp_path / "again")
+    assert [e.split(":")[0] for e in result["errors"]] == [
+        "hooks.json",
+        "'Plugin.json' and 'plugin.json' differ only by case or by the encoding of an accent",
+    ]
+
+
+@pytest.mark.parametrize(
+    "paths,plugin",
+    [
+        (["plugins/otel/plugin.json", "plugins/OTel/plugin.json"], "plugins/otel"),
+        (["Plugins/otel/README.md", "plugins/otel/plugin.json"], "plugins/otel"),
+        (["Plugins/Otel", "plugins/otel/plugin.json"], "plugins/otel"),
+        (["plugins/otel/Skills/a/SKILL.md", "plugins/otel/skills/b/SKILL.md"], "plugins/otel"),
+        (["skills/a/SKILL.md", "skills/a/skill.md"], ""),
+        # two directories become one, whatever each holds
+        (["hooks/a", "Hooks/b"], ""),
+        # a file, or a link, in the place of a directory above the plugin
+        (["Plugins/otel/plugin.json", "plugins"], "Plugins/otel"),
+        (["caf\u00e9.md", "cafe\u0301.md"], ""),
+    ],
+)
+def test_two_paths_that_differ_only_by_case_are_refused(paths, plugin):
+    [error] = validate.check_case(paths, plugin)
+    assert error.endswith("encoding of an accent: some systems open both as one file")
+
+
+def test_the_two_paths_are_named_on_one_line_whatever_their_characters():
+    [error] = validate.check_case(["a\n\u00e9", "a\ne\u0301"], "")
+    assert error.startswith(r"'a\ne\u0301' and 'a\n\xe9' differ only by case or by the encoding")
+
+
+def test_many_files_deep_in_the_tree_are_read_once():
+    deep = "d/" * 2000
+    start = time.monotonic()
+    assert validate.check_case([f"{deep}{n}" for n in range(1000)], "") == []
+    assert time.monotonic() - start < 2
+
+
+@pytest.mark.parametrize(
+    "paths,plugin",
+    [
+        (["plugins/otel/plugin.json", "plugins/otel/skills/a/SKILL.md"], "plugins/otel"),
+        # elsewhere in the repository, nothing merges into the plugin
+        (["Plugins/x", "docs/A", "docs/a", "plugins/otel/plugin.json"], "plugins/otel"),
+        (["plugins/OTel-kit/plugin.json", "plugins/otel/plugin.json"], "plugins/otel"),
+        (["README.md", "docs/README.md", "plugin.json"], ""),
+    ],
+)
+def test_paths_that_stay_apart_are_accepted(paths, plugin):
+    assert validate.check_case(paths, plugin) == []
 
 
 def test_the_assets_directory_is_an_entry_of_the_format(tmp_path: Path):
@@ -261,6 +317,7 @@ def test_the_assets_directory_is_an_entry_of_the_format(tmp_path: Path):
 def test_validate_names_the_servers_of_the_other_files(tmp_path: Path, monkeypatch):
     def clone_at(repository, sha, checkout):
         checkout.mkdir(parents=True)
+        validate.gitrepo._git(["init", "-q"], cwd=checkout)
         plugin_1_1(checkout)
         write_mcp(checkout, {"s": {"type": "streamable-http", "url": "https://x.example/mcp"}})
         other = {"s": {"type": "http", "url": "${user_config.url}"}}
