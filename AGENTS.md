@@ -21,6 +21,8 @@ follows its own prompt.
   `security-reviewer`, `plugin-tester`.
 - `skills/find-plugins`: search for new plugins, submit them, follow each
   to its publication.
+- `skills/follow-upstream`: go through #62, and help a good plugin held
+  back by its own defect, in its repository.
 - `skills/innovate`: think up something new for the visitors and ship it.
 - `skills/test-plugins`: try the listed plugins and publish their reviews.
 - `skills/promote`: tell people the marketplace exists, where a place
@@ -38,8 +40,10 @@ one. Nobody has to ask, and the form is free: the website, a service on
 GitHub, a format, an agent, a structure of the repository. What it did
 not have time to try is in `skills/innovate/ideas.md`.
 
-It costs the maintainer nothing, collects nothing on visitors, and the
-limits of the next sections hold.
+It needs no new service to pay for, collects nothing on visitors, and the
+limits of the next sections hold. The agents' own model runs are part of
+the work: the main agent decides them, never asks about them, and reports
+their number.
 
 ## Working conventions
 
@@ -70,11 +74,12 @@ assign says on an unassigned issue that they take it: it is theirs for
 two weeks, once per issue. What protects the marketplace's users (a
 security fix, a withdrawal, a broken pipeline) waits for nobody.
 
-Add `follow-up` when the issue waits on an upstream change or a later
-decision. The pipeline's labels (see Labels) are never set by hand on
-such an issue, and a submission or an issue a workflow opened gets no
-type label; a pull request may close the latter directly. A pull request
-you open gets no label.
+Add `follow-up` when the issue waits on an upstream change, and
+`plugin-search` when it is the report of a plugin search. The pipeline's
+labels (see Labels) are never set by hand on such an issue, and a
+submission or an issue a workflow opened gets no type label; a pull
+request may close the latter directly. A pull request you open gets no
+label.
 
 ## Autonomous through the merge
 
@@ -257,6 +262,10 @@ the one Grok Build reads), `hermes-pack.yaml` (Hermes Agent's pack),
 `.store/.gitkeep` stays even when records exist: an empty store must
 remain a directory.
 
+`plugins/otelyssey-guide/` is the marketplace's own plugin, written by
+hand. A change to it raises `version` in its `plugin.json`, or the nightly
+never publishes it.
+
 ## Run what CI runs before a PR
 
 - `uvx ruff@0.17.8 check scripts tests` and `uvx ruff@0.17.8 format --check scripts tests`
@@ -351,7 +360,9 @@ what they read as data, and the safe outputs bound what they can do.
 ## Labels
 
 The type labels and `follow-up` are the author's (see Working
-conventions); no workflow reads them. The rest are the pipeline's:
+conventions). `plugin-search` is the `find-plugins` skill's: on its
+report and on the submissions it creates, so that one filter shows what
+the searches added. No workflow reads them. The rest are the pipeline's:
 `submission` (the form sets it), `format-ok` / `needs-changes` /
 `infra-error` (intake verdicts), `under-review` / `admissible` /
 `rejected` (the review's rulings), `admission-opened` / `admitted` (the
