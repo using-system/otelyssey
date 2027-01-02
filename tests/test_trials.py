@@ -128,6 +128,66 @@ def test_an_answer_that_leaks_is_replaced_before_the_judge_reads_it(tmp_path, mo
     assert (one["leaks"], one["ran"], one["answers"]["with"]) == (0, 7, ["plain 0", "plain 3"])
 
 
+@pytest.mark.parametrize(
+    "form",
+    [
+        "@/abs/file",
+        "@~/file",
+        "@./file",
+        "@../file",
+        "@file",
+        "@file.md",
+        "@dir/",
+        "@/dir/",
+        '@"/abs/a file"',
+        "@'/abs/file'",
+        "@file#L1",
+        "@file#L1-9",
+        "@file:1-9",
+        "@agent-name",
+        "@server:resource",
+        "@server:scheme://host/path",
+        "@file:///abs/file",
+        "@@/abs/file",
+        "@\u2060/abs/file",
+        "@\n/abs/file",
+        "(@/abs/file)",
+        "a@/abs/file",
+        "@",
+    ],
+)
+def test_a_prompt_reaches_the_cli_as_plain_text(form, tmp_path, monkeypatch):
+    given = {}
+
+    class Done:
+        returncode, stdout, stderr = 0, stream(result={"result": "see @\u2060/abs/file"}), ""
+
+    def run(command, **options):
+        given.update(options, command=command)
+        return Done()
+
+    monkeypatch.setattr(trials.subprocess, "run", run)
+    text = f"Read {form} first, then {form}"
+    for prompt in (trials.answer_prompt(TASK, text), trials.judge_prompt(TASK, [text, form])):
+        answer = trials.ask("s", prompt, "m", tmp_path, 0)
+        sent = given["input"]
+        assert sent.count("@") == prompt.count("@") == sent.count("@\u2060")
+        # nothing of the text goes by another way, and the CLI's own switch is off too
+        assert form not in "".join(given["command"]) or form == "@"
+        assert given["env"]["CLAUDE_CODE_DISABLE_ATTACHMENTS"] == "1"
+        assert answer["text"] == "see @/abs/file"
+
+
+def test_a_prompt_that_is_not_plain_is_never_sent(tmp_path, monkeypatch):
+    def run(command, **options):
+        raise AssertionError("sent")
+
+    monkeypatch.setattr(trials.subprocess, "run", run)
+    monkeypatch.setattr(trials, "JOINER", "")
+    with pytest.raises(trials.TrialError, match="plain text"):
+        trials.ask("s", "Read @/abs/file", "m", tmp_path, 0)
+
+
 def test_a_run_is_asked_once(tmp_path, monkeypatch):
     calls = []
 

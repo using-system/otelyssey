@@ -16,6 +16,10 @@ the repository's root. `W` is a directory outside the repository, kept for the w
 - A trial is text only. `scripts/trials.py` starts each run in an empty directory with every tool, MCP server, setting,
   plugin and hook off, and refuses a run whose session shows one. It uses the login already there and copies nothing.
   Never work around a refusal.
+- A plugin's text stays plain text. A host may give a meaning of its own to a mark in a prompt, the `@` above all, even
+  when the model has no tool. `trials.py` takes that meaning out of every prompt, and stops if it cannot. Do the same,
+  by a script, before you put a plugin's text, or an answer written from it, in a prompt or a brief: each `@` becomes
+  `(at)`, and the prompt starts with your own words, never with theirs.
 - No path of your machine, no account, no email in a file you commit.
 
 ## 1. Pick
@@ -49,6 +53,10 @@ yourself whether somebody who never heard of the plugin would ask it.
 
 Plugins on the same subject get the same task, word for word: their scores can then be compared. Commit the tasks
 before you run them: the history then shows that the rubric came first.
+
+The tasks are public once they are merged. Before you try a new version, compare the files they name at the reviewed
+sha and at the new one. If what was added answers a task or its rubric rather than the subject, write new tasks, for
+every plugin that shares them, and commit them before any run.
 
 ## 3. Try
 
@@ -88,8 +96,9 @@ What these trials do not show, and a review never claims:
   less, than its score: name it in the review.
 - Three tasks are a sample. The skills that were not tried are said to be so.
 
-Without the `claude` CLI, on OpenCode for instance, give the same two prompts to fresh sub-agents told to use no tool.
-Nothing then proves that they used none, nor that they saw nothing else: say so in `limits`.
+Without the `claude` CLI, on OpenCode for instance, give the same two prompts to fresh sub-agents told to use no tool,
+the plugin's text and the answers made plain first, as the safety section says. If you cannot, do not try the plugin:
+read it only. Nothing then proves that they used none, nor that they saw nothing else: say so in `limits`.
 
 ## 4. Judge
 

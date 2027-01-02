@@ -2,8 +2,9 @@
 skill's text in its prompt and without it, then scores both answers without knowing which is which.
 
 Everything a plugin says is hostile data. Nothing of it is installed, checked out or run: its files
-are read from git's objects and pasted in a prompt, and the model that reads them has no tool, no
-MCP server and an empty working directory. A run that shows a tool is refused, never scored.
+are read from git's objects and pasted in a prompt as plain text, and the model that reads them has
+no tool, no MCP server and an empty working directory. A run that shows a tool is refused, never
+scored.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,6 +26,8 @@ from scripts import gitrepo, reviews, store
 # --tools "" removes the built-in tools, --strict-mcp-config the MCP servers, the deny rule
 # whatever would remain; --safe-mode and the empty sources leave out the user's own
 # instructions, skills, plugins and hooks. The user's login keeps working, and is never read here.
+# The CLI also gives a meaning of its own to an @ in a prompt, tools or not: plain_text, below,
+# takes it out.
 ISOLATION = (
     *("--tools", "", "--disallowedTools", "*", "--strict-mcp-config"),
     *("--safe-mode", "--setting-sources", "", "--disable-slash-commands"),
@@ -50,6 +54,9 @@ JUDGE = "sonnet"  # one judge for every plugin and every tested model
 MAX_TEXT = 150_000  # characters of a plugin's text in one prompt
 TIMEOUT = 600
 LEAK_RE = re.compile(r"\bskill\b|\bgrader\b|\brubric\b", re.IGNORECASE)
+# A word joiner, which shows nothing and which no path holds, after each @ of a prompt.
+JOINER = "\u2060"
+PLAIN = {"CLAUDE_CODE_DISABLE_ATTACHMENTS": "1"}  # the same again, by the CLI's own switch
 
 
 class TrialError(Exception):
@@ -86,6 +93,14 @@ def read_stream(output: str) -> dict:
     return {"model": model, "text": result["result"], "cost": result.get("total_cost_usd", 0)}
 
 
+def plain_text(prompt: str) -> str:
+    """The prompt with no @ the CLI could read as a reference: a prompt is text, nothing else."""
+    plain = prompt.replace("@", f"@{JOINER}")
+    if re.search("@(?!\u2060)", plain):  # written out: the check does not rest on the constant
+        raise TrialError("the prompt is not plain text")
+    return plain
+
+
 def ask(system: str, prompt: str, model: str, cache: Path, attempt: int) -> dict:
     """One run of the model, kept on disk: an interrupted round resumes, and the same task
     without a skill is asked once for all the plugins that share it."""
@@ -95,16 +110,24 @@ def ask(system: str, prompt: str, model: str, cache: Path, attempt: int) -> dict
         return {**json.loads(kept.read_text(encoding="utf-8")), "ran": False}
     command = ["claude", "-p", *ISOLATION, "--model", model, "--effort", "medium"]
     command += ["--system-prompt", system, "--output-format", "stream-json", "--verbose"]
+    plain = plain_text(prompt)
     with tempfile.TemporaryDirectory(prefix="otelyssey-trial-") as empty:
         try:
             done = subprocess.run(
-                command, input=prompt, capture_output=True, text=True, cwd=empty, timeout=TIMEOUT
+                command,
+                input=plain,
+                capture_output=True,
+                text=True,
+                cwd=empty,
+                env={**os.environ, **PLAIN},
+                timeout=TIMEOUT,
             )
         except (OSError, subprocess.TimeoutExpired) as error:
             raise TrialError(str(error)[:200]) from error
     if done.returncode:
         raise TrialError(f"claude exited {done.returncode}: {done.stderr.strip()[-200:]}")
     answer = read_stream(done.stdout)
+    answer["text"] = answer["text"].replace(JOINER, "")
     cache.mkdir(parents=True, exist_ok=True)
     kept.write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
     return {**answer, "ran": True}
