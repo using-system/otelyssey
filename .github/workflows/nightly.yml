@@ -60,7 +60,7 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           python3 - <<'PY'
-          import json, subprocess
+          import json, re, subprocess
           result = json.load(open("work-releases.json"))
           stats_failed = json.load(open("work-stats.json"))
           for name, reason in stats_failed.items():
@@ -77,11 +77,39 @@ jobs:
           )
           if label.returncode != 0:
               print(f"::warning::could not create the label release-follow: {last_line(label.stderr)}")
+          listed = subprocess.run(
+              ["gh", "api", "--paginate",
+               "repos/{owner}/{repo}/issues?labels=release-follow&state=open&per_page=100",
+               "--jq", ".[] | {number, title, login: .user.login}"],
+              capture_output=True, text=True, check=False,
+          )
+          if listed.returncode != 0:
+              print("::warning::could not list the open issues, so none is opened or closed "
+                    f"tonight: {last_line(listed.stderr)}")
+              listed.stdout = ""  # the error's own body
+          # not splitlines(), which also cuts on characters a title may hold
+          issues = [json.loads(i) for i in listed.stdout.split("\n") if i]
           for name, r in result.items():
               if r["status"] != "failed" and "stats_error" not in r:
+                  # followed without error: the issues opened below on an earlier night are over
+                  title = re.compile(
+                      rf"release-follow: {re.escape(name)} "
+                      r"(at .+ does not validate|repository statistics unreadable)"
+                  )
+                  for issue in issues:
+                      if issue["login"] != "otelyssey-bot[bot]" or not title.fullmatch(issue["title"]):
+                          continue
+                      closed = subprocess.run(
+                          ["gh", "issue", "close", str(issue["number"]),
+                           "--comment", "The nightly followed this plugin without error."],
+                          capture_output=True, text=True, check=False,
+                      )
+                      if closed.returncode != 0:
+                          print(f"::warning::could not close #{issue['number']}: {last_line(closed.stderr)}")
                   continue
               if r["status"] == "failed":
-                  title = f"release-follow: {name} at {r['ref']} does not validate"
+                  ref = re.sub(r"[^A-Za-z0-9._@+/-]", "?", r["ref"])[:100]  # a title has a limit
+                  title = f"release-follow: {name} at {ref} does not validate"
                   errors = r["errors"] + ([r["stats_error"]] if "stats_error" in r else [])
                   opening = "The nightly follow of releases found this release and could not re-pin it:"
                   closing = "The marketplace keeps the previous release until one validates."
@@ -92,15 +120,7 @@ jobs:
                   closing = "The listing keeps the last counts read until the repository answers again."
               # the open issues only: a closed one is a failure that is over, and a plugin
               # followed by its branch keeps the same title for every later failure
-              search = subprocess.run(
-                  ["gh", "issue", "list", "--label", "release-follow", "--state", "open",
-                   "--search", f'"{title}" in:title', "--json", "number", "--jq", "length"],
-                  capture_output=True, text=True, check=False,
-              )
-              if search.returncode != 0:
-                  print(f"::warning::could not search the issues for {title}")
-                  continue
-              if search.stdout.strip() not in ("", "0"):
+              if listed.returncode != 0 or any(issue["title"] == title for issue in issues):
                   continue
               # an error quotes the plugin: as code, it names nobody and links nothing
               quoted = "\n".join("- `" + e.replace("`", "'") + "`" for e in errors)

@@ -394,8 +394,9 @@ admission one.
    unreadable API lets the record's values stand in for the
    repository's, never holds a release back); on failure, an issue is
    opened for the contributor (not repeated while one is open for the
-   same plugin and ref; once closed, a new failure opens a new one,
-   #184) and the record stays. Any error on one plugin, or more than
+   same plugin and ref; closed by the nightly once it follows the
+   plugin without error, #242; once closed, a new failure opens a new
+   one, #184) and the record stays. Any error on one plugin, or more than
    five minutes spent on it, is that plugin's failure: the others are
    followed all the same, and nothing of it stays on disk (#225).
 3. `build.py`, then one commit by the workflow's bot on `main`,
