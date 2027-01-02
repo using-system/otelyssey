@@ -175,9 +175,10 @@ The MCP servers are not hooks: they have their own field.
 - More than 100 locations or events, or a path a page cannot carry, is an
   error, a `needs-changes`. So is, for a plugin with hooks, a file whose
   `.gitattributes` makes git install another text than the one the review
-  reads (an encoding, `eol=crlf` except for a Windows script, `ident`,
-  `export-subst`): the plugin's files, or the whole repository's when a
-  link of the plugin leads out of it.
+  reads (an encoding, `ident`, `eol=crlf` except for a Windows file): the
+  plugin's files, or the whole repository's when a link of the plugin
+  leads out of it. So is a `.gitattributes` in another case, which only
+  some systems read.
 
 ### Generated artifacts
 
@@ -476,11 +477,12 @@ admission one.
    the open ones and the app's rulings on them before the releases. A
    ruling is a comment's first line; one that gh-aw's threat detection
    flagged, or could not check, is none. An accepted commit is the one
-   followed that night, the latest release the next. After the releases it replaces the issue of a plugin held on
-   another commit, starts the review again on one left without a ruling,
-   and closes the others, except the one of a refused version, which
-   waits for the next version. Rulings that cannot be read hold every
-   release with hooks and touch no issue.
+   followed that night, the latest release the next. After the releases
+   it replaces the issue of a plugin held on another commit, starts the
+   review again on one left without a ruling, and closes the others,
+   except the one of a refused version, which waits for the next version.
+   Rulings that cannot be read hold every release with hooks and touch no
+   issue.
    A record without the `hooks` field, from before it existed, then gets
    it, read at the commit it is on, under the same limit; when that
    fails, the log says why and the next night tries again.

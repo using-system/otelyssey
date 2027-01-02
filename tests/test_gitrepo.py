@@ -219,9 +219,10 @@ def commit_all(source: Path) -> None:
 @pytest.mark.parametrize(
     "attributes,expected",
     [
-        ("*.sh eol=crlf\n*.ps1 eol=crlf", ["p/hooks/a.sh"]),
+        ("*.sh eol=crlf", ["p/hooks/a.sh"]),
+        ("* eol=crlf\n*.sh eol=lf\n*.py eol=lf\n*.txt eol=lf", []),  # the Windows files
         ("*.sh working-tree-encoding=UTF-16LE", ["p/hooks/a.sh"]),
-        ("*.sh export-subst", ["p/hooks/a.sh"]),
+        ("*.py export-subst\n.git_archival.txt export-subst", []),
         ("*.sh ident", ["p/hooks/a.sh"]),
         ("[attr]windows eol=crlf\n*.sh windows", ["p/hooks/a.sh"]),
         ("* text=auto eol=lf\n*.png binary\n*.zip filter=lfs -text", []),
@@ -232,8 +233,10 @@ def commit_all(source: Path) -> None:
 def test_the_files_git_rewrites_are_named(tmp_path: Path, attributes, expected, link):
     source, hooks = tmp_path / "source", tmp_path / "source" / "p" / "hooks"
     hooks.mkdir(parents=True)
-    for file in (hooks / "a.sh", hooks / "a.ps1", source / "other.sh"):
-        file.write_text("echo $Id:a$\n")
+    windows = [f"a.{extension}" for extension in ("BAT", "cmd", "ps1", "psm1", "psd1")]
+    others = ["a.sln", "a.csproj", "_version.py", ".git_archival.txt", "../../other.sh"]
+    for file in ("a.sh", *windows, *others):
+        (hooks / file).write_text("echo $Id:a$\n")
     # git checks out with the attributes of a link's own text
     attributes_file = source / ".gitattributes"
     if link:
@@ -267,3 +270,12 @@ def test_a_link_out_of_the_plugin_brings_the_repository_s_files(tmp_path: Path):
     (tmp_path / ".gitattributes").write_text("other.sh eol=crlf\n")
     commit_all(tmp_path)
     assert gitrepo.rewritten(tmp_path, tmp_path / "p") == ["other.sh"]
+
+
+@pytest.mark.parametrize("name", [".GITATTRIBUTES", "docs/.GitAttributes"])
+def test_attributes_only_some_disks_read_are_named(tmp_path: Path, name):
+    (tmp_path / "p").mkdir()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / name).write_text("")
+    commit_all(tmp_path)
+    assert gitrepo.rewritten(tmp_path, tmp_path / "p") == [name]

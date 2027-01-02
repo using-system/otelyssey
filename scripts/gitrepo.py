@@ -197,7 +197,7 @@ def list_paths(checkout: Path) -> list[str]:
 
 
 def rewritten(checkout: Path, plugin_dir: Path) -> list[str]:
-    """The files git installs, or archives, with another text than the one GitHub shows.
+    """The files git installs with another text than the one GitHub shows.
 
     The plugin's, or the repository's when a link of the plugin leads out of it. The attributes
     are the commit's: on disk, .gitattributes may be rewritten too, or a link.
@@ -205,11 +205,18 @@ def rewritten(checkout: Path, plugin_dir: Path) -> list[str]:
     root = os.path.realpath(plugin_dir)
     real = (Path(os.path.realpath(plugin_dir / path)) for path in list_paths(plugin_dir))
     scope = plugin_dir if all(path.is_relative_to(root) for path in real) else checkout
-    windows = [f":(exclude)*.{extension}" for extension in ("bat", "cmd", "ps1")]
-    found = []
+    extensions = ("bat", "cmd", "ps1", "psm1", "psd1", "sln", "*proj")
+    windows = [f":(exclude,icase)*.{extension}" for extension in extensions]
+    # a disk that ignores case opens it as .gitattributes, which git on another does not read
+    name = ".gitattributes"
+    found = [
+        path
+        for path in list_paths(checkout)
+        if (last := path.rpartition("/")[2]) != name and last.casefold() == name
+    ]
     for specs in (
         [":(exclude,attr:!working-tree-encoding)"],  # whatever its value
-        [":(attr:export-subst)", ":(attr:ident)"],
+        [":(attr:ident)"],
         [":(attr:eol=crlf)", *windows],
     ):
         command = ["--attr-source=HEAD", "ls-files", "-z", "--full-name", "--", *specs]
