@@ -126,6 +126,44 @@ def test_regular_work_is_due_after_its_delay():
     assert due("Last search: 2026-12-22") == "  search: 2026-12-22, 29 days ago"
 
 
+JOURNAL = """# Journal
+
+Campaigns: {state}
+Last pass: {day}
+
+## To tell
+
+- **The comparison**: one page.
+
+## Ready
+
+- **An entry of a list**: its text.
+"""
+
+
+def test_promotion_is_never_late_before_the_maintainer_starts_it():
+    state = "not started, waiting for the maintainer's go"
+    late = JOURNAL.format(state=state, day="2026-01-01")
+    assert brief.promotion(late, TODAY) == [f"  promotion: {state}"]
+    stopped = JOURNAL.format(state="stopped", day="never")
+    assert brief.promotion(stopped, TODAY) == ["  promotion: stopped"]
+
+
+def test_a_started_promotion_is_due_after_its_delay_or_with_something_to_tell():
+    journal = JOURNAL.format(state="started, 2027-01-01", day="2027-01-19")
+    told = "! to tell: The comparison"
+    assert brief.promotion(journal, TODAY) == ["  promotion pass: 2027-01-19, 1 days ago", told]
+    late = JOURNAL.format(state="started, 2027-01-01", day="2027-01-06")
+    assert brief.promotion(late, TODAY)[0].startswith("! promotion pass: ")
+
+
+def test_the_promotion_journal_has_what_the_brief_reads():
+    lines = (brief.ROOT / "skills" / "promote" / "journal.md").read_text().split("\n")
+    assert brief.re.match(r"Campaigns: (not started|started, \d{4}-\d\d-\d\d$|stopped)", lines[2])
+    assert lines[3].startswith("Website: ") and lines[4].startswith("Last pass: ")
+    assert "## To tell" in lines
+
+
 def test_gh_without_an_answer_is_an_infrastructure_error(monkeypatch, capsys):
     def gh(*args):
         raise brief.Failed("not logged in")
