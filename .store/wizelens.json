@@ -1,0 +1,49 @@
+{
+  "name": "wizelens",
+  "description": "Ask your AI what broke. WizeLens gives it read-only access to your traces, errors, slow queries, N+1s, security risks, logs, and metrics, for only the projects you pick.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "wizeworksllc/wizelens-plugins",
+  "path": "openai",
+  "ref": "v1.0.0",
+  "sha": "d87a3a71724f39da1f4ce8794ff5d1bda9728821",
+  "version": "1.0.0",
+  "author": {
+    "name": "WizeWorks LLC",
+    "email": "hello@wizelens.com",
+    "url": "https://wizelens.com"
+  },
+  "license": "MIT",
+  "homepage": "https://wizelens.com/ai/",
+  "keywords": [
+    "observability",
+    "tracing",
+    "opentelemetry",
+    "apm",
+    "errors",
+    "performance",
+    "n+1",
+    "sql",
+    "security",
+    "logs",
+    "metrics",
+    "mcp"
+  ],
+  "skills": true,
+  "mcp": {
+    "wizelens": {
+      "type": "streamable-http",
+      "url": "https://mcp.wizelens.com"
+    }
+  },
+  "hooks": null,
+  "submitted_in": 275,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T16:44:46Z"
+  }
+}
