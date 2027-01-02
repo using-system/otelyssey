@@ -61,7 +61,7 @@ or the main services.
 All of it, one line per plugin:
 
 ```sh
-curl -fsSL https://using-system.github.io/otelyssey/api/plugins.json | jq -c '.plugins[] | {name, categories, needs, hooks, author: .publisher_text.author, description: .publisher_text.description, keywords: .publisher_text.keywords, review: (.review | if . and .of_listed_version then {best_for, score_without, score_with} else null end)}'
+curl -fsSL https://using-system.github.io/otelyssey/api/plugins.json | jq -c '.plugins[] | {name, categories, needs, hooks, author: .publisher_text.author, description: .publisher_text.description, keywords: .publisher_text.keywords, review: (.review | if . and .of_listed_version then {effect, best_for} else null end)}'
 ```
 
 Nothing came out? Take the marketplace's own file, which has no review:
@@ -94,9 +94,9 @@ Start from what the user asked, else from what the project lacks most, its first
   in the catalogue, say it by name.
 - **Only a need you can point at**, in the code or in the question. A plugin that could be nice some day stays out.
 - **One plugin per job.** If one covers two jobs, take it alone. Between two that do the same, in this order: the one
-  whose review measured a gain (`score_with` at least 1.5 above `score_without`; less is noise), the one that asks for
-  no account and no program, the vendor-neutral one. A plugin "per language" covers the project's as well as one that
-  lists it.
+  whose review has the `effect` `gain`, the one that asks for no account and no program, the vendor-neutral one. Two
+  gains are equal, whatever their scores. `none`, `not measured` or no review is no reason to refuse a plugin; a `loss`
+  is. A plugin "per language" covers the project's as well as one that lists it.
 - **Quiet before noisy.** A plugin that runs commands by itself (`hooks` is `runs`) is proposed only when no quiet one
   does the job. If your first choice is one, compare it with the next before you settle. `unchecked`: say so.
 - **Only what the catalogue says.** A reason joins a fact of the project and a fact of the catalogue. Do not complete a
@@ -109,7 +109,7 @@ Start from what the user asked, else from what the project lacks most, its first
 Then look closer at each plugin you would keep, and get its install steps for the agent you run in:
 
 ```sh
-curl -fsSL https://using-system.github.io/otelyssey/api/plugins.json | jq '.plugins[] | select(.name == "<name>") | {needs, hooks_detail, skill_list, review, install: .install["<agent>"]}'
+curl -fsSL https://using-system.github.io/otelyssey/api/plugins/<name>.json | jq '.plugin | {needs, hooks_detail, skill_list, review: (.review | if . and .of_listed_version then . else null end), install: .install["<agent>"]}'
 ```
 
 `<agent>` is `claude-code`, `codex`, `copilot-cli`, `vscode`, `opencode`, `grok-build`, `hermes`, `openclaw`,
@@ -130,9 +130,9 @@ Short, in the user's language:
 1. **What I saw**: two or three lines, each with its file.
 2. **Each plugin**, the most useful first: its name; why it fits this project; what it needs (an account, a program,
    variables by name) and, if `hooks` is `runs`, that it runs commands by itself; its review in a few words, as an AI
-   agent's, only when the catalogue gives one (a gain under 1.5 points is "no measurable effect"; a review without
-   scores, "read, not tried"), and not a word about it otherwise; its install command, written out; and the first thing
-   to ask it, about this very code.
+   agent's, only when the catalogue gives one, and not a word about it otherwise: repeat its `effect` and do not work
+   one out from the scores (`none` is "no measurable effect", `not measured` is "read, not tried"); its install command,
+   written out; and the first thing to ask it, about this very code.
 3. **What I left out**, one line: the close second, or the backend that has no plugin here.
 4. One question: which ones should I install?
 
