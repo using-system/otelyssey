@@ -295,7 +295,7 @@ def hooks_line(record: dict) -> str:
     events = {event.casefold() for event in record["hooks"]["events"]}
     moments = [moment for moment, names in HOOK_MOMENTS if events & set(names)]
     if events - {name for _, names in HOOK_MOMENTS for name in names}:
-        moments.append("on other events")
+        moments.append("on other events" if moments else "on some events")
     if {"before tool calls", "after tool calls"} <= set(moments):
         moments[moments.index("before tool calls")] = "before and after tool calls"
         moments.remove("after tool calls")
@@ -306,7 +306,7 @@ def hooks_line(record: dict) -> str:
     links = [f"[{text(path)}]({root}{quote(path)})" for path in locations[:HOOK_LINKS]]
     if len(locations) > HOOK_LINKS:
         links.append(f"and {len(locations) - HOOK_LINKS} more")
-    sentence = f"Runs its own commands {when}" if when else "May run its own commands"
+    sentence = f"Runs its own commands, at least {when}" if when else "May run its own commands"
     return f"{sentence} ({', '.join(links)}).\n\n"
 
 

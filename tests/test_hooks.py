@@ -119,6 +119,13 @@ def test_copilot_s_extensions_are_one_location(tmp_path: Path):
     assert places(tmp_path, files) == ["com.github.copilot/extensions"]
 
 
+def test_a_linked_extension_is_one_too(tmp_path: Path):
+    links = {"com.github.copilot/extensions/x": "../../lib/x"}
+    assert places(tmp_path, {"lib/x/extension.mjs": "1"}, links) == [
+        "com.github.copilot/extensions"
+    ]
+
+
 def test_the_events_are_the_keys_with_something_to_run(tmp_path: Path):
     files = {
         "hooks/hooks.json": "\ufeff" + json.dumps({"hooks": {"Setup": [], "SessionEnd": GROUP}}),

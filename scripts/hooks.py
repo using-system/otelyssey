@@ -113,7 +113,7 @@ def _linked(checkout: Path, plugin_dir: Path, name: str) -> set[str] | None:
         return set()
     if os.path.isfile(target):
         return _declared(target, name)
-    if PARENT_RE.fullmatch(name.casefold()):
+    if PARENT_RE.fullmatch(name.casefold()) or FILE_RE.fullmatch(name.casefold()):
         return set()
     if target.is_relative_to(plugin_dir):
         return None

@@ -58,7 +58,6 @@ FIELDS = (
 # which its catalog pins, or null when the store never had one
 # hooks: absent until the pipeline looked for them in the release, null when it has none
 OPTIONAL = ("codex", "hooks")
-HOOKS = ("locations", "events")
 # how many of each, and how long: past it, what runs by itself is too much to show
 HOOK_LIMITS = {"locations": (100, 300), "events": (100, 64)}
 PIN = ("ref", "sha", "version")
@@ -139,8 +138,8 @@ def validate_hooks(hooks: object) -> list[str]:
     a path inside the plugin, which the page links."""
     if hooks is None:
         return []
-    if not isinstance(hooks, dict) or set(hooks) != set(HOOKS):
-        return [f"hooks: null, or exactly {', '.join(HOOKS)}"]
+    if not isinstance(hooks, dict) or set(hooks) != set(HOOK_LIMITS):
+        return [f"hooks: null, or exactly {', '.join(HOOK_LIMITS)}"]
     errors: list[str] = []
     for field, (count, length) in HOOK_LIMITS.items():
         values = hooks[field]
@@ -267,7 +266,7 @@ def canonical(record: dict) -> str:
     if ordered.get("codex"):
         ordered["codex"] = {key: record["codex"][key] for key in PIN}
     if ordered.get("hooks"):
-        ordered["hooks"] = {key: record["hooks"][key] for key in HOOKS}
+        ordered["hooks"] = {key: record["hooks"][key] for key in HOOK_LIMITS}
     ordered["stats"] = {key: record["stats"][key] for key in STATS}
     return json.dumps(ordered, indent=2, ensure_ascii=False) + "\n"
 

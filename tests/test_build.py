@@ -702,7 +702,7 @@ def with_hooks(events: list[str], locations: list[str] | None = None, **fields) 
 def test_a_page_says_when_the_plugin_runs_its_own_commands():
     record = with_hooks(["SessionStart", "PostToolUse", "postToolUse"])
     line = (
-        "Runs its own commands at session start and after tool calls "
+        "Runs its own commands, at least at session start and after tool calls "
         "([hooks/hooks.json](https://github.com/using-system/oddyssey/blob/"
         f"{'1' * 40}/marketplace/oddyssey/hooks/hooks.json)).\n\n"
     )
@@ -718,13 +718,13 @@ def test_a_page_says_when_the_plugin_runs_its_own_commands():
 @pytest.mark.parametrize(
     "events,sentence",
     [
-        (["preToolUse", "PostToolUse"], "Runs its own commands before and after tool calls ("),
+        (["preToolUse", "PostToolUse"], "commands, at least before and after tool calls ("),
         (["Stop", "SessionStart", "UserPromptSubmit"], "start, on each prompt and when the agent"),
         # an event no moment names is the plugin's text: never printed
-        (["<img src=x>"], "Runs its own commands on other events ("),
+        (["<img src=x>"], "Runs its own commands, at least on some events ("),
         (["SessionEnd", "x"], "at session end and on other events ("),
         # Claude Code runs Setup on --init and --maintenance, not when a session starts
-        (["Setup"], "Runs its own commands on other events ("),
+        (["Setup"], "Runs its own commands, at least on some events ("),
         # a hook file is there and no event could be read from it
         ([], "May run its own commands ("),
     ],
