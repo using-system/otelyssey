@@ -87,6 +87,9 @@ plugins:
     subdir: "src/loki-mcp-server"
     ref: "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
   - repo: talkops-ai/talkops-mcp
+    subdir: "src/prometheus-mcp-server"
+    ref: "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
+  - repo: talkops-ai/talkops-mcp
     subdir: "src/tempo-mcp-server"
     ref: "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
   - repo: InteractionLabs/traversal-plugins
