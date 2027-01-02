@@ -134,26 +134,33 @@ def pins(texts: list[str]) -> dict[str, str]:
     return found
 
 
-def latest(tool: str) -> str:
+def latest(tool: str) -> tuple[str, str]:
+    """The release a pin should be at, after its tag: npm's `stable` where a package has one."""
     if tool == "gh-aw":
-        return gh("api", "repos/github/gh-aw/releases/latest")["tag_name"].lstrip("v")
+        found = gh("api", "repos/github/gh-aw/releases/latest")
+        return "latest", found["tag_name"].lstrip("v")
     pypi = tool == "ruff"
-    url = f"https://pypi.org/pypi/{tool}/json" if pypi else f"https://registry.npmjs.org/{tool}"
-    with urllib.request.urlopen(url if pypi else f"{url}/latest", timeout=20) as response:
+    url = f"https://registry.npmjs.org/-/package/{tool}/dist-tags"
+    if pypi:
+        url = f"https://pypi.org/pypi/{tool}/json"
+    with urllib.request.urlopen(url, timeout=20) as response:
         found = json.load(response)
-    return found["info"]["version"] if pypi else found["version"]
+    if pypi:
+        return "latest", found["info"]["version"]
+    tag = "stable" if "stable" in found else "latest"
+    return tag, found[tag]
 
 
 def outdated(pinned: dict[str, str]) -> list[str]:
     out = []
     for tool, version in pinned.items():
         try:
-            now = latest(tool)
+            tag, now = latest(tool)
         except (OSError, ValueError, KeyError, Failed) as error:
-            out.append(line(True, f"{tool} {version}, latest not read: {quoted(str(error))}"))
+            out.append(line(True, f"{tool} {version}, release not read: {quoted(str(error))}"))
             continue
         if now != version:
-            out.append(line(True, f"{tool} {version}, latest {quoted(now)}"))
+            out.append(line(True, f"{tool} {version}, {tag} {quoted(now)}"))
     return out
 
 

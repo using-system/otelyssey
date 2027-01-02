@@ -1,4 +1,5 @@
 import datetime as dt
+import io
 import json
 
 import pytest
@@ -84,11 +85,29 @@ def test_the_pins_of_our_workflows_are_found_and_compared(monkeypatch):
     def latest(tool):
         if tool == "gh-aw":
             raise OSError("no network")
-        return found["ruff"] if tool == "ruff" else "99.0.0"
+        return "latest", found["ruff"] if tool == "ruff" else "99.0.0"
 
     monkeypatch.setattr(brief, "latest", latest)
     lines = brief.outdated(found)
     assert len(lines) == 2 and not any("ruff" in line for line in lines)
+
+
+def test_a_pin_is_compared_with_the_stable_release_of_a_package_that_has_one(monkeypatch):
+    tags = {
+        "@a/current": {"stable": "1.0.0", "latest": "1.1.0"},
+        "@a/behind": {"stable": "1.0.1", "latest": "1.1.0"},
+        "@a/plain": {"latest": "1.1.0", "alpha": "1.2.0"},
+    }
+
+    def urlopen(url, timeout):
+        package = url.removeprefix("https://registry.npmjs.org/-/package/")
+        return io.BytesIO(json.dumps(tags[package.removesuffix("/dist-tags")]).encode())
+
+    monkeypatch.setattr(brief.urllib.request, "urlopen", urlopen)
+    assert brief.outdated(dict.fromkeys(tags, "1.0.0")) == [
+        '! @a/behind 1.0.0, stable "1.0.1"',
+        '! @a/plain 1.0.0, latest "1.1.0"',
+    ]
 
 
 def test_a_plugin_without_a_review_of_its_commit_is_named(tmp_path):
