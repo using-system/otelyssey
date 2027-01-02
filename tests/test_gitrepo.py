@@ -135,6 +135,13 @@ def test_an_unreadable_repository_is_a_named_error(tmp_path: Path):
         gitrepo.clone_at("contoso/does-not-exist", "1" * 40, tmp_path / "x")
 
 
+def git(source: Path, *args: str, stdin: str = "") -> str:
+    config = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=0"]
+    command = ["git", "-C", str(source), *config, *args]
+    done = subprocess.run(command, check=True, capture_output=True, text=True, input=stdin)
+    return done.stdout.strip()
+
+
 @pytest.fixture
 def repository(tmp_path: Path, monkeypatch) -> str:
     """A local repository of two files of 3 bytes, one in a directory; its commit."""
@@ -142,17 +149,11 @@ def repository(tmp_path: Path, monkeypatch) -> str:
     (source / "skills").mkdir(parents=True)
     (source / "plugin.json").write_text("{}\n")
     (source / "skills" / "a.md").write_text("a\n\n")
-
-    def git(*args: str) -> str:
-        config = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=0"]
-        command = ["git", "-C", str(source), *config, *args]
-        return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
-
-    git("init", "-q")
-    git("add", ".")
-    git("commit", "-q", "-m", "c")
+    git(source, "init", "-q")
+    git(source, "add", ".")
+    git(source, "commit", "-q", "-m", "c")
     monkeypatch.setattr(gitrepo, "repo_url", lambda repository: source.as_uri())
-    return git("rev-parse", "HEAD")
+    return git(source, "rev-parse", "HEAD")
 
 
 def test_clone_at_checks_the_commit_out(tmp_path: Path, monkeypatch, repository):
@@ -176,6 +177,19 @@ def test_a_commit_that_cannot_be_listed_is_a_repository_error(repository, tmp_pa
     # nothing was fetched: there is no FETCH_HEAD
     with pytest.raises(gitrepo.RepositoryError, match="cannot be listed"):
         gitrepo._check_size(tmp_path / "source")
+
+
+def test_an_incomplete_checkout_is_a_repository_error(tmp_path: Path, repository):
+    source = tmp_path / "source"
+    blob = git(source, "rev-parse", "HEAD:plugin.json")
+    # a name too long for the file system, in a directory the checkout creates
+    skills = git(source, "mktree", stdin=f"100644 blob {blob}\t{'n' * 300}\n")
+    entries = f"100644 blob {blob}\tplugin.json\n040000 tree {skills}\tskills\n"
+    tree = git(source, "mktree", stdin=entries)
+    commit = git(source, "commit-tree", tree, "-m", "c")
+    git(source, "update-ref", "HEAD", commit)
+    with pytest.raises(gitrepo.RepositoryError, match="reset"):
+        gitrepo.clone_at("contoso/plugin", commit, tmp_path / "x")
 
 
 def test_git_leaves_the_lfs_files_as_pointers():

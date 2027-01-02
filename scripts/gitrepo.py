@@ -185,4 +185,5 @@ def clone_at(repository: str, sha: str, dest: Path) -> None:
     _git(["remote", "add", "origin", repo_url(repository)], cwd=dest)
     _git(["fetch", "-q", "--depth", "1", "origin", sha], cwd=dest)
     _check_size(dest)
-    _git(["checkout", "-q", "FETCH_HEAD"], cwd=dest)
+    # not checkout, which exits 0 when it could not write a file
+    _git(["reset", "-q", "--hard", "FETCH_HEAD"], cwd=dest)
