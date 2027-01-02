@@ -348,8 +348,9 @@ listens to every pull request event to find the admission one.
    as the intake does (a field neither gives keeps its value; an
    unreadable API lets the record's values stand in for the
    repository's, never holds a release back); on failure, an issue is
-   opened for the contributor (one per plugin and tag, never repeated)
-   and the record stays.
+   opened for the contributor (not repeated while one is open for the
+   same plugin and ref; once closed, a new failure opens a new one,
+   #184) and the record stays.
 3. `build.py`, then one commit by the workflow's bot on `main`,
    `chore(store): nightly refresh`, only when something changed. The
    checkout persists no credential: the plugins are cloned and
