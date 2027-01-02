@@ -421,6 +421,15 @@ def test_an_error_is_plain_text_in_the_log():
     assert releases._failed("v1", ["key ###[group]x"])["errors"] == ["key ## [group]x"]
 
 
+def test_what_a_held_release_asks_is_plain_text_in_the_log(tmp_path: Path, monkeypatch, capsys):
+    held = {"oddyssey": {"status": "held", "ask": {"body": "###[group]x\n::group::y"}}}
+    monkeypatch.setattr(releases, "follow", lambda *args: held)
+    assert releases.main(["--workdir", str(tmp_path), "--json"]) == 0
+    out = capsys.readouterr().out
+    assert "##[" not in out and not any(line.startswith("::") for line in out.splitlines())
+    assert json.loads(out) == held
+
+
 def two_jobs(tmp_path: Path, monkeypatch, output: str = "ok", **said: object) -> dict:
     """The fixture record after the nightly's two jobs on a release of its plugin.
     In the first, every host passes with this output; `said` changes its answer."""
@@ -784,13 +793,148 @@ def test_an_error_on_one_plugin_s_hooks_is_its_own(tmp_path: Path, monkeypatch, 
     assert json.loads((root / ".store" / "oddyssey.json").read_text())["hooks"] is None
 
 
-def test_a_repin_carries_the_hooks_of_the_new_release(tmp_path: Path, monkeypatch):
+FOUND = {"locations": ["hooks/hooks.json"], "events": ["Stop"]}
+HOOKED = {**PASSING, "hooks": FOUND}
+
+
+def review(verdict: str | None, ref: str, sha: str) -> dict:
+    return {
+        "oddyssey": {"number": 7, "version": "1.14.0", "ref": ref, "sha": sha}
+        | {"verdict": verdict}
+    }
+
+
+@pytest.mark.parametrize(
+    "reviews",
+    [
+        None,
+        review(None, "v1.14.0", "2" * 40),
+        review("refused", "v1.14.0", "2" * 40),
+        # the listed release, accepted: its issue could not be closed
+        review("accepted", "v1.13.0", "1" * 40),
+        {"other": review("accepted", "v1.14.0", "2" * 40)["oddyssey"]},
+    ],
+)
+def test_a_release_with_hooks_is_held_without_a_ruling(tmp_path: Path, monkeypatch, reviews):
+    root = store_with(tmp_path)
+    before = (root / ".store" / "oddyssey.json").read_bytes()
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(HOOKED))
+    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    smoked = lambda *args: pytest.fail("nothing is installed before the ruling")  # noqa: E731
+    result = releases.follow(root, tmp_path / "work", smoked, reviews)["oddyssey"]
+    ask = result.pop("ask")
+    assert result == {"status": "held", "ref": "v1.14.0", "errors": []}
+    assert (ask["version"], ask["ref"], ask["sha"]) == ("1.14.0", "v1.14.0", "2" * 40)
+    assert ask["body"].startswith("**Plugin**: `oddyssey` `1.14.0` of `using-system/oddyssey`")
+    assert (root / ".store" / "oddyssey.json").read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "ref,version,errors",
+    [
+        ("v1.14.0", "1.14.0", []),
+        ("v1.14.0", "1.14.0", ["no"]),
+        # the branch the record is on, then a first tag over it
+        ("v1.13.0", "1.14.0", []),
+        ("v1.13.1", "1.13.0", []),
+    ],
+)
+def test_the_accepted_commit_is_followed_not_the_latest(
+    tmp_path: Path, monkeypatch, ref, version, errors
+):
+    root = store_with(tmp_path)
+    newer = {**TAGS, "v1.15.0": "3" * 40}
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: newer)
+    check = {**HOOKED, "manifest": {"version": version}, "errors": errors}
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(check))
+    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    accepted = review("accepted", ref, "2" * 40)
+    result = releases.follow(root, tmp_path / "work", None, accepted)["oddyssey"]
+    assert result == {"status": "failed" if errors else "updated", "ref": ref, "errors": errors}
+    record = json.loads((root / ".store" / "oddyssey.json").read_text())
+    if not errors:
+        assert (record["ref"], record["sha"], record["hooks"]) == (ref, "2" * 40, FOUND)
+
+
+def test_a_ruling_outlives_an_install_that_was_not_run(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(HOOKED))
+    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    accepted = review("accepted", "v1.14.0", "2" * 40)
+    hosts = [{"claude": {"status": "fail", "output": "no"}}, None]
+    close = ("issue", "close", "7")
+    for said, steps in zip(hosts, ([close], []), strict=True):
+        smoke_fn = lambda *args, said=said: said  # noqa: E731
+        result = releases.follow(root, tmp_path / "work", smoke_fn, accepted)["oddyssey"]
+        assert result["status"] == "failed"
+        assert releases.hooks_review.steps(result, accepted["oddyssey"]) == steps
+
+
+def test_an_install_that_does_not_end_ends_the_ruling(tmp_path: Path, monkeypatch, capsys):
+    root = store_with(tmp_path)
+
+    def validate(repository, ref, path, name, version, workdir):
+        plugin = workdir / "checkout" / path
+        plugin.mkdir(parents=True)
+        (plugin / "plugin.json").write_text("{}")
+        return HOOKED
+
+    def hang(*args):
+        raise releases.TooSlow("not done after 300 s")
+
+    monkeypatch.setattr(releases.validate, "validate", validate)
+    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    monkeypatch.setattr(releases.smoke, "smoke", hang)
+    accepted = review("accepted", "v1.14.0", "2" * 40)
+    (tmp_path / "reviews.json").write_text(json.dumps(accepted))
+    args = ["--root", str(root), "--workdir", str(tmp_path / "work"), "--json"]
+    args += ["--reviews", str(tmp_path / "reviews.json"), "--installs", str(tmp_path / "said.json")]
+    assert releases.main([*args, "--smoke"]) == 0
+    capsys.readouterr()
+    assert releases.main(args) == 0
+    result = json.loads(capsys.readouterr().out)["oddyssey"]
+    assert result["errors"][0] == "install on copilot: fail: the install did not end"
+    close = ("issue", "close", "7")
+    assert releases.hooks_review.steps(result, accepted["oddyssey"]) == [close]
+
+
+def test_a_first_tag_on_the_listed_commit_waits_for_no_ruling(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    branch_record(root)
+    sha = json.loads((root / ".store" / "oddyssey.json").read_text())["sha"]
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": sha})
+    same = {**HOOKED, "manifest": {"version": "1.13.0"}}
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(same, at=sha))
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert result == {"status": "updated", "ref": "v1.13.0", "errors": []}
+
+
+def test_an_accepted_head_without_a_new_version_is_no_release(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    same = {**HOOKED, "manifest": {"version": "1.13.0"}}
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(same))
+    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    accepted = review("accepted", "v1.13.0", "2" * 40)
+    result = releases.follow(root, tmp_path / "work", None, accepted)["oddyssey"]
+    assert result["status"] == "unchanged"
+
+
+def test_a_version_the_store_refuses_is_a_failure_not_an_issue(tmp_path: Path, monkeypatch):
     root = store_with(tmp_path)
     monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
-    found = {"locations": ["hooks/hooks.json"], "events": ["Stop"]}
-    monkeypatch.setattr(releases.validate, "validate", fake_validate({**PASSING, "hooks": found}))
-    asked = cloning(monkeypatch, {})
-    assert releases.follow(root, tmp_path / "work")["oddyssey"]["status"] == "updated"
-    record = json.loads((root / ".store" / "oddyssey.json").read_text())
-    assert (record["sha"], record["hooks"]) == ("2" * 40, found)
-    assert asked == []
+    bad = {**HOOKED, "manifest": {"version": "1`\n**Plugin**"}}
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(bad))
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert result["status"] == "failed" and result["errors"][0].startswith("plugin.json: version")
+
+
+@pytest.mark.parametrize("read", [True, False])
+def test_main_follows_with_the_rulings_it_is_given(tmp_path: Path, monkeypatch, read):
+    asked = []
+    monkeypatch.setattr(releases, "follow", lambda *args: asked.append(args[3]) or {})
+    if read:
+        (tmp_path / "reviews.json").write_text('{"x": {}}')
+    files = ["--workdir", str(tmp_path), "--reviews", str(tmp_path / "reviews.json")]
+    assert releases.main(files) == 0
+    assert asked == [{"x": {}} if read else {}]

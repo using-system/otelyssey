@@ -172,20 +172,6 @@ def check_layout(plugin_dir: Path) -> list[str]:
     return notes
 
 
-def check_hooks(plugin_dir: Path) -> list[str]:
-    """A hooks.json at the plugin's root, which 1.1.0 makes a component: commands a client runs
-    on its own during a session. The pages show them, the review does not rule on them yet
-    (#190), so they are refused. Whatever the schema: the Copilot CLI releases that do not know
-    Agent Plugins load the file whatever it declares. Whatever the case: a Mac opens Hooks.json
-    as hooks.json."""
-    if any(entry.name.casefold() == "hooks.json" for entry in plugin_dir.iterdir()):
-        return [
-            "hooks.json: the marketplace does not take a plugin with portable hooks yet; it will "
-            "take a valid Agent Plugins 1.1.0 one once its review rules on hooks (#190)"
-        ]
-    return []
-
-
 def check_case(paths: list[str], plugin: str) -> list[str]:
     """Two paths that differ only by case or by the encoding of an accent, which some systems
     open as one file: the plugin's directory, what is inside it, or a file in the place of a
@@ -241,6 +227,19 @@ def check_components(plugin_dir: Path) -> tuple[bool, dict, list[str]]:
     return has_skills, mcp, errors
 
 
+def check_text(checkout: Path, plugin_dir: Path) -> list[str]:
+    """The review of the hooks reads the files as GitHub shows them: what is installed is that."""
+    try:
+        files = gitrepo.rewritten(checkout, plugin_dir)
+    except gitrepo.RepositoryError as error:
+        return [f"repository: {error}"]
+    return [
+        f"{file!a}: .gitattributes installs another text than the file's, "
+        "which the review of the hooks cannot read"
+        for file in files[:1]
+    ]
+
+
 def validate(
     repository: str,
     ref: str,
@@ -285,14 +284,9 @@ def validate(
     result["mcp"] = mcp
     result["servers_elsewhere"], servers_errors = servers.read(plugin_dir, mcp)
     result["hooks"], hooks_errors = hooks.read(checkout, path)
-    result["errors"] = (
-        errors
-        + mcp_errors
-        + servers_errors
-        + check_hooks(plugin_dir)
-        + hooks_errors
-        + check_case(paths, path)
-    )
+    if result["hooks"]:
+        hooks_errors += check_text(checkout, plugin_dir)
+    result["errors"] = errors + mcp_errors + servers_errors + hooks_errors + check_case(paths, path)
     result["notes"] = check_layout(plugin_dir)
     return result
 

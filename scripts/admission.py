@@ -25,6 +25,9 @@ RULING_RE = re.compile(
     r"^Ruling: admissible - (.+) in ((?:`[^`\n]*`, )*`[^`\n]*`)[ \t\r]*$", re.MULTILINE
 )
 
+# right below it, for a plugin with hooks
+HOOKS_RE = re.compile(r"(?:[ \t\r]*\n)+Hooks: accepted at `([0-9a-f]{40})`[ \t\r]*(?:\n|\Z)")
+
 
 def candidate_from_comment(body: str) -> dict:
     """The candidate record of the comment's last line, where the intake writes it under
@@ -55,6 +58,12 @@ def ruled(body: str) -> tuple[str, list[str]]:
     if len(set(categories)) != len(categories):
         raise ValueError("the ruling names a category twice")
     return found[1], categories
+
+
+def hooks_accepted(body: str, sha: str) -> bool:
+    """Whether the line below the ruling's accepts the plugin's hooks at this commit."""
+    below = HOOKS_RE.match(body, RULING_RE.search(body).end())
+    return bool(below) and below[1] == sha
 
 
 def check_times(stated: str, began: str) -> None:
@@ -111,6 +120,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         if facts != report.facts(record):
             raise ValueError(f"the ruling is not on this record, {report.facts(record)}")
+        if record.get("hooks") and not hooks_accepted(ruling, record["sha"]):
+            raise ValueError("the ruling does not accept the plugin's hooks")
         path = store.write_record(Path(args.root), record)
     except (KeyError, ValueError) as error:
         print(error)

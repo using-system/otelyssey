@@ -248,9 +248,9 @@ request and the `ci` check; its bypass actor is the app `otelyssey-bot`,
 for the two pushes (the admission's and the nightly's), and the
 maintainer's own pushes to `main` are refused. The pipeline's comments
 and commits appear as `otelyssey-bot[bot]`: that login is written
-literally in `intake.yml`, `admission.yml`, `review.md` and, as the
-committer, in `admission.yml` and `nightly.yml`, and must match the
-app's slug; a renamed app is a change in those files.
+literally in `intake.yml`, `admission.yml`, `nightly.yml`, `review.md`
+and `scripts/hooks_review.py`, and must match the app's slug; a renamed
+app is a change in those files.
 
 ## The agents rule, the scripts write
 
@@ -260,7 +260,7 @@ request, merges it once `ci` passes, rebuilds and closes the issue. The
 agents never write a file: what an agent posts goes through gh-aw's
 sanitizer, which rewrites mentions and some addresses, so a record would
 not cross it exactly. The intake comment states in backticks what the
-review rules on (name, version, repository, path, ref, sha); the hidden
+review rules on (name, version, repository, path, ref, sha, hooks); the hidden
 block is for `admission.yml`, which reads the comment through the REST
 API. The agents can see that block, like any HTML comment, and never
 rule on it. The admissible ruling's first line names the plugin, its
@@ -273,6 +273,15 @@ nothing. The categories are the one value the review contributes to a record: an
 ordered list, the principal first, from the store's four
 (`instrumentation`, `collector`, `backend`, `observability`), read from
 that line by `scripts/admission.py`, refused outside it.
+
+A plugin's hooks, what a host starts by itself during a session, are
+accepted once the review has ruled on them, and a ruling covers one
+commit. At the admission it is the ruling's second line. For a listed
+plugin the nightly holds every new release with hooks and asks on an
+issue labelled `hooks-review`, one open at a time for a plugin; an
+accepted release enters the next night. When the hooks are refused, the
+record and the issue stay until another release: the main agent decides
+whether to withdraw the plugin.
 
 ## The agentic workflows read untrusted content on purpose
 
@@ -293,7 +302,8 @@ conventions); no workflow reads them. The rest are the pipeline's:
 `infra-error` (intake verdicts), `under-review` / `admissible` /
 `rejected` (the review's rulings), `admission-opened` / `admitted` (the
 admission), `admission` (on the admission pull request),
-`release-follow` (a nightly failure), `duplicate-review` (the weekly
+`release-follow` (a nightly failure), `hooks-review` (the nightly asks
+for a ruling on a listed plugin's hooks), `duplicate-review` (the weekly
 audit). gh-aw adds `agentic-workflows` on
 its own `[aw] Detection Runs` issue, where its threat-detection job
 reports every run it concluded with a warning or a failure; it manages

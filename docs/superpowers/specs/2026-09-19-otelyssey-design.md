@@ -138,14 +138,13 @@ by hand only to withdraw a plugin (delete the file).
 
 A hook is a command a host runs by itself during a session, without the
 user asking. The policy (#190): a plugin with hooks is accepted when they
-are shown, reviewed, and reviewed again when they change. This is the
-first half, showing them (#206); the review does not rule on them yet,
-and a release is followed whatever its hooks.
+are shown, reviewed, and reviewed again when they change. The review
+agent rules on them, no human does (#221).
 
 The record says where a plugin's hooks are and when they run, not what
 they launch: following that in a script is never complete, and a record
-that seemed to would mislead. So a ruling will cover one sha, and every
-new release of a plugin with hooks will wait for its own (#221).
+that seemed to would mislead. So a ruling covers one sha, and every new
+release with hooks waits for its own.
 
 `scripts/hooks.py` reads, as text:
 
@@ -174,7 +173,12 @@ The MCP servers are not hooks: they have their own field.
 - The plugin's author controls these files: nothing outside the
   repository's checkout is opened.
 - More than 100 locations or events, or a path a page cannot carry, is an
-  error, a `needs-changes`.
+  error, a `needs-changes`. So is, for a plugin with hooks, a file whose
+  `.gitattributes` makes git install another text than the one the review
+  reads (an encoding, `ident`, `eol=crlf` except for a Windows file): the
+  plugin's files, or the whole repository's when a link of the plugin
+  leads out of it. So is a `.gitattributes` in another case, which only
+  some systems read.
 
 ### Generated artifacts
 
@@ -307,11 +311,9 @@ cannot be told from the path: the ref is one segment (or GitHub's
    is not JSON, a symbolic link or larger than 64 KB, and so are an
    `mcp.json` whose servers are not of the Agent Plugins MCP schema's
    shape, two paths of the plugin that differ only by case or by the
-   encoding of an accent (some systems open both as one file), hooks that
-   cannot be shown (see Hooks) and a `hooks.json` at the plugin's root,
-   whatever the schema and the case, until the review rules on hooks
-   (#190): a `needs-changes` (at the nightly, a release that stays on the
-   previous one). `scripts/servers.py` reads the servers a host
+   encoding of an accent (some systems open both as one file) and hooks
+   that cannot be shown (see Hooks): a `needs-changes` (at the nightly, a
+   release that stays on the previous one). `scripts/servers.py` reads the servers a host
    loads from another file (`.mcp.json`, the `mcpServers` of a host's
    manifest): the comment names each one that is not in `mcp.json`, and
    its file, for the review to rule on what the hosts install (#215);
@@ -390,14 +392,28 @@ redirects to a site that lists no vendor, #212). The agent:
 - **rules the categories**, one or several of the store's four, from
   the plugin's content, every one a named skill justifies, the
   principal first;
-- **admits** by commenting the three rulings with their evidence and
+- **rules on the hooks**, when the intake found any: it reads the files
+  that declare them and every script they launch, at the sha, as text.
+  Refused: a program or code downloaded and run, checked or not, since
+  nobody can read what it does and the user did not choose to install it
+  (the plugin's own vendor's command line, installed by the user, may be
+  launched); code the review cannot read at that sha; prompts, code or
+  tool outputs sent elsewhere without the plugin saying so; permissions
+  approved beyond the plugin's own; anything hidden. Documented telemetry
+  with a way to turn it off is accepted;
+- **admits** by commenting the rulings with their evidence and
   labelling `admissible`; or **rejects** with `rejected` and the
   reason, closing the issue. The agent writes no file and opens no
   pull request: the agents rule, the scripts write (settled by the
   first run, #5: a record would not cross the output sanitizer
   exactly).
   The categories are the one value it contributes to the record, on the
-  ruling's first line, an enum the admission reads and bounds.
+  ruling's first line, an enum the admission reads and bounds. A second
+  line accepts the hooks at the sha.
+
+The same workflow starts on the label `hooks-review`, on an issue the app
+opened about a listed plugin (see Nightly): it then rules on the hooks
+only, in one comment.
 
 Bounds: `max-ai-credits` per run, one comment at most per run, a
 read-only shell, network limited to gh-aw's defaults, GitHub,
@@ -418,7 +434,8 @@ after the ruling is not admitted, and the label alone admits nothing; a
 ruling whose run was created before the intake's comment last changed is
 refused too; a refusal takes `admissible` and `format-ok` off and
 reopens the issue, which starts the intake again, once, then waits for
-an edit), checks the plugin still validates at the record's sha, pushes
+an edit), refuses one with hooks without the line that accepts them at
+its sha, checks the plugin still validates at the record's sha, pushes
 `admission/<name>`, opens the pull request labelled `admission`
 (`ci.yml` validates the record against the store schema), waits for
 `ci`, squash-merges, runs `build.py`, commits the generated artifacts to
@@ -453,6 +470,21 @@ admission one.
    one, #184) and the record stays. Any error on one plugin, or more than
    five minutes spent on it, is that plugin's failure: the others are
    followed all the same, and nothing of it stays on disk (#225).
+   A release with hooks is followed only once the review accepted it, at
+   its commit. Until then it is `held`: the record stays, and an issue
+   labelled `hooks-review`, one open at a time for a plugin, asks for the
+   ruling. That issue is the only state: `scripts/hooks_review.py` reads
+   the open ones and the app's rulings on them before the releases. A
+   ruling is a comment's first line; one that gh-aw's threat detection
+   flagged, or could not check, is none. An accepted commit is the one
+   followed that night, the latest release the next. After the releases
+   it replaces the issue of a plugin held on another commit, starts the
+   review again on one left without a ruling, and closes the others,
+   except the one of a refused version, which waits for the next version,
+   and the one of an accepted release whose install was not run that
+   night, which is followed the next.
+   Rulings that cannot be read hold every release with hooks and touch no
+   issue.
    A record without the `hooks` field, from before it existed, then gets
    it, read at the commit it is on, under the same limit; when that
    fails, the log says why and the next night tries again.

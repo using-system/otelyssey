@@ -256,3 +256,31 @@ def test_main_exits_2_when_the_comment_file_is_missing(tmp_path: Path, capsys):
     )
     assert code == 2
     assert capsys.readouterr().out == ""
+
+
+LINE = f"Hooks: accepted at `{RECORD['sha']}`"
+ACCEPTED = RULING.replace("\n\n", f"\n{LINE}\n\n", 1)
+
+
+@pytest.mark.parametrize(
+    "ruling,code",
+    [
+        (ACCEPTED, 0),
+        (ACCEPTED.replace("\n", "\r\n"), 0),
+        (ACCEPTED.split(LINE)[0] + LINE, 0),
+        # a reader of Markdown gets one paragraph without a blank line between the two
+        (ACCEPTED.replace(LINE, "\n" + LINE), 0),
+        (RULING, 1),
+        (ACCEPTED.replace(LINE, LINE.replace(RECORD["sha"], "b" * 40)), 1),
+        (ACCEPTED.replace(LINE, LINE.replace("accepted", "refused")), 1),
+        # anywhere else it is a quote
+        (ACCEPTED.replace(LINE, "> " + LINE), 1),
+        (RULING + LINE + "\n", 1),
+    ],
+)
+def test_hooks_are_admitted_under_a_ruling_that_accepts_them(tmp_path, capsys, ruling, code):
+    found = {"locations": ["hooks.json"], "events": []}
+    derived = {**DERIVED, "record": {**RECORD, "hooks": found}}
+    comment, _ = report.render(CANDIDATE, [], {**VALIDATION, "hooks": found}, derived, SMOKE)
+    assert admission.main(main_args(tmp_path, "7", comment, ruling)) == code
+    assert ("does not accept the plugin's hooks" in capsys.readouterr().out) == bool(code)
