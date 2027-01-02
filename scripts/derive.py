@@ -86,6 +86,7 @@ def derive(candidate: dict, validation: dict, meta: dict) -> tuple[dict, list[st
         "version": manifest["version"],
         "skills": validation["skills"],
         "mcp": validation["mcp"],
+        "hooks": validation["hooks"],
         "submitted_in": candidate["submitted_in"],
     }
     if not validate.codex_reads(manifest):
@@ -144,15 +145,15 @@ def derive(candidate: dict, validation: dict, meta: dict) -> tuple[dict, list[st
     return ordered, errors, from_repository
 
 
-DERIVED = ("description", "license", "homepage", "author", "keywords", "skills", "mcp")
+DERIVED = ("description", "license", "homepage", "author", "keywords", "skills", "mcp", "hooks")
 MISSING = "plugin.json: no "
 
 
 def resync(record: dict, check: dict, meta: dict) -> tuple[dict, list[str]]:
     """An admitted record with its derived fields read again from the plugin at its sha (the
-    validation: its manifest, its skills, its MCP servers) and its repository's metadata. A
-    description, a license or an author that neither gives keeps the record's value, and is
-    reported; an empty homepage or keywords is a derived value.
+    validation: its manifest, its skills, its MCP servers, its hooks) and its repository's
+    metadata. A description, a license or an author that neither gives keeps the record's value,
+    and is reported; an empty homepage or keywords is a derived value.
 
     What the record pins (name, version, ref, sha) and what the pipeline decided (categories,
     submitted_in, admitted_at, stats) are untouched.

@@ -14,7 +14,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from scripts import derive, gitrepo, smoke, stats, store, validate
+from scripts import derive, gitrepo, hooks, smoke, stats, store, validate
 
 SmokeFn = Callable[[str, Path, Path], dict[str, dict]]
 PLUGIN_SECONDS = 300  # a whole nightly takes under two minutes
@@ -54,6 +54,19 @@ def _install_errors(result: dict[str, dict]) -> list[str]:
     return errors
 
 
+def fill_hooks(root: Path, record: dict, checkout: Path) -> list[str]:
+    """The `hooks` field of a record written before the store had it, read at the commit it
+    lists; the reasons when it stays absent, for the next nightly to try again."""
+    try:
+        gitrepo.clone_at(record["repository"], record["sha"], checkout)
+    except gitrepo.RepositoryError as error:
+        return [f"repository: {error}"]
+    found, errors = hooks.read(checkout, record["path"])
+    if not errors:
+        store.write_record(root, {**record, "hooks": found})
+    return errors
+
+
 def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[str, dict]:
     """Per record name: status unchanged, updated or failed; the ref looked at; the errors.
 
@@ -70,6 +83,7 @@ def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[s
     A release whose schema Codex does not read leaves Codex on the record's previous one,
     until a release it reads.
     Any error on one plugin, or PLUGIN_SECONDS spent on it, is its own failure: the others go on.
+    A record without the `hooks` field gets it at the release it ends the follow on.
     """
     result: dict[str, dict] = {}
     for name, record in store.load_store(root).items():
@@ -86,6 +100,18 @@ def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[s
         finally:
             # its checkout and its installs: the disk is the next plugin's
             shutil.rmtree(workdir / name, ignore_errors=True)
+    for name, record in store.load_store(root).items():
+        if "hooks" in record:
+            continue
+        try:
+            with _at_most(PLUGIN_SECONDS):
+                errors = fill_hooks(root, record, workdir / name / "listed")
+        except Exception as error:
+            errors = [f"{type(error).__name__}: {error}"]
+        finally:
+            shutil.rmtree(workdir / name, ignore_errors=True)
+        for line in _failed(record["ref"], errors)["errors"]:
+            print(f"{name}: hooks not read: {line}", file=sys.stderr)
     return result
 
 

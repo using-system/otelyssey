@@ -37,6 +37,7 @@ def validating(manifest: dict):
         "manifest": manifest,
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -76,6 +77,7 @@ def test_a_record_that_no_longer_validates_or_whose_api_fails_is_skipped(
             "manifest": {},
             "skills": False,
             "mcp": {},
+            "hooks": None,
             "errors": ["gone"],
             "notes": [],
         },
@@ -128,6 +130,7 @@ def test_main_exits_1_when_something_was_kept_or_skipped(tmp_path: Path, monkeyp
             "manifest": {},
             "skills": False,
             "mcp": {},
+            "hooks": None,
             "errors": ["gone"],
             "notes": [],
         },
