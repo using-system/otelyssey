@@ -37,6 +37,8 @@ title:
 The issue is also assigned then (`--assignee @me`) when its work starts
 at once, otherwise when it starts (`gh issue edit N --add-assignee @me`):
 whoever reads it sees that it is taken. A `follow-up` is not assigned.
+Someone else who says on an unassigned issue that they take it has it for
+two weeks.
 
 Add `follow-up` when the issue waits on an upstream change or a later
 decision. The pipeline's labels (see Labels) are never set by hand on
