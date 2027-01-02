@@ -99,10 +99,8 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 .github/workflows/ci.yml             lint and tests of the scripts, schema check of the store
 ```
 
-`skills/` is not part of the pipeline: no workflow reads it. Its first
-skill, `find-plugins`, searches for new plugins and submits them through
-the same gates as any contributor; a report issue follows each run, and
-`journal.md` keeps what was judged and not listed (#198).
+`skills/` is not part of the pipeline: no workflow reads it. A run of
+`find-plugins` has a report issue and updates its `journal.md` (#198).
 
 ### The store record
 

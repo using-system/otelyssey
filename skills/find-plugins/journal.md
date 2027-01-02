@@ -2,12 +2,15 @@
 
 Last search: 2026-11-11
 
-What a search judged and did not list. A listed plugin is in `.store/`, a ruled one in its closed
-submission issue: neither is repeated here. The date is the day of the judgment; `recheck` marks an
-entry the next search judges again, and says what would unblock it or what changed.
+What a search judged and did not list. A listed plugin is in `.store/`, a ruled one in its closed submission issue:
+neither is repeated here, except two ruled through an older form, whose issue has no `plugin.json` URL. The date is the
+day of the judgment. `recheck` marks an entry the next search judges again, and says what would unblock it or what
+changed.
 
 | repository | path | date | reason |
 | --- | --- | --- | --- |
+| `SYMBaiEX/usagemax` | root | 2026-09-19 | ruled not admissible in #41: proprietary ingestion, no mention of OpenTelemetry |
+| `withoneai/one-agent-plugin` | root | 2026-09-19 | ruled not admissible in #33: app integrations, no mention of OpenTelemetry |
 | `BANG404/openagent-langfuse` | root | 2026-10-21 | no skill and no MCP server, hooks only |
 | `Dancan254/spring-boot-skills` | root | 2026-10-21 | generalist, one OpenTelemetry skill among many |
 | `joao-aires/agent-skills-public` | `plugins/ai-python-development` | 2026-10-21 | generalist, one OpenTelemetry skill of 4 |
@@ -17,9 +20,9 @@ entry the next search judges again, and says what would unblock it or what chang
 | `flowlines-ai/plugins` | `plugins/flowlines` | 2026-10-21 | recheck: no mention of OpenTelemetry then; its manifest and `flowlines-doctor` name it on 2027-01-02 |
 | `elmahio/elmah-io-ai-plugin` | root | 2026-10-21 | recheck: needs a `plugin.json` at the root and a valid `mcp.json`; no mention of OpenTelemetry |
 | `openlayer-ai/openlayer-skills` | root | 2026-10-21 | recheck: needs a `plugin.json` at the root |
-| `pdhoolia/langfuse-codex-plugin` | `plugins/langfuse-codex-tracing` | 2026-10-21 | recheck: needs a licence file, and the marketplace to take portable hooks (#190) |
+| `pdhoolia/langfuse-codex-plugin` | `plugins/langfuse-codex-tracing` | 2026-10-21 | recheck: blocked by its `hooks.json`, until the marketplace takes portable hooks (#190) |
 | `kedify/skills` | root | 2026-11-11 | recheck: needs a licence, in the manifest or the repository |
-| `cameron-doherty/az-mon-ws-plugin` | root | 2026-11-11 | recheck: schema error, unknown key `skills`; no licence file |
+| `cameron-doherty/az-mon-ws-plugin` | root | 2026-11-11 | recheck: schema error, unknown key `skills` |
 | `gemini-cli-extensions/sre` | root | 2026-11-11 | recheck: wrong `$schema` at 0.1.21; the format passes at 0.1.25 |
 | `gjalla/gjalla-plugin` | `codex/.codex-plugin` | 2026-11-11 | recheck: schema error, unknown key `hooks` |
 | `aws/agent-toolkit-for-aws` | `plugins/aws-core` | 2026-11-11 | generalist, one observability skill of 27 |
