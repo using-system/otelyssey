@@ -4,23 +4,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 CATEGORIES = ("instrumentation", "collector", "backend", "observability")
-NAME_RE = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
+NAME_RE = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\Z")
 REPO_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+\Z")
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
-URL_RE = re.compile(r"^https://[^\s()<>\[\]]+$")  # no whitespace, no markdown link character
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\Z")
+STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z")
+URL_RE = re.compile(r"^https://[^\s()<>\[\]]+\Z")  # no whitespace, no markdown link character
 # plain characters only, in a version, a segment of the path, a segment of the ref
 PLAIN = r"[A-Za-z0-9._@+-]+"
 PLAIN_RE = re.compile(rf"^{PLAIN}\Z")
 PLAIN_PATH_RE = re.compile(rf"^{PLAIN}(?:/{PLAIN})*\Z")
 PLAIN_RULE = "only letters, digits and . _ @ + -"
-MCP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+MCP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 MCP_KEYS = {
     "stdio": {"type", "command", "args", "env", "cwd"},
     "streamable-http": {"type", "url", "headers"},
@@ -28,7 +29,7 @@ MCP_KEYS = {
 }
 MCP_TYPES = tuple(MCP_KEYS)  # a tuple: `in` compares, where a dict would hash a list
 # the schema's cwd: plugin-relative, or rooted at the plugin's root or data directory
-MCP_CWD_RE = re.compile(r"^(?:\./|\$\{PLUGIN_ROOT\}(?:/|$)|\$\{PLUGIN_DATA\}(?:/|$))")
+MCP_CWD_RE = re.compile(r"^(?:\./|\$\{PLUGIN_ROOT\}(?:/|\Z)|\$\{PLUGIN_DATA\}(?:/|\Z))")
 # OpenCode substitutes these in its configuration, where the page puts the servers: a
 # plugin's value must not make it read the user's environment or files beyond ${VAR}'s
 OPENCODE_SUBSTITUTION_RE = re.compile(r"\{(?:env|file):")
@@ -57,6 +58,7 @@ FIELDS = (
 OPTIONAL = ("codex",)
 PIN = ("ref", "sha", "version")
 STATS = ("stars", "forks", "watchers", "refreshed_at")
+MAX_RECORD = 128 << 10  # bytes; the pages repeat a record, and GitHub refuses a large file
 
 
 def _is_text(value: object) -> bool:
@@ -215,7 +217,7 @@ def validate_record(record: dict) -> list[str]:
         if not isinstance(stats["refreshed_at"], str) or not STAMP_RE.match(stats["refreshed_at"]):
             errors.append("stats.refreshed_at: not an RFC3339 UTC stamp")
     texts = [(f, record[f]) for f in ("name", "description", "license")]
-    texts.append(("homepage", record["homepage"]))
+    texts += [("homepage", record["homepage"]), ("repository", record["repository"])]
     if isinstance(keywords, list):
         texts.append(("keywords", "".join(k for k in keywords if isinstance(k, str))))
     if isinstance(author, dict):
@@ -223,6 +225,9 @@ def validate_record(record: dict) -> list[str]:
     for field, value in texts:
         if isinstance(value, str) and not _clean(value):
             errors.append(f"{field}: control character")
+    # a record with an error may have no canonical form
+    if not errors and len(canonical(record).encode("utf-8", "replace")) > MAX_RECORD:
+        errors.append(f"record: more than {MAX_RECORD >> 10} KB")
     return errors
 
 
@@ -242,8 +247,13 @@ def write_record(root: Path, record: dict) -> Path:
     directory = root / ".store"
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{record['name']}.json"
-    # encoded before the file is opened: a value that cannot be leaves the record as it was
-    path.write_bytes(canonical(record).encode("utf-8"))
+    # a write that fails leaves the record as it was, and nothing beside it
+    temporary = path.with_suffix(".tmp")
+    try:
+        temporary.write_bytes(canonical(record).encode("utf-8"))
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
     return path
 
 

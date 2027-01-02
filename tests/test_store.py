@@ -61,6 +61,14 @@ def test_valid_record_has_no_errors():
         ("repository", "not-a-repo", "repository"),
         ("sha", "abc", "sha"),
         ("sha", "0" * 40 + "\n", "sha"),
+        ("name", "oddyssey\n", "name: not"),
+        ("repository", "using-system/oddyssey\n", "repository: not"),
+        ("repository", "using-system/oddyssey\n", "repository: control"),
+        ("homepage", "https://example.com\n", "homepage: not"),
+        ("admitted_at", "2026-09-19\n", "admitted_at"),
+        ("stats", {**RECORD["stats"], "refreshed_at": "2026-09-19T00:00:00Z\n"}, "refreshed_at"),
+        ("mcp", {"x\n": {"type": "sse", "url": "https://example.com"}}, "mcp"),
+        ("description", "é" * (64 << 10), "record: more than 128 KB"),
         ("stats", {"stars": 1}, "stats"),
         ("homepage", "javascript:alert(1)", "homepage"),
         ("homepage", "https://contoso.example/a b", "homepage"),
@@ -129,6 +137,21 @@ def test_a_write_that_fails_keeps_the_record(tmp_path: Path):
     assert json.loads(path.read_text()) == RECORD
 
 
+def test_a_write_cut_short_keeps_the_record(tmp_path: Path, monkeypatch):
+    path = store.write_record(tmp_path, RECORD)
+    write = Path.write_bytes
+
+    def full(self, data):
+        write(self, data[:10])
+        raise OSError("no space left")
+
+    monkeypatch.setattr(Path, "write_bytes", full)
+    with pytest.raises(OSError):
+        store.write_record(tmp_path, {**RECORD, "version": "9.9.9"})
+    assert json.loads(path.read_text()) == RECORD
+    assert list(path.parent.iterdir()) == [path]
+
+
 def test_write_is_canonical(tmp_path: Path):
     store.write_record(tmp_path, RECORD)
     first = (tmp_path / ".store" / "oddyssey.json").read_bytes()
@@ -194,6 +217,7 @@ def test_mcp_servers_of_the_schemas_shape_are_valid():
         # the schema's cwd: the plugin's root or data directory, never the user's
         ({"s": {"type": "stdio", "command": "x", "cwd": "work"}}, "not a stdio"),
         ({"s": {"type": "stdio", "command": "x", "cwd": "../x"}}, "not a stdio"),
+        ({"s": {"type": "stdio", "command": "x", "cwd": "${PLUGIN_ROOT}\n"}}, "not a stdio"),
         # a backtick would close the code block the page puts the servers in
         ({"s": {"type": "stdio", "command": "x", "args": ["```"]}}, "backtick"),
         ({"s": {"type": "streamable-http", "url": "https://x.example/\n"}}, "control"),

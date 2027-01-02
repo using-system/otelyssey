@@ -525,3 +525,21 @@ def test_the_errors_reported_are_bounded_printable_lines(tmp_path: Path, monkeyp
     assert reported[0] == "plugin.json: unknown keys a b c d"
     assert all(e.isprintable() for e in reported)
     assert len("\n".join(reported)) < 20_000
+
+
+@pytest.mark.parametrize("outcome", ["updated", "failed", "error"])
+def test_nothing_of_a_plugin_stays_on_disk_once_it_is_done(tmp_path: Path, monkeypatch, outcome):
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+
+    def validate(repository, ref, path, name, version, workdir):
+        (workdir / "checkout").mkdir(parents=True)
+        (workdir / "checkout" / "file").write_text("x")
+        if outcome == "error":
+            raise KeyError("x")
+        return {**PASSING, "errors": ["plugin.json: no"] if outcome == "failed" else []}
+
+    monkeypatch.setattr(releases.validate, "validate", validate)
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert result["status"] == ("updated" if outcome == "updated" else "failed")
+    assert not (tmp_path / "work" / "oddyssey").exists()

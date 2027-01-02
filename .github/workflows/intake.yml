@@ -15,6 +15,7 @@ jobs:
   gates:
     if: contains(github.event.issue.labels.*.name, 'submission')
     runs-on: ubuntu-26.04
+    timeout-minutes: 20 # a run takes one or two
     steps:
       - name: App token
         id: app-token

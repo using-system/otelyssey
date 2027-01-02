@@ -101,6 +101,11 @@ def test_validate_refuses_a_path_outside_the_checkout(tmp_path: Path, monkeypatc
         assert result["errors"] == ["path: not a relative directory inside the repository"]
 
 
+def test_a_namespace_ends_with_its_name(tmp_path: Path):
+    (tmp_path / "com.example.tool\n").mkdir()
+    assert len(validate.check_layout(tmp_path)) == 1
+
+
 def test_a_directory_name_cannot_forge_a_line_of_the_intake_comment(tmp_path: Path):
     # git allows any byte but NUL and / in a name: a newline would start a line of the comment
     # the pipeline signs, a ruling among them; repr() escapes it, the note stays on one line
@@ -170,17 +175,32 @@ def test_mcp_json_is_not_json_or_a_link(tmp_path: Path):
     assert validate.check_components(tmp_path)[2] == ["mcp.json: a symbolic link, not a file"]
 
 
-@pytest.mark.parametrize(
-    "file, check",
-    [
-        ("plugin.json", lambda plugin_dir: validate.check_manifest(plugin_dir, "", "")),
-        ("mcp.json", lambda plugin_dir: validate.check_components(plugin_dir)[1:]),
-    ],
-)
+DOCUMENTS = [
+    ("plugin.json", lambda plugin_dir: validate.check_manifest(plugin_dir, "", "")),
+    ("mcp.json", lambda plugin_dir: validate.check_components(plugin_dir)[1:]),
+]
+
+
+@pytest.mark.parametrize("file, check", DOCUMENTS)
 def test_a_document_the_parser_gives_up_on_is_a_failed_check(tmp_path: Path, file, check):
-    (tmp_path / file).write_text("[" * 200_000)
+    (tmp_path / file).write_text("[" * 60_000)
     document, errors = check(tmp_path)
     assert document == {} and errors[0].startswith(f"{file}: not JSON")
+
+
+@pytest.mark.parametrize("file, check", DOCUMENTS)
+def test_a_document_has_a_maximum_size(tmp_path: Path, file, check):
+    (tmp_path / file).write_text('"' + "x" * (validate.MAX_DOCUMENT - 2) + '"')
+    assert "KB" not in check(tmp_path)[1][0]
+    (tmp_path / file).write_text('"' + "x" * (validate.MAX_DOCUMENT - 1) + '"')
+    assert check(tmp_path) == ({}, [f"{file}: more than 64 KB"])
+
+
+@pytest.mark.parametrize("file, check", DOCUMENTS)
+def test_a_document_is_not_a_link(tmp_path: Path, file, check):
+    (tmp_path / "other.json").write_text("{}")
+    (tmp_path / file).symlink_to(tmp_path / "other.json")
+    assert check(tmp_path) == ({}, [f"{file}: a symbolic link, not a file"])
 
 
 def plugin_1_1(tmp_path: Path, **keys) -> Path:

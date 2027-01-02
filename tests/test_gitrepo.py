@@ -1,3 +1,4 @@
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,7 @@ def test_semver_key_reads_release_tags_only():
     assert gitrepo.semver_key("v1.10.0") == (1, 10, 0)
     assert gitrepo.semver_key("1.2.3") == (1, 2, 3)
     assert gitrepo.semver_key("nightly") is None
+    assert gitrepo.semver_key("v1.2.0\n") is None
     assert gitrepo.semver_key("v1.2.0-rc1") is None
 
 
@@ -131,3 +133,45 @@ def test_release_without_a_tag_is_the_default_branch(monkeypatch):
 def test_an_unreadable_repository_is_a_named_error(tmp_path: Path):
     with pytest.raises(gitrepo.RepositoryError):
         gitrepo.clone_at("contoso/does-not-exist", "1" * 40, tmp_path / "x")
+
+
+@pytest.fixture
+def repository(tmp_path: Path, monkeypatch) -> str:
+    """A local repository of two files of 3 bytes, one in a directory; its commit."""
+    source = tmp_path / "source"
+    (source / "skills").mkdir(parents=True)
+    (source / "plugin.json").write_text("{}\n")
+    (source / "skills" / "a.md").write_text("a\n\n")
+
+    def git(*args: str) -> str:
+        config = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=0"]
+        command = ["git", "-C", str(source), *config, *args]
+        return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-q", "-m", "c")
+    monkeypatch.setattr(gitrepo, "repo_url", lambda repository: source.as_uri())
+    return git("rev-parse", "HEAD")
+
+
+def test_clone_at_checks_the_commit_out(tmp_path: Path, monkeypatch, repository):
+    monkeypatch.setattr(gitrepo, "MAX_ENTRIES", 3)  # a directory counts
+    monkeypatch.setattr(gitrepo, "MAX_BYTES", 6)
+    gitrepo.clone_at("contoso/plugin", repository, tmp_path / "x")
+    assert (tmp_path / "x" / "skills" / "a.md").read_text() == "a\n\n"
+
+
+@pytest.mark.parametrize("limit, value", [("MAX_ENTRIES", 2), ("MAX_BYTES", 5)])
+def test_a_repository_over_a_limit_is_not_checked_out(
+    tmp_path: Path, monkeypatch, repository, limit, value
+):
+    monkeypatch.setattr(gitrepo, limit, value)
+    with pytest.raises(gitrepo.RepositoryError, match="larger than"):
+        gitrepo.clone_at("contoso/plugin", repository, tmp_path / "x")
+    assert [p.name for p in (tmp_path / "x").iterdir()] == [".git"]
+
+
+def test_git_leaves_the_lfs_files_as_pointers():
+    alias = "alias.skip=!echo $GIT_LFS_SKIP_SMUDGE"
+    assert gitrepo._git(["-c", alias, "skip"]).strip() == "1"

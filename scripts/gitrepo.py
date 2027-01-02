@@ -12,9 +12,17 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)\Z")
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
-GIT_ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "/bin/true"}
+GIT_ENV = {
+    **os.environ,
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_ASKPASS": "/bin/true",
+    "GIT_LFS_SKIP_SMUDGE": "1",  # an LFS file stays its pointer, never downloaded
+}
+# what a checkout may hold; the largest listed repository has 60 MB and 9,000 entries
+MAX_BYTES = 1 << 30
+MAX_ENTRIES = 100_000
 
 
 class RepositoryError(Exception):
@@ -146,10 +154,38 @@ def release(repository: str, path: str) -> tuple[str, str, bool]:
     return branch, sha, False
 
 
+def _check_size(checkout: Path) -> None:
+    """RepositoryError when the fetched commit is over a limit. The listing is read as it
+    comes, directories included, and stopped there: it can be far larger than the fetch."""
+    entries = size = 0
+    with subprocess.Popen(
+        ["git", "ls-tree", "-r", "-t", "-l", "FETCH_HEAD"],
+        cwd=checkout,
+        env=GIT_ENV,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    ) as git:
+        try:
+            for line in git.stdout:
+                entries += 1
+                blob = line.split(b"\t", 1)[0].split()[-1]  # "-" for a directory
+                size += int(blob) if blob.isdigit() else 0
+                if entries > MAX_ENTRIES or size > MAX_BYTES:
+                    raise RepositoryError(
+                        f"larger than {MAX_BYTES >> 30} GB or {MAX_ENTRIES:,} files and directories"
+                    )
+        except BaseException:
+            git.kill()
+            raise
+    if git.returncode:
+        raise RepositoryError("the commit's files cannot be listed")
+
+
 def clone_at(repository: str, sha: str, dest: Path) -> None:
-    """One commit, no history, no credentials."""
+    """One commit, no history, no credentials, within the limits above."""
     dest.mkdir(parents=True, exist_ok=True)
     _git(["init", "-q"], cwd=dest)
     _git(["remote", "add", "origin", repo_url(repository)], cwd=dest)
     _git(["fetch", "-q", "--depth", "1", "origin", sha], cwd=dest)
+    _check_size(dest)
     _git(["checkout", "-q", "FETCH_HEAD"], cwd=dest)

@@ -91,7 +91,9 @@ jobs:
                   continue
               if search.stdout.strip() not in ("", "0"):
                   continue
-              body = opening + "\n\n" + "\n".join(f"- {e}" for e in errors) + "\n\n" + closing
+              # an error quotes the plugin: as code, it names nobody and links nothing
+              quoted = "\n".join("- `" + e.replace("`", "'") + "`" for e in errors)
+              body = opening + "\n\n" + quoted + "\n\n" + closing
               created = subprocess.run(
                   ["gh", "issue", "create", "--title", title, "--label", "release-follow", "--body", body],
                   capture_output=True, text=True, check=False,

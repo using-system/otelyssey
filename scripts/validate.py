@@ -44,12 +44,29 @@ KNOWN_ENTRIES = {
     "LICENSE",
     "CHANGELOG.md",
 }
-NAMESPACE_RE = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")  # a reverse-domain extension directory
+NAMESPACE_RE = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+\Z")  # a reverse-domain extension directory
+MAX_DOCUMENT = 64 << 10  # bytes; the largest listed plugin.json has 7 KB
 
 
 def codex_reads(manifest: dict) -> bool:
     """Whether Codex reads the schema the manifest declares."""
     return manifest.get("$schema") not in CODEX_UNREAD
+
+
+def _read_json(plugin_dir: Path, file: str) -> object:
+    """A JSON document of the plugin, or ValueError naming the file and what is wrong with it."""
+    path = plugin_dir / file
+    if path.is_symlink():
+        # read on the runner and carried into the record: never a file outside the plugin
+        raise ValueError(f"{file}: a symbolic link, not a file")
+    with path.open("rb") as stream:
+        data = stream.read(MAX_DOCUMENT + 1)
+    if len(data) > MAX_DOCUMENT:
+        raise ValueError(f"{file}: more than {MAX_DOCUMENT >> 10} KB")
+    try:
+        return json.loads(data.decode("utf-8"))
+    except (ValueError, RecursionError) as error:
+        raise ValueError(f"{file}: not JSON ({error})") from None
 
 
 def check_manifest(
@@ -61,8 +78,7 @@ def check_manifest(
     both, they are the name and the version the record takes.
     """
     errors: list[str] = []
-    manifest_path = plugin_dir / "plugin.json"
-    if not manifest_path.is_file():
+    if not (plugin_dir / "plugin.json").is_file():
         if (plugin_dir / ".claude-plugin" / "plugin.json").is_file():
             errors.append(
                 "plugin.json: missing at the plugin's root; .claude-plugin/plugin.json is the "
@@ -72,9 +88,9 @@ def check_manifest(
             errors.append("plugin.json: missing at the plugin's root")
         return {}, errors
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (ValueError, RecursionError) as error:
-        return {}, [f"plugin.json: not JSON ({error})"]
+        manifest = _read_json(plugin_dir, "plugin.json")
+    except ValueError as error:
+        return {}, [str(error)]
     if not isinstance(manifest, dict):
         return {}, ["plugin.json: not an object"]
     schema = manifest.get("$schema")
@@ -171,15 +187,12 @@ def check_components(plugin_dir: Path) -> tuple[bool, dict, list[str]]:
     skills = plugin_dir / "skills"
     has_skills = skills.is_dir() and any((s / "SKILL.md").is_file() for s in skills.iterdir())
     path = plugin_dir / "mcp.json"
-    if path.is_symlink():
-        # read on the runner and carried into the record: never a file outside the plugin
-        return has_skills, {}, ["mcp.json: a symbolic link, not a file"]
-    if not path.is_file():
+    if not path.is_file() and not path.is_symlink():
         return has_skills, {}, []
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-    except (ValueError, RecursionError) as error:
-        return has_skills, {}, [f"mcp.json: not JSON ({error})"]
+        document = _read_json(plugin_dir, "mcp.json")
+    except ValueError as error:
+        return has_skills, {}, [str(error)]
     servers = document.get("mcpServers") if isinstance(document, dict) else None
     if not isinstance(servers, dict):
         return has_skills, {}, ["mcp.json: mcpServers is not an object (schema)"]

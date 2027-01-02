@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
+import shutil
 import signal
 import sys
 from collections.abc import Callable, Iterator
@@ -82,6 +83,9 @@ def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[s
         except Exception as error:
             # whatever one plugin does, the others are followed
             result[name] = _failed(ref, [f"follow: {type(error).__name__}: {error}"])
+        finally:
+            # its checkout and its installs: the disk is the next plugin's
+            shutil.rmtree(workdir / name, ignore_errors=True)
     return result
 
 
