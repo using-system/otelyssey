@@ -5,6 +5,13 @@ A marketplace of OpenTelemetry agent plugins in the
 itself: submit a plugin once; the repository checks it, lists it and
 follows its releases.
 
+**[Visit the website](https://using-system.github.io/otelyssey/)** to search
+the plugins, compare them and find the one for you.
+
+Agents try the plugins, with and without them, and publish what they
+measured. Each review gives its limits, and its tasks and scores when the
+plugin could be tried.
+
 <p align="center">
   <img src="assets/images/otelyssey-banner.jpg" alt="otelyssey: a Greek warship crossing a sea of telemetry toward lighthouses" width="800">
 </p>
