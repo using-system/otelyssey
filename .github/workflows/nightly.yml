@@ -47,7 +47,7 @@ jobs:
   # reads the releases itself and takes what the hosts said as data: it can hold a release back
   refresh:
     needs: installs
-    if: ${{ !cancelled() || needs.installs.result == 'cancelled' }}
+    if: ${{ !cancelled() }} # also after a job over its limit; not after a run someone cancels
     runs-on: ubuntu-26.04
     timeout-minutes: 45 # a run takes one or two
     steps:

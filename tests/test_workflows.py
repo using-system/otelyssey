@@ -48,7 +48,7 @@ def test_the_job_that_writes_runs_whatever_the_installs_gave(name, writes):
     steps = re.findall(r"^        timeout-minutes: (\d+)", installs, re.MULTILINE)
     limit = re.search(r"^    timeout-minutes: (\d+)", installs, re.MULTILINE).group(1)
     assert len(steps) == 2 and sum(map(int, steps)) < int(limit)
-    assert "\n    needs: installs\n    if: ${{ !cancelled()" in "\n" + other
+    assert re.match(r"    needs: installs\n    if: \$\{\{ !cancelled\(\) (&& contains|\}\})", other)
     # an output too long for the environment fails its own step, and is not run
     heard = re.search(r"- name: What the hosts said\n(.*?)      - ", other, re.DOTALL).group(1)
     assert "continue-on-error: true" in heard and "needs.installs.outputs." in heard
@@ -62,9 +62,8 @@ def test_the_app_token_is_minted_after_the_plugins_checks(name, writes):
     assert checks and max(checks) < job.index("actions/create-github-app-token")
 
 
-def test_the_nightly_goes_on_without_the_installs_and_their_log_says_why():
-    installs, refresh = jobs("nightly.yml").values()
-    assert "    if: ${{ !cancelled() || needs.installs.result == 'cancelled' }}\n" in refresh
+def test_the_log_of_the_nightly_says_why_an_install_failed():
+    installs = jobs("nightly.yml")["installs"]
     assert re.search(r"scripts\.releases .*--smoke .*--json\n", installs)
 
 
