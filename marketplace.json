@@ -194,6 +194,37 @@
       "homepage": "https://docs.langwatch.ai"
     },
     {
+      "name": "last9",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/last9/last9-mcp-server.git",
+        "path": "plugins/openai",
+        "ref": "v0.29.0",
+        "sha": "f063a779b7a6e0227e1b2906be3eea4b4b402c56"
+      },
+      "strict": true,
+      "description": "Investigate production telemetry and manage Last9 observability resources.",
+      "version": "0.1.0",
+      "category": "backend",
+      "keywords": [
+        "ai",
+        "ai-agents",
+        "claude",
+        "cursor",
+        "gemini-cli-extension",
+        "gemini-cli-extensions",
+        "mcp",
+        "monitoring",
+        "observability",
+        "vibe-coding"
+      ],
+      "license": "Apache-2.0",
+      "author": {
+        "name": "Last9"
+      },
+      "homepage": "https://last9.io/mcp"
+    },
+    {
       "name": "logpacer",
       "source": {
         "source": "url",
