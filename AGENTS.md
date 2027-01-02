@@ -20,10 +20,10 @@ title:
   `refactor`...).
 
 Add `follow-up` when the issue waits on an upstream change or a later
-decision. Every other label belongs to the pipeline (see Labels): never
-set one by hand on such an issue, and never put a type label on an issue
-a workflow opened or a submission. When one of those needs a change here,
-open a separate issue for it. A pull request gets no label.
+decision. The pipeline's labels (see Labels) are never set by hand on
+such an issue, and a submission or an issue a workflow opened gets no
+type label; a pull request may close the latter directly. A pull request
+you open gets no label.
 
 ## Every implementation is reviewed by two sub-agents
 
