@@ -67,6 +67,7 @@ def test_updated_when_a_newer_tag_validates(tmp_path: Path, monkeypatch):
         "manifest": {"version": "1.14.0"},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -94,6 +95,7 @@ def test_a_repin_reads_the_derived_fields_from_the_new_manifest(tmp_path: Path, 
         "manifest": manifest,
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -123,6 +125,7 @@ def test_a_repin_keeps_a_field_the_new_manifest_and_the_repository_lack(
         "manifest": bare,
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -152,6 +155,7 @@ def test_failed_keeps_the_record(tmp_path: Path, monkeypatch):
         "manifest": {},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": ["plugin.json: missing"],
         "notes": [],
@@ -180,6 +184,7 @@ def test_untagged_unchanged_when_the_head_moved_without_a_version_bump(tmp_path:
         "manifest": {"version": "1.13.0"},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -200,6 +205,7 @@ def test_untagged_broken_head_without_a_version_bump_is_not_a_failure(tmp_path: 
         "manifest": {},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": ["plugin.json: not JSON"],
         "notes": [],
@@ -219,6 +225,7 @@ def test_untagged_broken_head_with_a_version_bump_is_a_failure(tmp_path: Path, m
         "manifest": {"version": "1.14.0"},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": ["plugin.json: not JSON"],
         "notes": [],
@@ -259,6 +266,7 @@ def test_untagged_updated_when_the_manifest_version_changed(tmp_path: Path, monk
         "manifest": {"version": "1.14.0"},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -297,6 +305,7 @@ def test_a_plugin_that_vanished_from_a_tagged_record_is_a_failure(tmp_path: Path
         "manifest": {},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": ["plugin.json: missing"],
         "notes": [],
@@ -317,6 +326,7 @@ def test_a_first_tag_takes_over_a_record_on_a_branch(tmp_path: Path, monkeypatch
         "manifest": {"version": "1.13.0"},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -344,6 +354,7 @@ PASSING = {
     "manifest": {"version": "1.14.0"},
     "skills": False,
     "mcp": {},
+    "skill_list": [],
     "hooks": None,
     "errors": [],
     "notes": [],
@@ -508,6 +519,7 @@ def test_a_new_manifest_the_store_refuses_is_named_as_the_manifests(tmp_path: Pa
         "manifest": bad,
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -539,6 +551,7 @@ def test_new_servers_the_store_refuses_are_named_as_mcp_json(tmp_path: Path, mon
         "manifest": {"version": "1.14.0"},
         "skills": False,
         "mcp": tainted,
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -557,6 +570,7 @@ def follow_to(root: Path, monkeypatch, schema: str, smoke_fn=None) -> dict:
         "manifest": {"$schema": schema, "version": "1.14.0"},
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -719,23 +733,28 @@ def cloning(monkeypatch, tree: dict[str, str]) -> list[tuple[str, str]]:
 HOOKS_JSON = '{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "true"}]}]}}'
 
 
+SKILL_MD = "---\nname: tempo\ndescription: Queries Tempo.\n---\n"
+
+
 @pytest.mark.parametrize("latest", [{"v1.13.0": "1" * 40}, TAGS])
-def test_the_nightly_fills_the_hooks_of_a_record_at_the_release_it_is_on(
+def test_the_nightly_fills_the_skills_and_the_hooks_of_a_record_at_the_release_it_is_on(
     tmp_path: Path, monkeypatch, latest
 ):
     # no new release, or one that fails: either way the listed commit is the one read
     root = store_with(tmp_path)
     path = root / ".store" / "oddyssey.json"
     before = json.loads(path.read_text())
-    assert "hooks" not in before
+    assert "hooks" not in before and "skill_list" not in before
     monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: latest)
     failing = {**PASSING, "errors": ["plugin.json: missing"]}
     monkeypatch.setattr(releases.validate, "validate", fake_validate(failing))
-    asked = cloning(monkeypatch, {"plugin.json": "{}", "hooks/hooks.json": HOOKS_JSON})
+    files = {"hooks/hooks.json": HOOKS_JSON, "skills/tempo/SKILL.md": SKILL_MD}
+    asked = cloning(monkeypatch, files)
     releases.follow(root, tmp_path / "work")
     record = json.loads(path.read_text())
-    found = record.pop("hooks")
+    found, skills = record.pop("hooks"), record.pop("skill_list")
     assert record == before
+    assert skills == [{"name": "tempo", "description": "Queries Tempo."}]
     assert (found["locations"], found["events"]) == (["hooks/hooks.json"], ["SessionStart"])
     assert asked == [("using-system/oddyssey", "1" * 40)]
     # read once: the next night clones nothing
@@ -743,15 +762,29 @@ def test_the_nightly_fills_the_hooks_of_a_record_at_the_release_it_is_on(
     assert len(asked) == 1
 
 
-def test_a_listed_plugin_without_hooks_is_looked_at_once(tmp_path: Path, monkeypatch):
+def test_a_listed_plugin_without_skills_or_hooks_is_looked_at_once(tmp_path: Path, monkeypatch):
     root = store_with(tmp_path)
     monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": "1" * 40})
     asked = cloning(monkeypatch, {"plugin.json": "{}"})
     releases.follow(root, tmp_path / "work")
     record = json.loads((root / ".store" / "oddyssey.json").read_text())
-    assert record["hooks"] is None and "hooks" in record
+    assert record["hooks"] is None and "hooks" in record and record["skill_list"] == []
     releases.follow(root, tmp_path / "work2")
     assert len(asked) == 1
+
+
+@pytest.mark.parametrize("known", [{"hooks": None}, {"skill_list": []}])
+def test_the_nightly_fills_one_of_the_two_and_leaves_the_other(tmp_path: Path, monkeypatch, known):
+    root = store_with(tmp_path)
+    path = root / ".store" / "oddyssey.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), **known}))
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": "1" * 40})
+    files = {"hooks/hooks.json": HOOKS_JSON, "skills/tempo/SKILL.md": SKILL_MD}
+    asked = cloning(monkeypatch, files)
+    releases.follow(root, tmp_path / "work")
+    record = json.loads(path.read_text())
+    assert len(asked) == 1 and known.items() <= record.items()
+    assert bool(record["hooks"]) != bool(record["skill_list"])
 
 
 def test_hooks_that_cannot_be_read_leave_the_record_as_it_was(tmp_path: Path, monkeypatch, capsys):
@@ -761,10 +794,11 @@ def test_hooks_that_cannot_be_read_leave_the_record_as_it_was(tmp_path: Path, mo
     monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": "1" * 40})
     releases.follow(root, tmp_path / "work")
     assert path.read_bytes() == before
-    assert capsys.readouterr().err == "oddyssey: hooks not read: repository: no network\n"
+    assert capsys.readouterr().err == "oddyssey: skills or hooks not read: repository: no network\n"
     cloning(monkeypatch, {f"hooks/{i}.json": "{" for i in range(101)})
     releases.follow(root, tmp_path / "work2")
-    assert path.read_bytes() == before
+    # the skills do not wait for them
+    assert json.loads(path.read_text()) == {**json.loads(before), "skill_list": []}
     assert "more than 100" in capsys.readouterr().err
 
 
@@ -788,7 +822,7 @@ def test_an_error_on_one_plugin_s_hooks_is_its_own(tmp_path: Path, monkeypatch, 
     monkeypatch.setattr(releases.gitrepo, "clone_at", clone_at)
     releases.follow(root, tmp_path / "work")
     reason = "TooSlow: not done after 1 s" if slow else "RuntimeError: a ::error::b"
-    assert capsys.readouterr().err == f"first: hooks not read: {reason}\n"
+    assert capsys.readouterr().err == f"first: skills or hooks not read: {reason}\n"
     assert "hooks" not in json.loads((root / ".store" / "first.json").read_text())
     assert json.loads((root / ".store" / "oddyssey.json").read_text())["hooks"] is None
 
@@ -820,7 +854,7 @@ def test_a_release_with_hooks_is_held_without_a_ruling(tmp_path: Path, monkeypat
     before = (root / ".store" / "oddyssey.json").read_bytes()
     monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
     monkeypatch.setattr(releases.validate, "validate", fake_validate(HOOKED))
-    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    monkeypatch.setattr(releases, "fill", lambda *args: [])
     smoked = lambda *args: pytest.fail("nothing is installed before the ruling")  # noqa: E731
     result = releases.follow(root, tmp_path / "work", smoked, reviews)["oddyssey"]
     ask = result.pop("ask")
@@ -848,7 +882,7 @@ def test_the_accepted_commit_is_followed_not_the_latest(
     monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: newer)
     check = {**HOOKED, "manifest": {"version": version}, "errors": errors}
     monkeypatch.setattr(releases.validate, "validate", fake_validate(check))
-    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    monkeypatch.setattr(releases, "fill", lambda *args: [])
     accepted = review("accepted", ref, "2" * 40)
     result = releases.follow(root, tmp_path / "work", None, accepted)["oddyssey"]
     assert result == {"status": "failed" if errors else "updated", "ref": ref, "errors": errors}
@@ -860,7 +894,7 @@ def test_the_accepted_commit_is_followed_not_the_latest(
 def test_a_ruling_outlives_an_install_that_was_not_run(tmp_path: Path, monkeypatch):
     root = store_with(tmp_path)
     monkeypatch.setattr(releases.validate, "validate", fake_validate(HOOKED))
-    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    monkeypatch.setattr(releases, "fill", lambda *args: [])
     accepted = review("accepted", "v1.14.0", "2" * 40)
     hosts = [{"claude": {"status": "fail", "output": "no"}}, None]
     close = ("issue", "close", "7")
@@ -884,7 +918,7 @@ def test_an_install_that_does_not_end_ends_the_ruling(tmp_path: Path, monkeypatc
         raise releases.TooSlow("not done after 300 s")
 
     monkeypatch.setattr(releases.validate, "validate", validate)
-    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    monkeypatch.setattr(releases, "fill", lambda *args: [])
     monkeypatch.setattr(releases.smoke, "smoke", hang)
     accepted = review("accepted", "v1.14.0", "2" * 40)
     (tmp_path / "reviews.json").write_text(json.dumps(accepted))
@@ -914,7 +948,7 @@ def test_an_accepted_head_without_a_new_version_is_no_release(tmp_path: Path, mo
     root = store_with(tmp_path)
     same = {**HOOKED, "manifest": {"version": "1.13.0"}}
     monkeypatch.setattr(releases.validate, "validate", fake_validate(same))
-    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    monkeypatch.setattr(releases, "fill", lambda *args: [])
     accepted = review("accepted", "v1.13.0", "2" * 40)
     result = releases.follow(root, tmp_path / "work", None, accepted)["oddyssey"]
     assert result["status"] == "unchanged"

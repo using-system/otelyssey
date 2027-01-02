@@ -39,6 +39,7 @@ def validation(manifest: dict) -> dict:
         "manifest": manifest,
         "skills": False,
         "mcp": {},
+        "skill_list": [],
         "hooks": None,
         "errors": [],
         "notes": [],
@@ -70,9 +71,8 @@ def test_the_manifest_is_the_source_of_every_field():
         "submitted_in": 7,
     }
     # the store's order, without the fields the admission adds
-    assert list(record) == [
-        f for f in store.FIELDS if f not in ("categories", "admitted_at", "stats", "codex")
-    ]
+    added = ("categories", "admitted_at", "stats", "codex", "skill_list")
+    assert list(record) == [f for f in store.FIELDS if f not in added]
     assert (
         store.validate_record(
             {
@@ -248,10 +248,19 @@ def test_resync_rewrites_the_derived_fields_and_keeps_what_is_pinned_or_decided(
         "stats",
     ):
         assert updated[field] == record[field]
-    # the record had no hooks field: looked for, and none found
+    # the record had neither field: looked for, and none found
     assert set(updated) == set(store.FIELDS) - {"codex"}
-    assert updated["hooks"] is None
+    assert updated["hooks"] is None and updated["skill_list"] == []
     assert store.validate_record(updated) == []
+
+
+def test_what_the_skills_say_is_read_again_and_stays_out_of_the_intake_s_record():
+    skills = [{"name": "tempo", "description": "Queries Tempo."}]
+    check = {**validation(MANIFEST), "skills": True, "skill_list": skills}
+    derived, errors, _ = derive.derive(CANDIDATE, check, derive.metadata(RAW))
+    assert errors == [] and derived["skills"] is True and "skill_list" not in derived
+    record = {**derived, **derive.PLACEHOLDERS, "skill_list": []}
+    assert derive.resync(record, check, derive.metadata(RAW))[0]["skill_list"] == skills
 
 
 def test_resync_keeps_a_field_neither_source_gives_and_says_so():

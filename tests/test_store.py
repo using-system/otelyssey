@@ -324,3 +324,46 @@ def test_the_hooks_are_serialized_in_one_order():
     assert store.canonical(backwards) == store.canonical({**RECORD, "hooks": HOOKS})
     fields = list(json.loads(store.canonical(backwards)))
     assert fields.index("hooks") == fields.index("mcp") + 1
+
+
+SKILL = {"name": "tempo", "description": "Queries Tempo.", "compatibility": "Needs gcx."}
+
+
+def test_the_skill_list_is_optional_and_may_be_empty():
+    assert "skill_list" not in RECORD
+    plain = {"name": "loki", "description": ""}
+    for skills in ([], [SKILL], [SKILL, plain], [{**plain, "name": f"s{i}"} for i in range(100)]):
+        assert store.validate_record({**RECORD, "skill_list": skills}) == []
+
+
+@pytest.mark.parametrize(
+    "skills,fragment",
+    [
+        (None, "not a list"),
+        (True, "not a list"),
+        ([{"name": f"s{i}", "description": ""} for i in range(101)], "at most 100"),
+        (["tempo"], "one is not"),
+        ([{"name": "tempo"}], "one is not"),
+        ([{**SKILL, "extra": ""}], "one is not"),
+        ([{**SKILL, "description": None}], "one is not"),
+        ([SKILL, SKILL], "twice"),
+        ([{**SKILL, "name": "a`b"}], "backtick"),
+        ([{**SKILL, "name": ""}], "name: one is empty"),
+        ([{**SKILL, "compatibility": ""}], "compatibility: one is empty"),
+        ([{**SKILL, "name": "x" * 65}], "name: one is longer than 64"),
+        ([{**SKILL, "description": "x" * 301}], "description: one is longer than 300"),
+        ([{**SKILL, "compatibility": "x" * 501}], "compatibility: one is longer than 500"),
+        ([{**SKILL, "description": "a\nb"}], "does not print"),
+        ([{**SKILL, "description": "a\u202eb"}], "does not print"),
+    ],
+)
+def test_a_skill_list_past_its_bounds_is_refused(skills, fragment):
+    errors = store.validate_record({**RECORD, "skill_list": skills})
+    assert len(errors) == 1 and fragment in errors[0], errors
+
+
+def test_the_skill_list_is_serialized_in_one_order():
+    backwards = {**RECORD, "skill_list": [dict(reversed(SKILL.items()))]}
+    assert store.canonical(backwards) == store.canonical({**RECORD, "skill_list": [SKILL]})
+    fields = list(json.loads(store.canonical(backwards)))
+    assert fields.index("skill_list") == fields.index("skills") + 1

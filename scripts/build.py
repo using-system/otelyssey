@@ -79,6 +79,7 @@ HOOK_MOMENTS = (
     ("at session end", ("sessionend",)),
 )
 HOOK_LINKS = 3
+SKILL_NAMES = 10  # the ones a page names
 # where the OpenCode lines clone a plugin; OpenCode expands `~` in skills.paths and
 # substitutes {env:NAME} in the rest of its configuration
 OPENCODE_HOME = ".opencode-plugins"
@@ -310,6 +311,15 @@ def hooks_line(record: dict) -> str:
     return f"{sentence} ({', '.join(links)}).\n\n"
 
 
+def skills_line(record: dict) -> str:
+    """The skills' names, nothing without a skill or before the nightly read them. A name is the
+    plugin's: the store refuses a backtick in it."""
+    names = [f"`{skill['name']}`" for skill in record.get("skill_list", [])]
+    if len(names) > SKILL_NAMES:
+        names[SKILL_NAMES:] = [f"and {len(names) - SKILL_NAMES} more"]
+    return f"- Skills: {', '.join(names)}\n" if names else ""
+
+
 def plugin_page(record: dict) -> str:
     """The urls (homepage, author url) passed the store's https rule; the free text is escaped;
     what stands in a code span (path, ref, keywords) carries no backtick, the store refuses it."""
@@ -343,6 +353,7 @@ def plugin_page(record: dict) -> str:
         f"{on_codex}\n"
         f"- Author: {author_text}\n"
         f"- License: {text(record['license'])}\n"
+        f"{skills_line(record)}"
         f"{setup_line(record)}"
         f"- Keywords: {keywords}{homepage}\n"
         f"- Stars {stats['stars']}, forks {stats['forks']}, watchers {stats['watchers']}"

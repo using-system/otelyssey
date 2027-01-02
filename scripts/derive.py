@@ -151,9 +151,9 @@ MISSING = "plugin.json: no "
 
 def resync(record: dict, check: dict, meta: dict) -> tuple[dict, list[str]]:
     """An admitted record with its derived fields read again from the plugin at its sha (the
-    validation: its manifest, its skills, its MCP servers, its hooks) and its repository's
-    metadata. A description, a license or an author that neither gives keeps the record's value,
-    and is reported; an empty homepage or keywords is a derived value.
+    validation: its manifest, its skills and what they say, its MCP servers, its hooks) and its
+    repository's metadata. A description, a license or an author that neither gives keeps the
+    record's value, and is reported; an empty homepage or keywords is a derived value.
 
     What the record pins (name, version, ref, sha) and what the pipeline decided (categories,
     submitted_in, admitted_at, stats) are untouched.
@@ -167,6 +167,9 @@ def resync(record: dict, check: dict, meta: dict) -> tuple[dict, list[str]]:
     kept = [e for e in errors if e.startswith(MISSING)]
     missing = {e.removeprefix(MISSING).split(",", 1)[0] for e in kept}
     updated = {**record, **{f: derived[f] for f in DERIVED if f not in missing}}
+    # here and not in derive(): the intake's record goes into a comment, whose size is limited
+    # and which the review reads
+    updated["skill_list"] = check["skill_list"]
     return updated, kept
 
 

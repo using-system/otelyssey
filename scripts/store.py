@@ -48,6 +48,7 @@ FIELDS = (
     "homepage",
     "keywords",
     "skills",
+    "skill_list",
     "mcp",
     "hooks",
     "submitted_in",
@@ -57,9 +58,13 @@ FIELDS = (
 # codex: present only when Codex does not read the release's schema: the last release it reads,
 # which its catalog pins, or null when the store never had one
 # hooks: absent until the pipeline looked for them in the release, null when it has none
-OPTIONAL = ("codex", "hooks")
+# skill_list: absent until the pipeline read them, which is never at the admission
+OPTIONAL = ("codex", "skill_list", "hooks")
 # how many of each, and how long: past it, what runs by itself is too much to show
 HOOK_LIMITS = {"locations": (100, 300), "events": (100, 64)}
+# how many skills, and how long each of their texts
+SKILLS = 100
+SKILL_LIMITS = {"name": 64, "description": 300, "compatibility": 500}
 PIN = ("ref", "sha", "version")
 STATS = ("stars", "forks", "watchers", "refreshed_at")
 
@@ -161,6 +166,34 @@ def validate_hooks(hooks: object) -> list[str]:
     return errors
 
 
+def validate_skill_list(skills: object) -> list[str]:
+    """What the skills' author wrote, kept as bounded lines; a name fits a code span."""
+    if not isinstance(skills, list) or len(skills) > SKILLS:
+        return [f"skill_list: not a list of at most {SKILLS}"]
+    errors: list[str] = []
+    names: set[str] = set()
+    for skill in skills:
+        if (
+            not isinstance(skill, dict)
+            or set(skill) | {"compatibility"} != set(SKILL_LIMITS)
+            or not all(isinstance(value, str) for value in skill.values())
+        ):
+            errors.append("skill_list: one is not a name, a description and a compatibility, texts")
+            continue
+        if skill["name"] in names or "`" in skill["name"]:
+            errors.append("skill_list: a name is there twice, or carries a backtick")
+        names.add(skill["name"])
+        for key, value in skill.items():
+            if len(value) > SKILL_LIMITS[key] or not value.isprintable():
+                errors.append(
+                    f"skill_list.{key}: one is longer than {SKILL_LIMITS[key]} characters, or "
+                    "carries one that does not print"
+                )
+            elif not value and key != "description":
+                errors.append(f"skill_list.{key}: one is empty")
+    return errors
+
+
 def _pin_errors(pin: dict, prefix: str = "") -> list[str]:
     """ref, sha and version stand in code spans on the pages: plain characters."""
     errors: list[str] = []
@@ -233,6 +266,7 @@ def validate_record(record: dict) -> list[str]:
         errors.append("keywords: a keyword carries a backtick")
     if not isinstance(record["skills"], bool):
         errors.append("skills: not a boolean")
+    errors += validate_skill_list(record.get("skill_list", []))
     errors += validate_mcp(record["mcp"])
     errors += validate_hooks(record.get("hooks"))
     if not isinstance(record["submitted_in"], int) or record["submitted_in"] <= 0:
@@ -265,6 +299,11 @@ def canonical(record: dict) -> str:
     ordered = {field: record[field] for field in FIELDS if field in record}
     if ordered.get("codex"):
         ordered["codex"] = {key: record["codex"][key] for key in PIN}
+    if ordered.get("skill_list"):
+        ordered["skill_list"] = [
+            {key: skill[key] for key in SKILL_LIMITS if key in skill}
+            for skill in record["skill_list"]
+        ]
     if ordered.get("hooks"):
         ordered["hooks"] = {key: record["hooks"][key] for key in HOOK_LIMITS}
     ordered["stats"] = {key: record["stats"][key] for key in STATS}

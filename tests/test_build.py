@@ -756,3 +756,26 @@ def test_nothing_is_said_without_hooks(fields):
 def test_the_list_says_nothing_of_the_hooks():
     plain = records()["oddyssey"]
     assert build.readme_entry(with_hooks(["Stop"])) == build.readme_entry(plain)
+
+
+def with_skills(*names: str) -> dict:
+    skills = [{"name": name, "description": "Never on the page."} for name in names]
+    return {**records()["oddyssey"], "skill_list": skills}
+
+
+def test_the_page_names_the_skills_in_one_line():
+    record = with_skills("loki", "a_b <i>")
+    assert build.skills_line(record) == "- Skills: `loki`, `a_b <i>`\n"
+    page = build.plugin_page(record)
+    assert build.skills_line(record) in page and "Never on the page" not in page
+
+
+def test_a_page_names_ten_skills_at_most():
+    names = [f"s{i}" for i in range(12)]
+    assert build.skills_line(with_skills(*names)).endswith("`s8`, `s9`, and 2 more\n")
+    assert "more" not in build.skills_line(with_skills(*names[:10]))
+
+
+def test_nothing_is_said_of_skills_not_read_or_absent():
+    plain = {k: v for k, v in records()["oddyssey"].items() if k != "skill_list"}
+    assert build.skills_line(plain) == build.skills_line(with_skills()) == ""
