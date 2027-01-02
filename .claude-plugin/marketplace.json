@@ -538,6 +538,34 @@
       }
     },
     {
+      "name": "issue-tracing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/bingeli1379/eli-marketplace.git",
+        "path": "plugins/issue-tracing",
+        "ref": "main",
+        "sha": "d387882be86b2c9c88c2ca947fb11b38ddb938e5"
+      },
+      "strict": true,
+      "description": "On-call triage assistant that turns a Grafana or Kibana/ELK URL into a structured Root Cause / Impact / How to Resolve / Unknowns report",
+      "version": "1.15.3",
+      "category": "observability",
+      "keywords": [
+        "issue-tracing",
+        "on-call",
+        "grafana",
+        "kibana",
+        "incident",
+        "observability"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Eli",
+        "url": "https://github.com/bingeli1379"
+      },
+      "homepage": "https://github.com/bingeli1379/eli-marketplace"
+    },
+    {
       "name": "langwatch",
       "source": {
         "source": "url",

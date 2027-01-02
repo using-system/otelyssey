@@ -464,6 +464,36 @@
       "homepage": "https://instatus.com/help/mcp"
     },
     {
+      "name": "issue-tracing",
+      "description": "On-call triage assistant that turns a Grafana or Kibana/ELK URL into a structured Root Cause / Impact / How to Resolve / Unknowns report",
+      "version": "1.15.3",
+      "keywords": [
+        "issue-tracing",
+        "on-call",
+        "grafana",
+        "kibana",
+        "incident",
+        "observability"
+      ],
+      "author": {
+        "name": "Eli",
+        "url": "https://github.com/bingeli1379"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/bingeli1379/eli-marketplace.git",
+        "path": "./plugins/issue-tracing",
+        "ref": "main",
+        "sha": "d387882be86b2c9c88c2ca947fb11b38ddb938e5"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Observability",
+      "homepage": "https://github.com/bingeli1379/eli-marketplace"
+    },
+    {
       "name": "langwatch",
       "description": "Records which repository and branch each coding-agent session worked in, and teaches the agent to read its own traces back from LangWatch.",
       "version": "1.4.0",

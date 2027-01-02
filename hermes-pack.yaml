@@ -37,6 +37,9 @@ plugins:
     ref: "6f38fd2dabcda48dafb135d221aef34e12944d4b"
   - repo: instatushq/instatus-plugin
     ref: "89189f4385f982f2f669f501b155847d715bb0e5"
+  - repo: bingeli1379/eli-marketplace
+    subdir: "plugins/issue-tracing"
+    ref: "d387882be86b2c9c88c2ca947fb11b38ddb938e5"
   - repo: langwatch/agent-plugin
     ref: "77bbc00b699e47510becc7e500aef9e521c71153"
   - repo: last9/last9-mcp-server
