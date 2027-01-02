@@ -19,8 +19,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Lint and format
         run: |
-          uvx ruff@0.16.4 check scripts tests
-          uvx ruff@0.16.4 format --check scripts tests
+          uvx ruff@0.17.8 check scripts tests
+          uvx ruff@0.17.8 format --check scripts tests
       - name: Tests
         run: uv run --no-project --with pytest pytest -q
       - name: Store
