@@ -14,6 +14,10 @@ import time
 PUSHERS = ("admission.yml", "nightly.yml")
 DEPENDABOT = "app/dependabot"
 GOOD = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+PASSING = {  # the refusals of a merge that do not last
+    "Base branch was modified": "main, which just moved",
+    "the base branch policy prohibits the merge": "GitHub, which does not allow the merge yet",
+}
 TRAILER = re.compile(r"^(?:Co-Authored-By|Claude-Session): .+$", re.MULTILINE | re.IGNORECASE)
 FIELDS = (
     "state,headRefOid,author,isCrossRepository,mergeable,statusCheckRollup,"
@@ -93,10 +97,11 @@ def merge(number: str, sha: str, minutes: int) -> str:
             try:
                 gh(*command, "--match-head-commit", sha, "--body", message(pr))
                 break
-            except Failed as error:  # another merge in the same second
-                if "Base branch was modified" not in str(error):
+            except Failed as error:
+                # another merge in the same second, or ci that passed in that one
+                reason = next((why for text, why in PASSING.items() if text in str(error)), None)
+                if reason is None:
                     raise
-                reason = "main, which just moved"
         if time.monotonic() > end:
             raise Refused(f"still waiting for {reason} after {minutes} minutes")
         if reason != said:

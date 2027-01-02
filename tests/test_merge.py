@@ -98,15 +98,19 @@ def fake(monkeypatch, running: list[str], merges: list):
 
 
 def test_it_lets_an_admission_end_and_tries_again_when_main_moved(monkeypatch, capsys):
-    merges = ["GraphQL: Base branch was modified. Review and try the merge again.", None]
+    merges = [
+        "GraphQL: Base branch was modified. Review and try the merge again.",
+        "X Pull request o/r#5 is not mergeable: the base branch policy prohibits the merge.",
+        None,
+    ]
     calls = fake(monkeypatch, ["admission.yml", "nightly.yml"], merges)
     assert merge.main(["5", SHA]) == 0
     out = capsys.readouterr()
     assert out.out == f"#5 merged: {'c' * 40}\n"
-    said = ["admission.yml", "nightly.yml", "main, which just moved"]
+    said = ["admission.yml", "nightly.yml", *merge.PASSING.values()]
     assert out.err == "".join(f"waiting for {what}\n" for what in said)
     attempts = [c for c in calls if c[:2] == ("pr", "merge")]
-    assert len(attempts) == 2
+    assert len(attempts) == 3
     assert all(c[c.index("--match-head-commit") + 1] == SHA for c in attempts)
 
 

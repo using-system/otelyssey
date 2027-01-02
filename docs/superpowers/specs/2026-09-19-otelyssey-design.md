@@ -506,11 +506,11 @@ an edit), refuses one with hooks without the line that accepts them at
 its sha, checks the plugin still validates at the record's sha, pushes
 `admission/<name>`, opens the pull request labelled `admission`
 (`ci.yml` validates the record against the store schema), waits for
-`ci`, squash-merges, runs `build.py`, commits the generated artifacts to
-`main`, and closes the submission issue with `admitted` and a comment
-linking the plugin's page. One workflow chains the whole admission
-explicitly: no workflow listens to every pull request event to find the
-admission one.
+`ci`, squash-merges (a merge GitHub refuses is tried again for a minute),
+runs `build.py`, commits the generated artifacts to `main`, and closes
+the submission issue with `admitted` and a comment linking the plugin's
+page. One workflow chains the whole admission explicitly: no workflow
+listens to every pull request event to find the admission one.
 
 ## Nightly
 
