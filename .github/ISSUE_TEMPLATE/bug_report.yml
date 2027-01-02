@@ -19,7 +19,7 @@ body:
     attributes:
       label: Environment
       description: When a host is involved - OS, the host CLI and its version.
-      placeholder: "macOS 15, claude 2.1.278"
+      placeholder: "macOS 15, claude 2.1.352"
   - type: dropdown
     id: status
     attributes:
