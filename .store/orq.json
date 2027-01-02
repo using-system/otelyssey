@@ -1,0 +1,42 @@
+{
+  "name": "orq",
+  "description": "Agent skills for building, deploying, evaluating, and monitoring LLM pipelines on the orq.ai platform.",
+  "categories": [
+    "backend",
+    "instrumentation"
+  ],
+  "repository": "orq-ai/assistant-plugins",
+  "path": "",
+  "ref": "v6.11.2",
+  "sha": "e6b5c38a264598a7305f425600aed1e946242843",
+  "version": "6.11.2",
+  "author": {
+    "name": "orq.ai",
+    "url": "https://orq.ai"
+  },
+  "license": "MIT",
+  "homepage": "https://orq.ai",
+  "keywords": [
+    "orq",
+    "llm",
+    "agents",
+    "prompts",
+    "deployments",
+    "evaluation",
+    "monitoring",
+    "rag",
+    "experiments",
+    "traces"
+  ],
+  "skills": true,
+  "mcp": {},
+  "hooks": null,
+  "submitted_in": 306,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T18:13:45Z"
+  }
+}
