@@ -84,8 +84,11 @@ jobs:
               capture_output=True, text=True, check=False,
           )
           if listed.returncode != 0:
-              print(f"::warning::could not list the open issues: {last_line(listed.stderr)}")
-          issues = [json.loads(i) for i in listed.stdout.splitlines()] if listed.returncode == 0 else []
+              print("::warning::could not list the open issues, so none is opened or closed "
+                    f"tonight: {last_line(listed.stderr)}")
+              listed.stdout = ""  # the error's own body
+          # not splitlines(), which also cuts on characters a title may hold
+          issues = [json.loads(i) for i in listed.stdout.split("\n") if i]
           for name, r in result.items():
               if r["status"] != "failed" and "stats_error" not in r:
                   # followed without error: the issues opened below on an earlier night are over
@@ -116,15 +119,7 @@ jobs:
                   closing = "The listing keeps the last counts read until the repository answers again."
               # the open issues only: a closed one is a failure that is over, and a plugin
               # followed by its branch keeps the same title for every later failure
-              search = subprocess.run(
-                  ["gh", "issue", "list", "--label", "release-follow", "--state", "open",
-                   "--search", f'"{title}" in:title', "--json", "number", "--jq", "length"],
-                  capture_output=True, text=True, check=False,
-              )
-              if search.returncode != 0:
-                  print(f"::warning::could not search the issues for {title}")
-                  continue
-              if search.stdout.strip() not in ("", "0"):
+              if listed.returncode != 0 or any(issue["title"] == title for issue in issues):
                   continue
               # an error quotes the plugin: as code, it names nobody and links nothing
               quoted = "\n".join("- `" + e.replace("`", "'") + "`" for e in errors)
