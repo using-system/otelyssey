@@ -417,7 +417,8 @@ again: the owner rules and closes, the next audits read the ruling.
   first real submission, which is the end-to-end test of the whole
   chain; a fixture copy of it drives the unit tests.
 - `ci.yml`: ruff at a pinned version, pytest, `build.py --check`
-  (regenerate and diff), gh-aw compile check.
+  (regenerate and diff), `loads.py` (one plugin in a subdirectory,
+  installed on Claude Code), gh-aw compile check.
 
 ## Out of scope for the first version
 

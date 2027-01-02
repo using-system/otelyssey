@@ -66,6 +66,7 @@ comments under your name. In short:
   uv run --no-project --with pytest pytest -q
   python3 -m scripts.store --check
   python3 -m scripts.build --check
+  python3 -m scripts.loads  # needs the claude CLI and the network
   ```
 
   A change to `.github/workflows/*.md` also needs `gh aw compile`
