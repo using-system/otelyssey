@@ -1,5 +1,18 @@
 # AGENTS.md
 
+## Skills
+
+Before a task, look for it in this list. When a skill matches, read its
+file in full before anything else, then follow it. This list is how you
+find them: your host does not load `skills/` by itself.
+
+- `skills/find-plugins/SKILL.md`: search for new plugins to add to the
+  marketplace, submit them and follow each to its publication.
+
+A skill lives in `skills/<name>/SKILL.md` and has its line here. A
+journal beside it is updated by each run of the skill, in the run's pull
+request.
+
 ## Working conventions
 
 Never commit on `main`: branch first, `type/short-description`. Commit
@@ -44,8 +57,9 @@ The main agent splits the task, briefs the sub-agents, reads their
 reports, decides, and talks to the maintainer. The work itself goes to
 sub-agents: investigation, implementation, tests, checks on real hosts
 (a plugin is installed under an isolated HOME, its code never run beyond
-that), and the two reviews. Independent parts run in parallel. Only a
-single quick command needs no sub-agent. A sub-agent that writes has its
+that), and the two reviews. Independent parts run in parallel. The main
+agent does none of the work itself, pushes and merges included: a
+sub-agent executes them on its decision. A sub-agent that writes has its
 own git worktree, and its brief gives the intent, the issue, the scope
 and what it must not touch. The one who implements never reviews its own
 change. The main agent checks a report before relying on it: what a
