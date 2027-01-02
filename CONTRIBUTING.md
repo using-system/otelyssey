@@ -56,7 +56,9 @@ comments under your name. In short:
 
 - **An issue first.** Every pull request references an existing issue
   (`Closes #N`); open the issue when none exists. An assigned issue is
-  taken, an unassigned one is free: say so on it before starting.
+  taken, and so is one somebody took in a comment less than two weeks
+  ago. Otherwise, say on it that you take it before you start: it is
+  yours for two weeks.
 - **A branch, never `main`.** `type/short-description`. Commit messages
   and pull request titles follow
   [Conventional Commits](https://www.conventionalcommits.org/),
