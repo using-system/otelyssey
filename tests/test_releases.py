@@ -1,4 +1,5 @@
 import json
+import signal
 import time
 from pathlib import Path
 
@@ -516,6 +517,28 @@ def test_a_slow_plugin_is_its_own_failure(tmp_path: Path, monkeypatch):
     result = two_plugins(tmp_path, monkeypatch, lambda: time.sleep(10))
     assert time.monotonic() - started < 5
     assert result["first"]["errors"] == ["follow: TooSlow: not done after 1 s"]
+
+
+def test_the_time_limit_is_not_taken_for_an_unreadable_api(tmp_path: Path, monkeypatch):
+    # the metadata's reader goes on without the API on an OSError: the limit is not one
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases, "PLUGIN_SECONDS", 1)
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(PASSING))
+    monkeypatch.setattr(releases.derive, "fetch_metadata", lambda *a: time.sleep(10))
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert (result["status"], result["errors"]) == (
+        "failed",
+        ["follow: TooSlow: not done after 1 s"],
+    )
+    assert json.loads((root / ".store" / "oddyssey.json").read_text())["ref"] == "v1.13.0"
+
+
+def test_the_time_limit_ends_with_the_plugin(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": "1" * 40})
+    releases.follow(root, tmp_path / "work")
+    assert signal.alarm(0) == 0
 
 
 def test_the_errors_reported_are_bounded_printable_lines(tmp_path: Path, monkeypatch):

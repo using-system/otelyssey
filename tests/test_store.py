@@ -152,6 +152,19 @@ def test_a_write_cut_short_keeps_the_record(tmp_path: Path, monkeypatch):
     assert list(path.parent.iterdir()) == [path]
 
 
+def test_a_write_in_progress_is_not_a_record(tmp_path: Path, monkeypatch):
+    seen = []
+    replace = store.os.replace
+
+    def reading(source, target):
+        seen.append((Path(source).exists(), store.load_store(tmp_path)))
+        replace(source, target)
+
+    monkeypatch.setattr(store.os, "replace", reading)
+    store.write_record(tmp_path, RECORD)
+    assert seen == [(True, {})]
+
+
 def test_write_is_canonical(tmp_path: Path):
     store.write_record(tmp_path, RECORD)
     first = (tmp_path / ".store" / "oddyssey.json").read_bytes()

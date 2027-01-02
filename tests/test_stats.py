@@ -1,5 +1,8 @@
+import http.client
 import json
 from pathlib import Path
+
+import pytest
 
 from scripts import stats
 
@@ -43,6 +46,27 @@ def test_an_unreachable_repository_is_reported_not_raised(tmp_path: Path, monkey
     assert "oddyssey" in failed and "404" in failed["oddyssey"]
     before = src.read_bytes()
     assert (tmp_path / ".store" / "oddyssey.json").read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "error", [http.client.IncompleteRead(b""), http.client.RemoteDisconnected("closed")]
+)
+def test_a_dropped_answer_is_one_plugins_failure(tmp_path: Path, monkeypatch, error):
+    record = json.loads((FIXTURES / "store-root" / ".store" / "oddyssey.json").read_text())
+    (tmp_path / ".store").mkdir()
+    for name in ("first", "oddyssey"):
+        entry = {**record, "name": name, "repository": f"contoso/{name}"}
+        (tmp_path / ".store" / f"{name}.json").write_text(json.dumps(entry))
+
+    def fetch_raw(repository, token):
+        if repository == "contoso/first":
+            raise error
+        return RAW
+
+    monkeypatch.setattr(stats, "fetch_raw", fetch_raw)
+    changed, failed = stats.refresh(tmp_path, token=None)
+    assert changed == ["oddyssey"]
+    assert list(failed) == ["first"]
 
 
 def test_token_comes_from_the_environment(monkeypatch):
