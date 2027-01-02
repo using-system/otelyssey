@@ -471,32 +471,6 @@
       "homepage": "https://respan.ai"
     },
     {
-      "name": "save-toolkit",
-      "source": {
-        "source": "url",
-        "url": "https://github.com/latent-sre/save-toolkit.git",
-        "ref": "main",
-        "sha": "c7f0a315c4d9aa0b0e33baf185f30ea1f31a1fb5"
-      },
-      "strict": true,
-      "description": "Application-engineering and site-reliability agents and reusable skills.",
-      "version": "0.52.11",
-      "category": "observability",
-      "keywords": [
-        "agents",
-        "skills",
-        "sre",
-        "observability",
-        "pcf"
-      ],
-      "license": "MIT",
-      "author": {
-        "name": "latent-sre",
-        "url": "https://github.com/latent-sre"
-      },
-      "homepage": "https://github.com/latent-sre/save-toolkit"
-    },
-    {
       "name": "sentry",
       "source": {
         "source": "url",
