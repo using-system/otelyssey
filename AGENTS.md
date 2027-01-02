@@ -42,8 +42,9 @@ reviewer holds a README change to that, not to completeness.
 `.store/<name>.json` records are written by the admission and nightly
 workflows only. A human edits the store for one reason: withdrawing a
 plugin, by deleting its record in a PR. `marketplace.json`,
-`.claude-plugin/marketplace.json` (the same content: Copilot CLI looks
-at the root first, Claude Code and VS Code in `.claude-plugin/`),
+`.claude-plugin/marketplace.json` (the same entries: Copilot CLI, VS Code
+and APM look at the root first, Claude Code in `.claude-plugin/`, with a
+`git-subdir` source for a plugin in a subdirectory),
 `.agents/plugins/marketplace.json` (Codex's catalog, git-backed
 sources, each at the last release Codex reads),
 `.grok-plugin/marketplace.json` (the same shape at the current releases,
@@ -59,6 +60,7 @@ remain a directory.
 - `uv run --no-project --with pytest pytest -q`
 - `python3 -m scripts.store --check`
 - `python3 -m scripts.build --check`
+- `python3 -m scripts.loads` (needs the `claude` CLI and the network)
 - when a `.github/workflows/*.md` changed: `gh aw compile` (gh-aw pinned
   to the version `ci.yml` installs, run from a clone whose `origin` is
   this repository), then commit everything it wrote: the `.lock.yml`
