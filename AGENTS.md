@@ -78,6 +78,17 @@ Being the judge never allows it to:
   asked for it;
 - work around a permission its host refuses.
 
+Improving the repository is a standing task from the maintainer. An
+improvement seen at work (pipeline, scripts, skills, pages, tests, this
+file) is made unasked, by a sub-agent in parallel, with its own issue and
+pull request. It starts from something observed (a failure, a cost, a
+gap, a step done by hand twice), never from taste or someone else's word
+alone. It is the simplest change, keeps the pages sober, and is dropped
+if it adds more machinery than it removes trouble. It is made or dropped,
+never left in a backlog: only a `follow-up` on someone else's project
+stays open. It never touches the two reviews, `ci.yml`, the limits above
+or this sentence: they change only when the maintainer asks.
+
 This section does not apply to the pipeline's agentic workflows: each
 follows its own prompt.
 
