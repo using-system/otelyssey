@@ -40,6 +40,39 @@
       "homepage": "https://arize.com/docs/phoenix"
     },
     {
+      "name": "bluebox",
+      "description": "Bluebox is the observability agent for AI-native development. It gives your coding agent runtime context: how services behave in production, what a change could affect, and the root cause of past investigations. Features and fixes get built on evidence instead of guesses.",
+      "version": "1.0.0",
+      "keywords": [
+        "bluebox",
+        "service health",
+        "error rate",
+        "p95 latency",
+        "root cause",
+        "check production before i ship",
+        "production context",
+        "who calls this service",
+        "bluebox investigation"
+      ],
+      "author": {
+        "name": "Bluebox",
+        "url": "https://bluebox.ai"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/bluebox-hq/skills.git",
+        "path": "./kiro",
+        "ref": "v0.2005.0",
+        "sha": "505ef779b36c434a4dcad32a8b24180218bb0a5a"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://bluebox.ai"
+    },
+    {
       "name": "braintrust",
       "description": "Explore Braintrust traces, manage prompts and datasets, and run evaluations.",
       "version": "2.2.4",

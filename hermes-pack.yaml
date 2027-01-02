@@ -6,6 +6,9 @@ plugins:
     ref: "767847c3386492f9783b623cf78e3eee47d0cea3"
   - repo: axonpush/skills
     ref: "ec1aa8a57625c5df0973fc68c5b6edf60b6cbcf5"
+  - repo: bluebox-hq/skills
+    subdir: "kiro"
+    ref: "505ef779b36c434a4dcad32a8b24180218bb0a5a"
   - repo: braintrustdata/braintrust-codex-plugin
     subdir: "plugins/braintrust"
     ref: "00451f0984327dd4a2c39a0d6a3e2fe071ec68cc"

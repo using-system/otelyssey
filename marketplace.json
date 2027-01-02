@@ -84,6 +84,37 @@
       "homepage": "https://axonpush.xyz"
     },
     {
+      "name": "bluebox",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/bluebox-hq/skills.git",
+        "path": "kiro",
+        "ref": "v0.2005.0",
+        "sha": "505ef779b36c434a4dcad32a8b24180218bb0a5a"
+      },
+      "strict": true,
+      "description": "Bluebox is the observability agent for AI-native development. It gives your coding agent runtime context: how services behave in production, what a change could affect, and the root cause of past investigations. Features and fixes get built on evidence instead of guesses.",
+      "version": "1.0.0",
+      "category": "backend",
+      "keywords": [
+        "bluebox",
+        "service health",
+        "error rate",
+        "p95 latency",
+        "root cause",
+        "check production before i ship",
+        "production context",
+        "who calls this service",
+        "bluebox investigation"
+      ],
+      "license": "Apache-2.0",
+      "author": {
+        "name": "Bluebox",
+        "url": "https://bluebox.ai"
+      },
+      "homepage": "https://bluebox.ai"
+    },
+    {
       "name": "braintrust",
       "source": {
         "source": "url",
