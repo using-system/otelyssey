@@ -36,6 +36,9 @@ plugins:
     ref: "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
   - repo: ollygarden/opentelemetry-agent-skills
     ref: "7629532a1735e960018220734069a149d6840516"
+  - repo: Sahib-Sawhney-WH/sahibs-plugin-marketplace
+    subdir: "plugins/otel"
+    ref: "de66a9c8eb3614a1297e1e737a59c53112b3bf47"
   - repo: rknightion/otel-instrumentation-skills
     subdir: "plugins/otel-instrumentation-skills"
     ref: "6c8c173ad90c5e5f7b28e5511bc7f7053651e92b"

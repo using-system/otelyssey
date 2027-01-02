@@ -427,6 +427,46 @@
       "homepage": "https://github.com/ollygarden/opentelemetry-agent-skills"
     },
     {
+      "name": "otel",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Sahib-Sawhney-WH/sahibs-plugin-marketplace.git",
+        "path": "plugins/otel",
+        "ref": "master",
+        "sha": "de66a9c8eb3614a1297e1e737a59c53112b3bf47"
+      },
+      "strict": true,
+      "description": "OpenTelemetry (SemConv v1.29+ & GenAI), polyglot structured logging best practices, trace-log-metric correlation, PII/secret log redaction, Collector pipelines, and multi-window burn-rate SRE alerts across Python, .NET, TypeScript, Go, Java, and Kubernetes with live PostToolUse AST & Collector YAML guardrails.",
+      "version": "1.1.0",
+      "category": "instrumentation",
+      "keywords": [
+        "opentelemetry",
+        "otel",
+        "logging",
+        "structured-logging",
+        "structlog",
+        "tracing",
+        "metrics",
+        "collector",
+        "genai",
+        "sre",
+        "slo",
+        "prometheus",
+        "grafana",
+        "python",
+        "dotnet",
+        "typescript",
+        "go",
+        "java"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Sahib Sawhney",
+        "email": "sahibsawhneyprofessional@gmail.com"
+      },
+      "homepage": "https://opentelemetry.io/docs/"
+    },
+    {
       "name": "otel-instrumentation-skills",
       "source": {
         "source": "url",
