@@ -2,6 +2,9 @@
 
 Last search: 2027-01-02 (report: #200)
 
+To check once, then remove this line: the first submission whose intake comment names a close record on its `**Store**`
+line. The log of its review must show that each record named was opened.
+
 What a search judged and did not list. A listed plugin is in `.store/`, a ruled one in its closed submission issue:
 neither is repeated here, except two ruled through an older form, whose issue has no `plugin.json` URL. The date is the
 day of the judgment. `recheck` marks an entry the next search judges again, and says what would unblock it or what
