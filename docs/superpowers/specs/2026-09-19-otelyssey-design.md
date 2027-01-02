@@ -258,7 +258,14 @@ cannot be told from the path: the ref is one segment (or GitHub's
    plugin's root, whatever the schema and the case (commands a client
    runs on its own, which neither the review nor the pages show yet,
    #190), a `needs-changes` (at the nightly, a release that stays on
-   the previous one).
+   the previous one). `scripts/servers.py` reads the servers a host
+   loads from another file (`.mcp.json`, the `mcpServers` of a host's
+   manifest): the comment names each one that is not in `mcp.json`, and
+   its file, for the review to rule on what the hosts install (#215);
+   a Copilot agent's or a skill's file that may declare one is named
+   alone. A difference is not an error; a file that cannot be read, or
+   shown under its exact path, is. The record keeps the servers of
+   `mcp.json`.
 3. `scripts/derive.py` builds the record: the manifest first
    (`name`, `version`, `description`, `license`, `homepage`, `author`,
    `keywords`), the repository's GitHub metadata next (its description,
@@ -300,7 +307,8 @@ cannot be told from the path: the ref is one segment (or GitHub's
 
 Inputs: the intake comment's facts (name, version, repository, path,
 tag, sha), the plugin at the sha (`plugin.json`, the README, every
-`SKILL.md`, `mcp.json` when it exists, and a skill's annex files when
+`SKILL.md`, `mcp.json` when it exists, the other files the comment
+names for their servers, and a skill's annex files when
 the manifest, the README, the `SKILL.md` files and `mcp.json` leave
 the relevance unsettled: Markdown and JSON under the skill's directory
 only, at most twenty files, two hundred lines and 64 KB each), the

@@ -203,3 +203,19 @@ def test_a_skipped_host_does_not_hold_the_submission():
     body, verdict = report.render(CANDIDATE, [], VALIDATION, DERIVED, smoke)
     assert verdict == "format-ok"
     assert "**Install on codex**: skipped (not read yet)\n" in body
+
+
+def test_the_servers_outside_mcp_json_stand_in_backticks_for_the_review():
+    line = "**Servers outside `mcp.json`**"
+    body, _ = report.render(CANDIDATE, [], VALIDATION, DERIVED, SMOKE)
+    assert line not in body
+    elsewhere = [
+        {"name": "a", "file": ".mcp.json"},
+        {"name": "b", "file": ".claude-plugin/plugin.json"},
+        {"name": "", "file": "skills/c/agents/openai.yaml"},
+    ]
+    validation = {**VALIDATION, "servers_elsewhere": elsewhere}
+    body, verdict = report.render(CANDIDATE, [], validation, DERIVED, SMOKE)
+    assert verdict == "format-ok"
+    stated = "`a` in `.mcp.json`, `b` in `.claude-plugin/plugin.json`"
+    assert f"{line}: {stated}, `skills/c/agents/openai.yaml`" in body.splitlines()
