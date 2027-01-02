@@ -164,6 +164,11 @@ tests, reviews, checks on real hosts (a plugin is installed under an
 isolated HOME, its code never run beyond that). Each change has its own
 issue, worktree, branch and pull request.
 
+An agent that needs a browser runs Playwright headless: its own Chromium
+in the session's scratch folder, `chromiumSandbox: true`, a throwaway
+profile; never the person's visible Chrome, nor a host's tool that drives
+it. What headless cannot do is left out and reported.
+
 The main agent alone merges, with `python3 -m scripts.merge PR SHA`: it
 takes the reviewed commit only, once `ci` passes and no admission is
 running. A rebase that changes a branch's own diff sends it back to its
