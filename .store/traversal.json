@@ -1,0 +1,40 @@
+{
+  "name": "traversal",
+  "description": "Investigate production incidents with Traversal's AI root cause analysis from Codex.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "InteractionLabs/traversal-plugins",
+  "path": "plugins/codex",
+  "ref": "v0.1.2",
+  "sha": "9980649e14f351943c2d0639e7faec43e455d752",
+  "version": "0.1.0",
+  "author": {
+    "name": "Traversal",
+    "email": "support@traversal.com"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://docs.traversal.com/using-traversal/mcp",
+  "keywords": [
+    "incident-response",
+    "root-cause-analysis",
+    "observability",
+    "sre"
+  ],
+  "skills": true,
+  "mcp": {
+    "traversal": {
+      "type": "streamable-http",
+      "url": "https://api.prod.traversal.com/mcp/"
+    }
+  },
+  "hooks": null,
+  "submitted_in": 280,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T17:09:18Z"
+  }
+}
