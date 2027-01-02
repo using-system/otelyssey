@@ -1,5 +1,18 @@
 # AGENTS.md
 
+## Skills
+
+Before a task, look for it in this list. When a skill matches, read its
+file in full before anything else, then follow it. This list is how you
+find them: your host does not load `skills/` by itself.
+
+- `skills/find-plugins/SKILL.md`: search for new plugins to add to the
+  marketplace, submit them and follow each to its publication.
+
+A skill lives in `skills/<name>/SKILL.md` and has its line here. A
+journal beside it is updated by each run of the skill, in the run's pull
+request.
+
 ## Working conventions
 
 Never commit on `main`: branch first, `type/short-description`. Commit

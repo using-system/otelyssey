@@ -89,6 +89,7 @@ marketplace/<plugin>/README.md       generated: the plugin's page
 README.md                            intro, then the generated plugin list
 scripts/                             the deterministic layer, Python 3.11+, standard library only
 tests/                               pytest on recorded fixtures
+skills/<skill>/SKILL.md              instructions for the maintainer's agents, listed in AGENTS.md
 .github/ISSUE_TEMPLATE/submit-plugin.yml
 .github/workflows/intake.yml         deterministic gates on the submission issue
 .github/workflows/review.md          gh-aw: judgment, conversation, the ruling
@@ -97,6 +98,11 @@ tests/                               pytest on recorded fixtures
 .github/workflows/duplicates.md      gh-aw, weekly audit of the store
 .github/workflows/ci.yml             lint and tests of the scripts, schema check of the store
 ```
+
+`skills/` is not part of the pipeline: no workflow reads it. Its first
+skill, `find-plugins`, searches for new plugins and submits them through
+the same gates as any contributor; a report issue follows each run, and
+`journal.md` keeps what was judged and not listed (#198).
 
 ### The store record
 
