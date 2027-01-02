@@ -346,6 +346,16 @@ def test_validate_carries_the_hooks_of_a_plugin_it_accepts(tmp_path: Path, monke
     assert result["hooks"]["locations"] == ["hooks/hooks.json"]
 
 
+def test_validate_carries_what_the_skills_say(tmp_path: Path, monkeypatch):
+    def fill(plugin: Path) -> None:
+        (plugin / "skills" / "tempo").mkdir(parents=True, exist_ok=True)
+        (plugin / "skills" / "tempo" / "SKILL.md").write_text("---\ndescription: Tempo.\n---\n")
+
+    result = validated(tmp_path, monkeypatch, fill)
+    assert result["errors"] == [] and result["skills"] is True
+    assert {"name": "tempo", "description": "Tempo."} in result["skill_list"]
+
+
 def test_validate_has_no_hooks_to_carry(tmp_path: Path, monkeypatch):
     result = validated(tmp_path, monkeypatch, lambda plugin: None)
     assert result["errors"] == [] and result["hooks"] is None

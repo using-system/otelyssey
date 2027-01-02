@@ -14,9 +14,11 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from scripts import derive, gitrepo, hooks, hooks_review, smoke, stats, store, validate
+from scripts import derive, gitrepo, hooks, hooks_review, skills, smoke, stats, store, validate
 
 SmokeFn = Callable[[str, str, Path, Path], dict[str, dict] | None]
+# what a record can be without: from before the store had it, or since its admission
+LATER = ("skill_list", "hooks")
 PLUGIN_SECONDS = 300  # a whole nightly takes under two minutes
 
 
@@ -55,16 +57,23 @@ def _install_errors(result: dict[str, dict]) -> list[str]:
     return errors
 
 
-def fill_hooks(root: Path, record: dict, checkout: Path) -> list[str]:
-    """The `hooks` field of a record written before the store had it, read at the commit it
-    lists; the reasons when it stays absent, for the next nightly to try again."""
+def fill(root: Path, record: dict, checkout: Path) -> list[str]:
+    """The fields of LATER that the record has not, read at the commit it lists; the reasons when
+    one stays absent, for the next nightly to try again."""
     try:
         gitrepo.clone_at(record["repository"], record["sha"], checkout)
     except gitrepo.RepositoryError as error:
         return [f"repository: {error}"]
-    found, errors = hooks.read(checkout, record["path"])
-    if not errors:
-        store.write_record(root, {**record, "hooks": found})
+    errors: list[str] = []
+    filled = dict(record)
+    if "skill_list" not in record:
+        filled["skill_list"] = skills.read(checkout, record["path"])
+    if "hooks" not in record:
+        found, errors = hooks.read(checkout, record["path"])
+        if not errors:
+            filled["hooks"] = found
+    if filled != record:
+        store.write_record(root, filled)
     return errors
 
 
@@ -93,7 +102,7 @@ def follow(
     Any error on one plugin, or PLUGIN_SECONDS spent on it, is its own failure: the others go on.
     A release with hooks is held until the review accepts its commit in the plugin's open issue
     (hooks_review.collect): that commit is then the one followed, the latest the next night.
-    A record without the `hooks` field gets it at the release it ends the follow on.
+    A record without a field of LATER gets it at the release it ends the follow on.
     """
     result: dict[str, dict] = {}
     for name, record in store.load_store(root).items():
@@ -118,17 +127,17 @@ def follow(
             # its checkout and its installs: the disk is the next plugin's
             shutil.rmtree(workdir / name, ignore_errors=True)
     for name, record in store.load_store(root).items():
-        if "hooks" in record:
+        if all(field in record for field in LATER):
             continue
         try:
             with _at_most(PLUGIN_SECONDS):
-                errors = fill_hooks(root, record, workdir / name / "listed")
+                errors = fill(root, record, workdir / name / "listed")
         except Exception as error:
             errors = [f"{type(error).__name__}: {error}"]
         finally:
             shutil.rmtree(workdir / name, ignore_errors=True)
         for line in _failed(record["ref"], errors)["errors"]:
-            print(f"{name}: hooks not read: {line}", file=sys.stderr)
+            print(f"{name}: skills or hooks not read: {line}", file=sys.stderr)
     return result
 
 

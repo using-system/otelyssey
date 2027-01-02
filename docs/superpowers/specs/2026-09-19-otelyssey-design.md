@@ -123,6 +123,7 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 | `codex` | optional, present when Codex does not read the schema of that release (1.1.0, openai/codex#68670): the `ref`, `sha` and `version` of the last release it reads, or null when the store never had one |
 | `author`, `license`, `homepage`, `keywords` | from `plugin.json` at that sha, the repository's metadata filling the gaps (its owner, its license, its homepage, its topics for a plugin at the root); a license from neither is a `needs-changes`, an author from neither too; keywords may be empty |
 | `skills` | whether the plugin has a skill (`skills/<x>/SKILL.md`) at that sha |
+| `skill_list` | optional: absent until the pipeline read the skills of that release, empty when it has none; else, for each one, its `name`, its `description` and, when its frontmatter has one, its `compatibility` (see Skills) |
 | `mcp` | the servers of the plugin's `mcp.json` at that sha, the keys of the Agent Plugins MCP schema only; no backtick, no control character, no `{env:` or `{file:` (OpenCode would substitute them) in any value; empty without `mcp.json` |
 | `hooks` | optional: absent until the pipeline looked for hooks in that release, null when none was found; else `locations` (the files that declare them) and `events` (see Hooks) |
 | `submitted_in` | the issue number |
@@ -133,6 +134,28 @@ The record is written by the pipeline only: the admission pull request
 creates it, the nightly workflow updates `ref`, `sha`, `version`,
 `codex`, the fields derived from the plugin, and `stats`. It is edited
 by hand only to withdraw a plugin (delete the file).
+
+### Skills
+
+`skills` says whether the plugin has one; `skill_list` says which, for the
+plugin's page and whoever reads the store (#303). `scripts/skills.py`
+reads the frontmatter of each `skills/<x>/SKILL.md` as text:
+
+- `name` is the directory `<x>`, which the Agent Skills format wants to
+  be the skill's name: 64 characters at most, no backtick, none twice;
+- `description` is cut to 300 characters, at a word; empty when there is
+  none;
+- `compatibility`, what the skill needs on the machine, is there only when
+  the frontmatter has one: 500 characters at most, the format's maximum.
+
+It is the plugin's text: one line of printable characters each, 100
+skills at most, escaped by whoever shows it, never an instruction. A link
+is followed inside the repository's checkout only. What cannot be read is
+empty, never an error: a submission does not fail on it.
+
+It is not in the intake's comment, whose size GitHub limits and which the
+review reads: the record of an admitted plugin gets it the next night. The
+agentic workflows read the store without it.
 
 ### Hooks
 
@@ -240,8 +263,9 @@ idempotently:
 - `marketplace/<name>/README.md`: the plugin's page: description, one
   sentence when it has hooks (when they run, and a link to at most three
   hook files at the pinned commit; an event's name only picks a moment,
-  and is never printed), repository link, categories, version and tag, author, license, what
-  its MCP servers need when it has one (a program, a remote host or an
+  and is never printed), repository link, categories, version and tag,
+  author, license, the names of its skills (ten at most), what its MCP
+  servers need when it has one (a program, a remote host or an
   address to set, and the environment variables the user may have to
   set: only what the record knows, and of the plugin's text only a bare
   program name, a host and a variable's name, #255), keywords,
@@ -330,9 +354,10 @@ cannot be told from the path: the ref is one segment (or GitHub's
    a license or an author from neither is an error the contributor
    fixes in `plugin.json`, a `needs-changes`. The comment says which
    fields the repository filled. `skills`, `mcp` and `hooks` come from
-   the validation. When these rules change, `scripts/resync.py` reads the
-   derived fields of the admitted records again, each at its sha, the
-   same way: the nightly run by hand with its `resync` input.
+   the validation; `skill_list` waits for the nightly (see Skills). When
+   these rules change, `scripts/resync.py` reads the derived fields of the
+   admitted records again, each at its sha, the same way: the nightly run
+   by hand with its `resync` input.
 4. `scripts/smoke.py` writes a temporary marketplace holding a copy
    of the checked-out plugin (a relative source: no second clone, no
    network in the smoke) and installs the plugin with Copilot CLI (`copilot plugin
@@ -485,9 +510,9 @@ admission one.
    night, which is followed the next.
    Rulings that cannot be read hold every release with hooks and touch no
    issue.
-   A record without the `hooks` field, from before it existed, then gets
-   it, read at the commit it is on, under the same limit; when that
-   fails, the log says why and the next night tries again.
+   A record without `skill_list` (every one just admitted) or `hooks`
+   (one from before it existed) then gets it, read at the
+   commit it is on, under the same limit; when that fails, the log says why and the next night tries again.
 3. `build.py`, then one commit by the workflow's bot on `main`,
    `chore(store): nightly refresh`, only when something changed. The
    checkout persists no credential: the plugins are cloned in the

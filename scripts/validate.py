@@ -10,7 +10,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-from scripts import gitrepo, hooks, servers, store
+from scripts import gitrepo, hooks, servers, skills, store
 
 SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 SCHEMA_1_1_URL = "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json"
@@ -248,13 +248,14 @@ def validate(
     expected_version: str,
     workdir: Path,
 ) -> dict:
-    """sha, manifest, skills, MCP servers, the ones a host loads from another file, hooks, errors
-    and notes of the plugin at the ref (a tag, a branch, a full sha); never raises on a bad
-    input."""
+    """sha, manifest, skills and what they say, MCP servers, the ones a host loads from another
+    file, hooks, errors and notes of the plugin at the ref (a tag, a branch, a full sha); never
+    raises on a bad input."""
     result: dict = {
         "sha": None,
         "manifest": {},
         "skills": False,
+        "skill_list": [],
         "mcp": {},
         "servers_elsewhere": [],
         "hooks": None,
@@ -278,9 +279,10 @@ def validate(
         result["errors"].append(f"path {path!r}: no such directory at {ref}")
         return result
     manifest, errors = check_manifest(plugin_dir, expected_name, expected_version)
-    skills, mcp, mcp_errors = check_components(plugin_dir)
+    has_skills, mcp, mcp_errors = check_components(plugin_dir)
     result["manifest"] = manifest
-    result["skills"] = skills
+    result["skills"] = has_skills
+    result["skill_list"] = skills.read(checkout, path)
     result["mcp"] = mcp
     result["servers_elsewhere"], servers_errors = servers.read(plugin_dir, mcp)
     result["hooks"], hooks_errors = hooks.read(checkout, path)
