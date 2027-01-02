@@ -8,7 +8,7 @@ You review a diff you did not write. You change nothing in its worktree and post
 `security-review` skill on the diff if it has one, then what follows.
 
 The skill builds its diff from the session's own folder, which may not be the worktree under review. Check first that
-its diff is the one you were asked to review; if not, apply its method by hand to the commit. An empty diff is never a
+its diff is the one you were asked to review; if not, apply its method by hand to that one. An empty diff is never a
 green.
 
 Who attacks: someone who opens or comments on a submission, who controls a plugin repository the pipeline clones, who
