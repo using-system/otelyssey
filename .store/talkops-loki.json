@@ -1,0 +1,56 @@
+{
+  "name": "talkops-loki",
+  "description": "Operational Agent Skills and MCP execution server for Grafana Loki 3.x and Loki Operator (loki.grafana.com/v1): discovery-first LogQL authoring, structured metadata & Bloom filter optimization, service error triage, release regression comparison, cross-pillar trace correlation, FinOps volume attribution, Loki Ruler alerting/recording rules, Compactor log deletion, and Kubernetes LokiStack management.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "talkops-ai/talkops-mcp",
+  "path": "src/loki-mcp-server",
+  "ref": "main",
+  "sha": "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5",
+  "version": "0.2.1",
+  "author": {
+    "name": "TalkOps Team"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://talkops.ai",
+  "keywords": [
+    "ai-agents",
+    "argocd",
+    "argoproj",
+    "devops-ai",
+    "helm",
+    "mcp-server",
+    "mcp-servers",
+    "talkops",
+    "terraform",
+    "traefik",
+    "traefik-ingress"
+  ],
+  "skills": true,
+  "mcp": {
+    "loki": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "talkops-loki-mcp-server==0.2.1",
+        "loki-mcp-server",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "FASTMCP_LOG_LEVEL": "ERROR",
+        "MCP_ALLOW_WRITE": "false"
+      }
+    }
+  },
+  "submitted_in": 223,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T15:16:07Z"
+  }
+}
