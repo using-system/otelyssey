@@ -236,10 +236,11 @@ cannot be told from the path: the ref is one segment (or GitHub's
    missing at the root is an error, named as the legacy layout when
    `.claude-plugin/plugin.json` exists. An `mcp.json` that is not JSON,
    a symbolic link, or whose servers are not of the Agent Plugins MCP
-   schema's shape is an error too, and so is, at 1.1.0, a `hooks.json`
-   (commands a client runs on its own, which neither the review nor the
-   pages show yet), a `needs-changes` (at the nightly, a
-   release that stays on the previous one).
+   schema's shape is an error too, and so is a `hooks.json` at the
+   plugin's root, whatever the schema and the case (commands a client
+   runs on its own, which neither the review nor the pages show yet,
+   #190), a `needs-changes` (at the nightly, a release that stays on
+   the previous one).
 3. `scripts/derive.py` builds the record: the manifest first
    (`name`, `version`, `description`, `license`, `homepage`, `author`,
    `keywords`), the repository's GitHub metadata next (its description,

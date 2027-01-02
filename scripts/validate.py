@@ -156,12 +156,12 @@ def check_layout(plugin_dir: Path) -> list[str]:
     return notes
 
 
-def check_hooks(plugin_dir: Path, manifest: dict) -> list[str]:
-    """1.1.0 makes hooks.json a component: commands a client runs on its own during a session.
-    Nothing in the intake, the review or the pages shows them yet, so they are refused; at
-    1.0.0 the file is none of the format's and a client ignores it."""
-    path = plugin_dir / "hooks.json"
-    if manifest.get("$schema") == SCHEMA_1_1_URL and (path.exists() or path.is_symlink()):
+def check_hooks(plugin_dir: Path) -> list[str]:
+    """A hooks.json at the plugin's root, which 1.1.0 makes a component: commands a client runs
+    on its own during a session. Nothing in the intake, the review or the pages shows them yet
+    (#190), so they are refused. Whatever the schema declared, Copilot CLI loads the file
+    without reading it; whatever the case, a Mac opens Hooks.json as hooks.json."""
+    if any(entry.name.casefold() == "hooks.json" for entry in plugin_dir.iterdir()):
         return ["hooks.json: the marketplace does not take a plugin with portable hooks yet"]
     return []
 
@@ -239,7 +239,7 @@ def validate(
     result["manifest"] = manifest
     result["skills"] = skills
     result["mcp"] = mcp
-    result["errors"] = errors + mcp_errors + check_hooks(plugin_dir, manifest)
+    result["errors"] = errors + mcp_errors + check_hooks(plugin_dir)
     result["notes"] = check_layout(plugin_dir)
     return result
 
