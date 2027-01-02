@@ -39,7 +39,7 @@ jobs:
         # carries no artifact
         if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'admission/')
         run: |
-          npm install -g @anthropic-ai/claude-code@2.1.278
+          npm install -g @anthropic-ai/claude-code@2.1.352
           python3 -m scripts.loads
       - name: Agentic workflows compiled
         env:
