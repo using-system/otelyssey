@@ -1,0 +1,62 @@
+name: pages
+
+# the website: built from the store, the reviews and site/, never committed. The admission and the
+# nightly push to main with the app's token, and GitHub starts a workflow on those pushes, as it
+# does not on the GITHUB_TOKEN's own
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".store/**"
+      - "reviews/**"
+      - "site/**"
+      # what scripts/site.py imports
+      - "scripts/build.py"
+      - "scripts/cards.py"
+      - "scripts/flags.py"
+      - "scripts/markup.py"
+      - "scripts/seachart.py"
+      - "scripts/site.py"
+      - "scripts/sitedata.py"
+      - "scripts/store.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+# one deployment at a time, never cut in the middle; of those that wait, GitHub keeps the last
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # reads what others wrote, and can write nothing
+  build:
+    if: github.ref == 'refs/heads/main' # a run by hand on a branch publishes nothing
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the website
+        run: python3 -m scripts.site --out _site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  # publishes the artifact, without a checkout
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
