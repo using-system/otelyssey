@@ -56,13 +56,17 @@ LEAK_RE = re.compile(r"\bskills?\b|\bgraders?\b|\brubrics?\b|\.md\b", re.IGNOREC
 # and "reason" follow the order of the task's rubric; a reason names the six answers by their
 # number, and "places" says which numbers the two shown had in that judgment. "traces" are the names
 # of the plugin's own found in its answers: a trial whose answers hold one was not blind.
+# "unknown_packages" are the names the answer tells to install or pull that were not found in their
+# registry, or are not what it says: a page warns the reader beside the answer.
 NOTE = (
     "Written by a small model, not by the plugin's author, and not corrected. For each task, "
     "several answers were written on each side; the one shown has the median score, mistakes "
-    "included. Check a command or a configuration before you use it."
+    "included. Check a command or a configuration before you use it: a package, an image or a "
+    "model named here may not exist, or may not be what the answer says."
 )
 SIDES = ("without", "with")
 TRACE_RE = re.compile(r"^[A-Za-z0-9._:/-]{2,60}\Z")  # a name, safe to type in a shell
+PACKAGE_RE = re.compile(r"^[A-Za-z0-9@][A-Za-z0-9@._:/+-]{1,119}\Z")  # the same, with an npm scope
 MAX_ANSWER = 16_000  # characters: a longer answer is left out, never cut
 MAX_REASON = 1_000
 # a folder of a machine, or a key that works somewhere: a model has none of them to give
@@ -226,12 +230,22 @@ def answer_errors(text: object, most: int = MAX_ANSWER) -> list[str]:
     return errors
 
 
+def holds(text: str, name: str) -> bool:
+    """Whether the text has this name, and not only a longer one."""
+    return bool(re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text))
+
+
 def _shown_errors(task: dict, side: str, trial: dict, rubric: list[dict]) -> list[str]:
     """One side of a task: the answer shown is the median one, and its points make its score."""
     scores, shown = task["scores"][side], task["shown"][side]
-    if _shape(shown, ("attempt", "score", "text", "left_out"), side):
-        return _shape(shown, ("attempt", "score", "text", "left_out"), side)
-    errors = []
+    errors = _shape(shown, ("attempt", "score", "text", "left_out", "unknown_packages"), side)
+    if errors:
+        return errors
+    unknown = shown["unknown_packages"]
+    if not store._strings(unknown) or not all(map(PACKAGE_RE.match, unknown)):
+        errors.append(f"{side}: unknown_packages: not a list of plain names")
+    elif not all(holds(str(shown["text"] or ""), name) for name in unknown):
+        errors.append(f"{side}: unknown_packages: a name that is not in the answer")
     if round(sum(scores) / len(scores), 1) != trial[side]:
         errors.append(f"{side}: the scores do not make the review's")
     attempt = median(scores)

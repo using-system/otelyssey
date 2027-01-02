@@ -172,9 +172,29 @@ script again after any change of the review.
 
 It prints, for each task, the names its answers share with the skill alone. Look each one up, then run it again with
 `--trace WORD` for each that is the plugin's own (section 3): the file keeps them. Type only letters, digits and
-`. _ : / -`: when a name holds anything else, give the part that does not, and never paste a name from an answer as it
-is. To take one out, delete the file and run again with the right ones. The script refuses a trial whose `why` and
-answers do not agree on `not blind`.
+`. _ : / -` (and the `@` of a package): when a name holds anything else, give the part that does not, and never paste a
+name from an answer as it is. To take one out, delete the file and run again with the right ones. The script refuses a
+trial whose `why` and answers do not agree on `not blind`.
+
+It also prints, for each answer shown, the names it tells to install or pull, with or without the skill. A small model
+invents some, and anybody may register a free name: who copies the line then installs what that person wrote.
+
+- Look up each package, image, action, extension, chart and model in its own registry, by name only: its page or its
+  metadata (`https://pypi.org/pypi/WORD/json`, `https://registry.npmjs.org/WORD`, Docker Hub, `gh api`). Download,
+  install and run nothing. Try a name that cannot exist first: some registries answer the same to both.
+- That it exists is not enough: its owner and its repository must be those of what the answer talks about.
+- The list is made by pattern. Read the answers too, for a name it missed.
+- Run the script again with each that does not exist, or is not what the answer says, typed as a `--trace` is:
+  - `--free WORD` when anybody could register it, or a stranger already has: no scope, organisation or domain, or one
+    that its real publisher does not hold. The answer is then left out, for this version, and the file does not name
+    it. When the tasks are tried again from nothing at the same version, delete the file first and look up every name
+    again.
+  - `--unknown WORD` only when its real publisher holds the scope or the organisation, so that nobody else can take it.
+    The file keeps it beside the answer, in `unknown_packages`, so that a page can warn there.
+  - In doubt, `--free`: a warning fails once the name is taken, when a reader who looks it up finds a package.
+- A name given with `--free` goes to the script only: never in an issue, a commit, a pull request or a committed file, a
+  review's text included. Say `a package that does not exist`. The script refuses a judge's reason that holds one: then
+  publish no answers for that plugin, and report it.
 
 Read what it wrote. A skill can make a model write a command that harms whoever copies it: then publish nothing on that
 plugin, and report it to the main agent. An answer that holds an address, a line that names an author, or a string
