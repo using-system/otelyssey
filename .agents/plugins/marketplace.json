@@ -270,6 +270,41 @@
       "homepage": "https://last9.io/mcp"
     },
     {
+      "name": "logbrew",
+      "description": "Error tracking, logs, distributed traces, metrics, OpenTelemetry (OTLP), and product analytics your AI agent can read. Connects the hosted LogBrew MCP server and adds 4 skills to debug a production error, add error tracking to an app, read product analytics, and check a release.",
+      "version": "0.3.26",
+      "keywords": [
+        "observability",
+        "error-tracking",
+        "logging",
+        "distributed-tracing",
+        "metrics",
+        "opentelemetry",
+        "product-analytics",
+        "debugging",
+        "mcp",
+        "ai-agents"
+      ],
+      "author": {
+        "name": "LogBrew",
+        "email": "support@logbrew.co",
+        "url": "https://logbrew.co"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/LogBrewCo/observability.git",
+        "path": "./plugins/logbrew",
+        "ref": "v0.3.26",
+        "sha": "f352b02e46c4203157313d7d8b4c8147e14894f0"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://logbrew.co"
+    },
+    {
       "name": "logpacer",
       "description": "Connect your coding agent to the hosted LogPacer MCP server, with skills for setting up collection, instrumenting apps and investigating logs.",
       "version": "0.1.2",

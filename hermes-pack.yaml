@@ -21,6 +21,9 @@ plugins:
   - repo: last9/last9-mcp-server
     subdir: "plugins/openai"
     ref: "f063a779b7a6e0227e1b2906be3eea4b4b402c56"
+  - repo: LogBrewCo/observability
+    subdir: "plugins/logbrew"
+    ref: "f352b02e46c4203157313d7d8b4c8147e14894f0"
   - repo: LogPacer/logpacer-marketplace
     ref: "e1d62893fe420523e50eadecbd1d882adb795a67"
   - repo: newrelic-partners/Github-Copilot-plugin
