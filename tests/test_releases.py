@@ -421,6 +421,15 @@ def test_an_error_is_plain_text_in_the_log():
     assert releases._failed("v1", ["key ###[group]x"])["errors"] == ["key ## [group]x"]
 
 
+def test_what_a_held_release_asks_is_plain_text_in_the_log(tmp_path: Path, monkeypatch, capsys):
+    held = {"oddyssey": {"status": "held", "ask": {"body": "###[group]x\n::group::y"}}}
+    monkeypatch.setattr(releases, "follow", lambda *args: held)
+    assert releases.main(["--workdir", str(tmp_path), "--json"]) == 0
+    out = capsys.readouterr().out
+    assert "##[" not in out and not any(line.startswith("::") for line in out.splitlines())
+    assert json.loads(out) == held
+
+
 def two_jobs(tmp_path: Path, monkeypatch, output: str = "ok", **said: object) -> dict:
     """The fixture record after the nightly's two jobs on a release of its plugin.
     In the first, every host passes with this output; `said` changes its answer."""

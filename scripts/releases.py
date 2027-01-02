@@ -229,7 +229,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.installs and args.smoke:
         args.installs.write_text(json.dumps(answers, ensure_ascii=False), encoding="utf-8")
     if args.json:
-        print(json.dumps(result, indent=2))
+        # the same JSON, in a log that reads `##[` as a command wherever it stands in the line
+        print(json.dumps(result, indent=2).replace("##[", "#\\u0023["))
     else:
         for name, r in result.items():
             print(f"{name}: {r['status']} {r['ref']}")
