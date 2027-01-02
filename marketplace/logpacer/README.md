@@ -7,6 +7,7 @@ Connect your coding agent to the hosted LogPacer MCP server, with skills for set
 - Version: 0.1.2 (`main`, commit `e1d62893fe42`)
 - Author: [LogPacer](https://logpacer.com)
 - License: MIT
+- Skills: `logpacer`, `logpacer-install-edgepacer`, `logpacer-instrument-otlp`, `logpacer-investigate`, `logpacer-logging-setup`, `logpacer-metrics-panels`, `logpacer-monitors-alerts`, `logpacer-pick-sources`
 - MCP setup: access to `app.logpacer.com`, which may ask you to sign in
 - Keywords: `logpacer`, `logs`, `observability`, `mcp`, `otlp`, `metrics`, `traces`
 - Homepage: <https://logpacer.com>

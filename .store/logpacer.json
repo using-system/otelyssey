@@ -26,6 +26,40 @@
     "traces"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "logpacer",
+      "description": "Start here for LogPacer tasks. Use when connecting or choosing deployments and accounts, setting up collection, instrumentation, metrics or monitors, when a change waits for approval, or when a tool returns role_required, scope_required or operations_not_enabled."
+    },
+    {
+      "name": "logpacer-install-edgepacer",
+      "description": "Install EdgePacer, LogPacer's host agent, on a server, into Docker or into a Kubernetes cluster, then confirm the host reports the log sources it discovered. Use when the user asks to get a server's, container's or cluster's logs into LogPacer, to install or connect EdgePacer, or when a host is…"
+    },
+    {
+      "name": "logpacer-instrument-otlp",
+      "description": "Instrument an application to send OpenTelemetry traces and metrics over OTLP to the local EdgePacer, for Node.js, Python, Java, .NET, Go, Ruby and PHP. Use when the user asks to add tracing or app metrics, send OTLP to LogPacer, set OTEL_* environment variables, or see an app's spans in LogPacer."
+    },
+    {
+      "name": "logpacer-investigate",
+      "description": "Investigate logs, traces and metrics in LogPacer. Find the right source, learn its fields, search and count, follow trace and span ids across sources, open full events, and report what the evidence supports. Use for any question about what an app or host logged, error rates, incidents, slow…"
+    },
+    {
+      "name": "logpacer-logging-setup",
+      "description": "Make an application's logs collectable by LogPacer and correlated with its traces, in the format the app already writes. Use when the user asks how an app should log for LogPacer, to add trace or span ids to log lines, when LogPacer does not pick up an app's logs, or before changing a logger's…"
+    },
+    {
+      "name": "logpacer-metrics-panels",
+      "description": "Build LogPacer metrics boards and PromQL panels from the metrics an account already reports, previewing every query first. Use when the user asks for a dashboard, board, chart or panel in LogPacer, to graph a metric, or to write or fix PromQL against LogPacer metrics."
+    },
+    {
+      "name": "logpacer-monitors-alerts",
+      "description": "Set up LogPacer cron monitors that alert when a scheduled job stops checking in, wire the job's check-in, and request notification destinations such as Slack, email or a webhook for a human to complete. Use when the user asks to monitor a cron job, backup or scheduled task, to get alerted in Slack…"
+    },
+    {
+      "name": "logpacer-pick-sources",
+      "description": "Choose which log sources EdgePacer discovered LogPacer should analyze and collect, read Source analysis outcomes, start, stop and resume collection, and set Handling modes on the logging profile. Use after EdgePacer is installed, when the user asks what LogPacer found on a host, to collect or stop…"
+    }
+  ],
   "mcp": {
     "logpacer": {
       "type": "streamable-http",

@@ -7,6 +7,7 @@
 - Version: 0.1.25 (`0.1.25`, commit `1af0c19efd68`)
 - Author: Google Cloud Platform
 - License: Apache-2.0
+- Skills: `anomaly-detection`, `cloud-logging`, `cloud-monitoring`, `data-ingestion`, `gcp-architecture-discovery`, `gcp-mcp-setup`, `gcp-playbooks`, `gcp-setup`, `gcp-slo-management`, `generic-mitigations`, and 6 more
 - Keywords: none
 - Homepage: <https://github.com/GoogleCloudPlatform/sre-plugin#readme>
 - Stars 162, forks 15, watchers 1 (refreshed 2027-01-02T15:58:16Z)

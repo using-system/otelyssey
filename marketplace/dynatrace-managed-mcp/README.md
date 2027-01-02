@@ -7,6 +7,7 @@ MCP server for Dynatrace Managed (self-hosted): query logs, metrics, events, ent
 - Version: 2.0.0 (`v2.0.0`, commit `857cecf40383`)
 - Author: [Dynatrace](https://www.dynatrace.com)
 - License: Apache-2.0
+- Skills: `dynatrace-managed`
 - MCP setup: `npx` on your machine; environment variables you may have to set: `DT_ENVIRONMENT_CONFIGS`
 - Keywords: `dynatrace`, `dynatrace-managed`, `mcp`, `observability`, `monitoring`, `apm`, `logs`, `metrics`, `slo`
 - Homepage: <https://github.com/dynatrace-oss/dynatrace-managed-mcp#readme>

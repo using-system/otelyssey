@@ -7,10 +7,11 @@ Operational skills and MCP execution server for Prometheus 3.0+, Thanos, Mimir, 
 - Version: 0.2.1 (`main`, commit `b293ef8cf679`)
 - Author: TalkOps Team
 - License: Apache-2.0
+- Skills: `authoring-and-testing-prometheus-rules`, `authoring-promql-and-analyzing-metrics`, `configuring-prometheus-scraping-and-discovery`, `onboarding-exporters-and-instrumentation`, `optimizing-tsdb-cardinality-and-finops`, `triaging-prometheus-incidents-and-slos`
 - MCP setup: `uvx` on your machine
 - Keywords: none
 - Homepage: <https://talkops.ai/docs/category/integrations--mcp-servers>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T17:32:17Z)
+- Stars 4, forks 4, watchers 1 (refreshed 2027-01-02T18:19:02Z)
 
 ## Install
 

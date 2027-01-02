@@ -7,6 +7,7 @@ Error tracking, logs, distributed traces, metrics, OpenTelemetry (OTLP), and pro
 - Version: 0.3.26 (`v0.3.26`, commit `f352b02e46c4`)
 - Author: [LogBrew](https://logbrew.co)
 - License: MIT
+- Skills: `debug-production`, `instrument-app`, `product-analytics`, `verify-release`
 - MCP setup: access to `logbrew.co`, which may ask you to sign in
 - Keywords: `observability`, `error-tracking`, `logging`, `distributed-tracing`, `metrics`, `opentelemetry`, `product-analytics`, `debugging`, `mcp`, `ai-agents`
 - Homepage: <https://logbrew.co>

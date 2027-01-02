@@ -25,6 +25,84 @@
     "logging"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "signoz-creating-alerts",
+      "description": "Create a new SigNoz alert rule from a natural-language intent: threshold, anomaly, log-volume, error-rate, latency, or absent-data alerts across metrics, logs, traces, and exceptions. Make sure to use this skill whenever the user says \"alert me when…\", \"notify me if…\", \"set up monitoring for…\"…"
+    },
+    {
+      "name": "signoz-creating-dashboards",
+      "description": "Create a new SigNoz dashboard from a natural-language intent: import a curated template (PostgreSQL, Redis, JVM, k8s, hostmetrics, APM, LLM, etc.) when one fits, or build a custom dashboard from scratch with metric / trace / log panels. Make sure to use this skill whenever the user says \"create a…"
+    },
+    {
+      "name": "signoz-explaining-alerts",
+      "description": "Describe what an existing SigNoz alert rule does in plain language: the signal it watches, its threshold and evaluation behavior, where it notifies, and how often it has fired. Make sure to use this skill whenever the user asks \"what does this alert do\", \"explain alert X\", \"walk me through this…"
+    },
+    {
+      "name": "signoz-explaining-dashboards",
+      "description": "Explain what an existing SigNoz dashboard shows in plain operational language: the panels, queries, variables, and what to watch for on each. Make sure to use this skill whenever the user asks \"explain this dashboard\", \"what does my [X] dashboard show\", \"walk me through the panels\", \"show this…"
+    },
+    {
+      "name": "signoz-generating-queries",
+      "description": "Generate, write, or run an ad-hoc query against SigNoz observability data (metrics, logs, or traces) without wrapping it in a dashboard panel or alert. Make sure to use this skill whenever the user asks \"show me error rates\", \"query logs for timeout errors\", \"what's the p99 latency for the cart…"
+    },
+    {
+      "name": "signoz-investigating-alerts",
+      "description": "Diagnose why a SigNoz alert fired by correlating the alert's own signal with neighbor signals (error rate, latency, throughput, CPU/memory), traces, and logs around the fire window, and rank likely causes. Make sure to use this skill whenever the user asks \"why did this alert fire\", \"what caused…"
+    },
+    {
+      "name": "signoz-managing-views",
+      "description": "Create, list, inspect, update, rename, or delete a SigNoz saved Explorer view for traces, logs, metrics, Cost Meter, or audit events. Make sure to use this skill whenever the user says \"save this query as a view\", \"save this filter\", \"bookmark this search\", \"list my saved views\", \"rename the X…"
+    },
+    {
+      "name": "signoz-mcp-setup",
+      "description": "Initialize or repair SigNoz MCP server configuration for Agent Plugins v1, Claude Code, Codex, Cursor, VS Code/GitHub Copilot, Claude Desktop, Gemini CLI, Devin CLI, Grok Build, Windsurf, Zed, Antigravity CLI, OpenCode, or another MCP client. Use this skill before any SigNoz docs, query, dashboard…"
+    },
+    {
+      "name": "signoz-migrating-datadog-dashboards",
+      "description": "Recreate one Datadog dashboard in SigNoz: read the Datadog dashboard JSON, work out what every widget shows, check which of its metrics, tags, and attributes exist in the SigNoz workspace, translate each query, pick the matching SigNoz panel with the right stacking, axis, unit, and threshold…"
+    },
+    {
+      "name": "signoz-migrating-datadog-instrumentation",
+      "description": "Inspects the service repo and migrates Datadog collection to OpenTelemetry and SigNoz. Prepares reversible code, Collector, Agent or deployment changes for traces, metrics, logs and infrastructure. Make sure to use this skill whenever the user says \"replace ddtrace\", \"dual ship Datadog and SigNoz\"…"
+    },
+    {
+      "name": "signoz-migrating-datadog-monitors",
+      "description": "Recreates a Datadog monitor as a SigNoz alert rule. Translates its query, groups, thresholds, timing, no-data behavior, recovery, message and routing, reports unsupported options and dry-runs the rule. Standalone creates default to enabled. Coordinated migrations start in preview. Make sure to use…"
+    },
+    {
+      "name": "signoz-migrating-from-datadog",
+      "description": "Guides a Datadog to SigNoz migration from discovery and dual shipping through resource conversion, comparison, rollback and on-call handover. Make sure to use this skill whenever the user says \"move us off Datadog\", \"audit this repo for a SigNoz migration\", \"migrate our Datadog saved searches\"…"
+    },
+    {
+      "name": "signoz-modifying-dashboards",
+      "description": "Modify or delete an existing SigNoz dashboard: add or remove panels, edit a panel's query, threshold, or unit, rename the dashboard, change a panel type (graph ↔ table ↔ value), rearrange the layout, add or edit variables, or update tags. Make sure to use this skill whenever the user says \"add a…"
+    },
+    {
+      "name": "signoz-reducing-telemetry-cost",
+      "description": "Investigate and reduce SigNoz telemetry ingestion cost and metric cardinality across metrics, logs, and traces. Find what drives SigNoz spend (via the Cost Meter), which metrics have runaway or unbounded label cardinality, and safe, dashboard-, alert-, and Infra-page-aware ways to cut volume. Make…"
+    },
+    {
+      "name": "signoz-searching-docs",
+      "description": "Look up information in SigNoz documentation. Make sure to use this skill whenever the user asks \"how do I\", \"where in the docs\", \"what does the docs say about\", \"find docs for\", or otherwise needs reference material on SigNoz instrumentation, OpenTelemetry setup, self-hosted deployment, API…"
+    },
+    {
+      "name": "signoz-setting-up-observability",
+      "description": "Run the end-to-end observability setup for a service whose telemetry already flows into SigNoz: capture the SLI/SLO, explore the data (RED/USE), then build focused dashboards, saved Explorer views, and burn-rate and absent-data alerts, with a tuning loop. Make sure to use this skill whenever the…"
+    },
+    {
+      "name": "signoz-translating-datadog-queries",
+      "description": "Translate one Datadog query (a metric query, a log search, a span/APM query, or a formula over them) into a SigNoz Query Builder query, resolve every metric and tag name against what the SigNoz workspace actually stores, and dry-run the result. Make sure to use this skill whenever the user pastes a…"
+    },
+    {
+      "name": "signoz-verifying-datadog-migration",
+      "description": "Checks the result of a Datadog to SigNoz migration against the original requirements and reports proven conversion defects. Make sure to use this skill before finishing a migration, even after a failed rollout or a fix. Use it for \"does this migrated dashboard match?\", \"check our converted…"
+    },
+    {
+      "name": "signoz-writing-clickhouse-queries",
+      "description": "Write raw ClickHouse SQL for a SigNoz dashboard panel: timeseries, value, or table widgets that the builder UI cannot express (custom joins, window functions, regex extraction over log bodies, aggregations beyond builder syntax). Trigger when the user explicitly asks for a \"ClickHouse query\", a…"
+    }
+  ],
   "mcp": {
     "signoz": {
       "type": "streamable-http",

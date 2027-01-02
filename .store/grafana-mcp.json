@@ -28,6 +28,12 @@
     "monitoring"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "grafana-mcp-tools",
+      "description": "Install, configure, and use the Grafana MCP server (mcp-grafana) effectively. Covers setup via Docker or binary, environment variables, CLI flags, choosing tools, RBAC, and best practices for context window management. Use when the user wants to set up mcp-grafana, configure which Grafana MCP tools…"
+    }
+  ],
   "mcp": {
     "grafana": {
       "type": "stdio",

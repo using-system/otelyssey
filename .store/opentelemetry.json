@@ -18,6 +18,36 @@
   "homepage": "https://github.com/talkops/talkops-mcp",
   "keywords": [],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "auditing-observability-security-posture",
+      "description": "Audits OpenTelemetry Collectors, Instrumentation CRDs, Kubernetes RBAC ClusterRoles, and eBPF instrumentation DaemonSets for plaintext secrets, insecure TLS skips, exposed debug extensions, writable hostPath mounts, missing PII scrubbing, root containers, and excessive RBAC permissions. Use when…"
+    },
+    {
+      "name": "controlling-telemetry-cardinality-and-noise",
+      "description": "Configures OTTL transform, filter, k8sattributes, and redaction processors on OpenTelemetry Collectors to drop noisy healthcheck endpoints, parse structured JSON logs, scrub PII and sensitive credentials in-flight, and normalize high-cardinality URL paths and metric attributes. Use when…"
+    },
+    {
+      "name": "instrumenting-kubernetes-workloads",
+      "description": "Instruments Kubernetes Deployments, StatefulSets, and DaemonSets using OpenTelemetry Operator auto-instrumentation CRDs, zero-code eBPF/OBI DaemonSets, or manual SDKs across Java, Python, Node.js, .NET, Go, Rust, and C++. Use when onboarding services to OpenTelemetry, enabling or removing workload…"
+    },
+    {
+      "name": "provisioning-opentelemetry-collectors",
+      "description": "Designs, provisions, configures, and validates OpenTelemetry Collector topologies on Kubernetes across DaemonSet agents, Deployment gateways, and StatefulSet tail-samplers or Target Allocator pools. Use when deploying new OpenTelemetry collectors, setting up two-tier Agent-to-Gateway architectures…"
+    },
+    {
+      "name": "troubleshooting-telemetry-pipelines",
+      "description": "Diagnoses silent telemetry drops, exporter queue backpressure, OOMKills, CrashLoopBackOff, RBAC 403 denials, TargetAllocator scrape failures, and stalled Operator admission webhooks across OpenTelemetry Collectors and Kubernetes workloads, with instant last-known-good config rollback. Use when…"
+    },
+    {
+      "name": "tuning-sampling-and-trace-derived-metrics",
+      "description": "Configures head probabilistic sampling, two-tier trace-ID load-balanced tail sampling, and pre-sampling spanmetrics and servicegraph connectors on OpenTelemetry Collectors to preserve 100% accurate RED metrics and dependency topology while cutting trace ingestion costs. Use when reducing trace…"
+    },
+    {
+      "name": "upgrading-opentelemetry-components",
+      "description": "Safely upgrades OpenTelemetry Collector versions, migrates deprecated collector YAML syntax (logging exporter, memory_ballast extension, opencensus, loki exporter, and legacy internal telemetry address), aligns HTTP semantic conventions, and upgrades Operator CRDs (v1alpha1 to v1beta1 for…"
+    }
+  ],
   "mcp": {
     "opentelemetry": {
       "type": "stdio",

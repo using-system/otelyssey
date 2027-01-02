@@ -7,6 +7,7 @@ Ask your AI what broke. WizeLens gives it read-only access to your traces, error
 - Version: 1.0.0 (`v1.0.0`, commit `d87a3a71724f`)
 - Author: [WizeWorks LLC](https://wizelens.com)
 - License: MIT
+- Skills: `investigate`
 - MCP setup: access to `mcp.wizelens.com`, which may ask you to sign in
 - Keywords: `observability`, `tracing`, `opentelemetry`, `apm`, `errors`, `performance`, `n+1`, `sql`, `security`, `logs`, `metrics`, `mcp`
 - Homepage: <https://wizelens.com/ai/>

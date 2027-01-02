@@ -7,9 +7,10 @@ Datadog API CLI with 49 command groups, 300+ subcommands. Skills and domain agen
 - Version: 3.4.0 (`v3.4.0`, commit `8d2208009814`)
 - Author: Datadog
 - License: Apache-2.0
+- Skills: `dd-apm`, `dd-code-generation`, `dd-debugger`, `dd-docs`, `dd-file-issue`, `dd-idp`, `dd-inference-benchmarks`, `dd-logs`, `dd-monitors`, `dd-pup`, and 3 more
 - Keywords: `datadog`, `monitoring`, `logs`, `apm`, `metrics`, `security`, `infrastructure`
 - Homepage: <https://github.com/DataDog/pup#readme>
-- Stars 1066, forks 155, watchers 4 (refreshed 2027-01-02T10:28:54Z)
+- Stars 1066, forks 156, watchers 4 (refreshed 2027-01-02T18:19:02Z)
 
 ## Install
 

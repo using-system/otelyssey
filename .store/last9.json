@@ -17,6 +17,73 @@
   "homepage": "https://last9.io/mcp",
   "keywords": [],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "analyze-slow-queries",
+      "description": "Use when ranking slow database queries and separating query-shape problems from server-resource pressure."
+    },
+    {
+      "name": "coding-agent-otel",
+      "description": "Configure OpenTelemetry (OTLP) export to Last9 for AI coding agents — Claude Code, Codex CLI, Gemini CLI, and OpenCode — and query token usage, API cost, cache hit rate, commits, and lines of code in Last9 using sparse-counter-safe PromQL."
+    },
+    {
+      "name": "diagnose-error-rate",
+      "description": "Use when diagnosing an elevated service error rate across metrics, exceptions, traces, logs, and dependencies."
+    },
+    {
+      "name": "exception-root-cause-investigation",
+      "description": "Use when continuing from observed exceptions into aggregate logs to identify root-cause signals."
+    },
+    {
+      "name": "go-agent-install",
+      "description": "Install Last9 go-agent instrumentation into a Go service — base setup, chi router, database/sql tracing, and opt-in features like HTTP request/response body capture, with build and telemetry verification. Use when the user wants to add Last9 tracing to a Go app, \"install go-agent\", \"instrument my…"
+    },
+    {
+      "name": "investigate-latency-spike",
+      "description": "Use when investigating a service latency spike across performance metrics, deviations, traces, logs, and dependencies."
+    },
+    {
+      "name": "last9-api",
+      "description": "Call the Last9 REST API from the command line with a stdlib Python helper that handles refresh-token exchange, access-token caching, and the X-LAST9-API-TOKEN header. Use when calling the Last9 REST API from scripts, CI, or an agent without the MCP server — exchanging refresh tokens for access…",
+      "compatibility": "Requires python3; network access to app.last9.io"
+    },
+    {
+      "name": "last9-cloudwatch",
+      "description": "Investigate AWS CloudWatch metrics in Last9 with read-only MCP queries. Covers Billing, RDS/Aurora, ElastiCache, MSK, DynamoDB, EC2, SQS, DMS, KMS, and S3. Discover resource metrics, interpret statistics and units, and distinguish sparse data from missing delivery.",
+      "compatibility": "Requires the Last9 MCP server connected to the session"
+    },
+    {
+      "name": "last9-docs",
+      "description": "Verify Last9 API paths, authentication headers, OTLP ingestion endpoints, OpenTelemetry Collector flags, Helm values, and query syntax against published Last9 documentation before quoting or generating configs. Usable with or without the Last9 MCP server connected."
+    },
+    {
+      "name": "last9-emit-telemetry",
+      "description": "Emit isolated, attributable Last9 OTLP metrics, logs, and traces for testing alerts, investigations, service profiles, and correlation. Use when generating synthetic Last9 telemetry, running telemetrygen against a Last9 OTLP endpoint, seeding an acceptance_run, or verifying that test signals are…",
+      "compatibility": "Requires Python 3 and telemetrygen (or equivalent) locally, a user-authorized local OTLP credential file, and the Last9 MCP server for readback"
+    },
+    {
+      "name": "last9-logs",
+      "description": "Query Last9 logs effectively — service-first scoping, attribute filters over body search, aggregate-then-drill. Use when querying or searching Last9 logs, finding log errors, building a get_logs logjson pipeline, or debugging a symptom through logs (\"query logs\", \"find logs\", \"search logs\", \"log…",
+      "compatibility": "Requires the Last9 MCP server (last9-mcp-server) connected to the session"
+    },
+    {
+      "name": "last9-traces",
+      "description": "Guided trace investigation and tracejson query reference for Last9. Interviews the user with 5 targeted questions (service, environment, time window, symptom, scope), fires the right tool call, and carries the reference card for get_traces tracejson pipelines. Use when investigating a trace issue…",
+      "compatibility": "Requires the Last9 MCP server (last9-mcp-server) connected to the session"
+    },
+    {
+      "name": "otel-instrumentation-audit",
+      "description": "Use when auditing, adding, or fixing OpenTelemetry (OTel) instrumentation in a backend service that sends traces, logs, or metrics to Last9, or when a service, environment, database, dependency, exception, or trace-to-log link is missing or wrong in Last9."
+    },
+    {
+      "name": "scoped-log-attribute-discovery",
+      "description": "Use before building aggregate log filters when service-scoped log fields must be discovered."
+    },
+    {
+      "name": "telemetry-optimization",
+      "description": "Analyze traces, logs, and metrics with bounded read-only Last9 aggregates to identify volume and cardinality reductions, and render export-only OpenTelemetry Collector or Helm drafts. Use when the user wants to reduce, optimize, trim, or lower telemetry cost."
+    }
+  ],
   "mcp": {
     "last9": {
       "type": "streamable-http",

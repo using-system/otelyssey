@@ -26,6 +26,7 @@
     "mcp"
   ],
   "skills": false,
+  "skill_list": [],
   "mcp": {
     "phoenix": {
       "type": "stdio",
@@ -40,9 +41,9 @@
   "submitted_in": 103,
   "admitted_at": "2026-09-20",
   "stats": {
-    "stars": 12910,
+    "stars": 12913,
     "forks": 1474,
     "watchers": 59,
-    "refreshed_at": "2027-01-02T15:58:16Z"
+    "refreshed_at": "2027-01-02T18:19:02Z"
   }
 }

@@ -7,6 +7,7 @@ Query and analyze SparkLogs: system and application logs plus device health and 
 - Version: 1.15.0 (`dist`, commit `6adb856485cb`)
 - Author: IT Lightning, LLC
 - License: Apache-2.0
+- Skills: `sparklogs-analyze-cause`, `sparklogs-ask`, `sparklogs-client-review`, `sparklogs-feedback`, `sparklogs-fleet-report`, `sparklogs-investigate`, `sparklogs-onboarding-report`
 - MCP setup: access to `mcp.sparklogs.app`, which may ask you to sign in
 - Keywords: `observability`, `incident-response`, `rca`, `msp`
 - Homepage: <https://sparklogs.com/>

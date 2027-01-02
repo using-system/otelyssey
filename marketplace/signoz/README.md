@@ -9,6 +9,7 @@ Runs its own commands, at least at session start and before tool calls ([.grok-p
 - Version: 2026.12.2800 (`main`, commit `b906e72a754c`)
 - Author: [SigNoz](https://signoz.io)
 - License: MIT
+- Skills: `signoz-creating-alerts`, `signoz-creating-dashboards`, `signoz-explaining-alerts`, `signoz-explaining-dashboards`, `signoz-generating-queries`, `signoz-investigating-alerts`, `signoz-managing-views`, `signoz-mcp-setup`, `signoz-migrating-datadog-dashboards`, `signoz-migrating-datadog-instrumentation`, and 9 more
 - MCP setup: the address to connect to, which you set
 - Keywords: `signoz`, `opentelemetry`, `observability`, `mcp`, `clickhouse`, `tracing`, `logging`
 - Homepage: <https://signoz.io>

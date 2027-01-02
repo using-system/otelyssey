@@ -31,6 +31,24 @@
     "mcp"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "kafka",
+      "description": "Kafka in New Relic: answer any question whose subject is a Kafka cluster, broker, topic, consumer group, or a producer or consumer app (nri-kafka, OpenTelemetry, AWS MSK, Confluent Cloud). Covers what exists or is reporting; a value, ranking or trend (throughput, consumer lag, request latency…"
+    },
+    {
+      "name": "nrinvestigate",
+      "description": "Investigates production incidents with New Relic data, covering error spikes, latency regressions, open alerts and issues, bad deployments, and failing dependencies, using the `newrelic` MCP tools. Use when the user asks why a service is slow or erroring, what is alerting, whether a deploy caused a…"
+    },
+    {
+      "name": "nrql",
+      "description": "Writes, runs, and explains NRQL (New Relic Query Language) queries against New Relic telemetry using the `newrelic` MCP tools. Use when the user asks for metrics, counts, latency, error rates, logs, spans, or any New Relic data, mentions NRQL, or asks to convert a question into a New Relic query."
+    },
+    {
+      "name": "nrsetup",
+      "description": "Connects and troubleshoots the New Relic MCP server `newrelic` (OAuth sign-in, EU/JP regions, access errors). Use when the user wants to set up or connect New Relic, when a New Relic request is made but `newrelic` tools are missing from your tool list, or when New Relic tools fail with 401, 403, or…"
+    }
+  ],
   "mcp": {
     "newrelic": {
       "type": "streamable-http",

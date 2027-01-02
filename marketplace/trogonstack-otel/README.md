@@ -7,6 +7,7 @@ OpenTelemetry skills for naming metrics and spans following OTel Semantic Conven
 - Version: 0.2.0 (`main`, commit `8a6be53417e3`)
 - Author: [TrogonStack](https://github.com/TrogonStack)
 - License: MIT
+- Skills: `otel-name-metric`, `otel-name-span`
 - Keywords: `trogonstack`, `opentelemetry`, `observability`, `semantic-conventions`
 - Homepage: <https://github.com/TrogonStack/agentskills/tree/main/plugins/trogonstack-otel>
 - Stars 12, forks 3, watchers 0 (refreshed 2026-11-19T11:45:18Z)

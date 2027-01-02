@@ -26,6 +26,36 @@
     "honeybadger"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "honeybadger-alarms",
+      "description": "Creates, tunes, and explains Honeybadger Insights alarms, which watch a BadgerQL query and notify when its result count crosses a threshold. Use when the user wants to be alerted, paged, or notified about something in production (\"let us know when 500s spike\", \"alert if the nightly job stops…"
+    },
+    {
+      "name": "honeybadger-dashboards",
+      "description": "Builds a Honeybadger Insights dashboard for a service, feature, job queue, or customer (\"a dashboard for checkout health\"), adds, removes, or fixes a widget, chart, tile, or table on an existing one without losing anything, undoes a dashboard change, and explains what a dashboard shows. Use when…"
+    },
+    {
+      "name": "honeybadger-debug-errors",
+      "description": "Use when asked to investigate, debug, triage, or fix an error reported to Honeybadger — a fault link or ID, an error class or message, \"the most recent error\", or \"what's broken in production\"."
+    },
+    {
+      "name": "honeybadger-get-started",
+      "description": "Sets up Honeybadger in a project end to end, or orients a user whose project already uses it. Use whenever the user wants to start using Honeybadger, add Honeybadger or error tracking/monitoring to an app, install a Honeybadger client library, check whether their app reports to Honeybadger, or asks…"
+    },
+    {
+      "name": "honeybadger-instrumentation",
+      "description": "Guides what to send to Honeybadger Insights and how to shape it, covering wide events versus individual events, event context, correlation keys such as the request id, when a metric beats an event, and keeping volume and personal data in check. Use whenever the user mentions logging, logs, events…"
+    },
+    {
+      "name": "honeybadger-investigate",
+      "description": "Investigates a production problem with Honeybadger Insights events, faults, and deploys, and reports what happened, why, and who was affected. Use when the user brings a customer support ticket or complaint (\"a customer says checkout failed\"), says the app was slow or down, asks what happened…"
+    },
+    {
+      "name": "honeybadger-monitor-jobs",
+      "description": "Adds a Honeybadger check-in to a scheduled job so the user is alerted when it stops running. Use when asked to monitor a cron job, scheduled task, rake task, periodic script, or background worker with Honeybadger, to add a check-in or ping to a job, or to find out when a job \"goes silent\" or \"stops…"
+    }
+  ],
   "mcp": {
     "honeybadger": {
       "type": "streamable-http",

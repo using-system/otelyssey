@@ -7,6 +7,7 @@ Work with your OneUptime project from your coding agent: investigate and respond
 - Version: 19.0.0 (`main`, commit `c470c5f254e0`)
 - Author: [OneUptime](https://oneuptime.com)
 - License: Apache-2.0
+- Skills: `add-opentelemetry`, `fix-production-exception`, `investigate-incident`, `optimize-hot-code-from-profile`, `set-up-monitoring`, `triage-deploy-regression`, `use-oneuptime-cli`, `verify-pr-in-production`
 - MCP setup: access to `oneuptime.com`, which may ask you to sign in
 - Keywords: `incident management`, `monitoring`, `status page`, `on-call`, `observability`, `alerts`, `logs`
 - Homepage: <https://oneuptime.com/docs/ai/mcp-server>

@@ -7,9 +7,10 @@ Agent skills for building, deploying, evaluating, and monitoring LLM pipelines o
 - Version: 6.11.2 (`v6.11.2`, commit `e6b5c38a2645`)
 - Author: [orq.ai](https://orq.ai)
 - License: MIT
+- Skills: `evaluatorq`, `orq-admin`, `orq-analyze-traces`, `orq-build-agent`, `orq-build-benchmark`, `orq-build-evaluator`, `orq-cli`, `orq-create-skill`, `orq-evaluator-alignment`, `orq-generate-synthetic-dataset`, and 17 more
 - Keywords: `orq`, `llm`, `agents`, `prompts`, `deployments`, `evaluation`, `monitoring`, `rag`, `experiments`, `traces`
 - Homepage: <https://orq.ai>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T18:13:45Z)
+- Stars 8, forks 0, watchers 1 (refreshed 2027-01-02T18:19:02Z)
 
 ## Install
 

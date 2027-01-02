@@ -23,6 +23,16 @@
     "dashboards"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "datadog-check-metric-cost",
+      "description": "Check whether a metric is already collected by Datadog at no extra cost before defining a new one, and estimate its custom metric count when it is not. Use before adding a metric to a semantic convention registry, instrumenting a new metric, or reviewing metrics exported to Datadog. Do not use for…"
+    },
+    {
+      "name": "datadog-design-dashboard",
+      "description": "Design new Datadog dashboards, redesign existing ones, or audit dashboards for operational readiness. Covers widget selection, layout organization, template variables, group structure, tab organization, alert threshold validation, and zero-knowledge readability. Uses pup CLI for inspecting…"
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 141,

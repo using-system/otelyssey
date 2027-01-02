@@ -23,14 +23,20 @@
     "instrumentation"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "sdk-setup",
+      "description": "Connect or repair Impact SDK capture in a JavaScript or Python app, preserve its native clients and telemetry, and verify its first useful Trace in Impact."
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 299,
   "admitted_at": "2027-01-02",
   "stats": {
-    "stars": 0,
+    "stars": 1,
     "forks": 0,
     "watchers": 0,
-    "refreshed_at": "2027-01-02T17:48:08Z"
+    "refreshed_at": "2027-01-02T18:19:02Z"
   }
 }

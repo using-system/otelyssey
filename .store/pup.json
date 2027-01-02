@@ -25,14 +25,68 @@
     "infrastructure"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "dd-apm",
+      "description": "APM - traces, services, dependencies, performance analysis."
+    },
+    {
+      "name": "dd-code-generation",
+      "description": "Use pup CLI for immediate Datadog operations or generate code for integration into applications"
+    },
+    {
+      "name": "dd-debugger",
+      "description": "Live Debugger - inspect runtime argument/variable values in production by placing log probes on methods. Use when asked what values a function receives, what parameters look like at runtime, or to capture live data from running services without redeploying."
+    },
+    {
+      "name": "dd-docs",
+      "description": "Datadog docs lookup using docs.datadoghq.com/llms.txt and linked Markdown pages."
+    },
+    {
+      "name": "dd-file-issue",
+      "description": "File GitHub issues to the right repository (pup CLI or plugin)"
+    },
+    {
+      "name": "dd-idp",
+      "description": "Find, filter, count, and connect software, teams, engineering work and delivery, infrastructure, and operational or security records through Pup's read-only Datadog entity graph. Use for inventory, ownership, dependencies, and status questions across connected integrations and custom entities…"
+    },
+    {
+      "name": "dd-inference-benchmarks",
+      "description": "Inference benchmarks (GPU Monitoring) - load-test a model endpoint, wait for runs, compare results, and replay uploaded traces."
+    },
+    {
+      "name": "dd-logs",
+      "description": "Log management - search, pipelines, archives, and cost control."
+    },
+    {
+      "name": "dd-monitors",
+      "description": "Monitor management - create, update, mute, and alerting best practices."
+    },
+    {
+      "name": "dd-pup",
+      "description": "Datadog CLI (pup). OAuth2 auth with token refresh."
+    },
+    {
+      "name": "dd-symdb",
+      "description": "Symbol Database - search service symbols, find probe-able methods."
+    },
+    {
+      "name": "dd-triage-flaky-test",
+      "description": "Load when investigating a specific flaky test. Gets history, failure pattern, and category, then recommends fix, quarantine, or escalate."
+    },
+    {
+      "name": "dd-unblock-pr",
+      "description": "Load when investigating a failing PR CI pipeline or checking PR health. Attributes each CI failure as flaky, infra, or regression, proposes a targeted action, and reports code coverage."
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 112,
   "admitted_at": "2026-09-21",
   "stats": {
     "stars": 1066,
-    "forks": 155,
+    "forks": 156,
     "watchers": 4,
-    "refreshed_at": "2027-01-02T10:28:54Z"
+    "refreshed_at": "2027-01-02T18:19:02Z"
   }
 }

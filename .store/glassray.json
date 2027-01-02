@@ -18,6 +18,36 @@
   "homepage": "https://glassray.ai",
   "keywords": [],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "glassray-calibrate-evaluator",
+      "description": "Start or resume Glassray evaluator calibration. Use to check a draft's scope, work through open rule questions, run the final pass tests, or explain Glassray coverage and consistency for a calibration."
+    },
+    {
+      "name": "glassray-create-evaluator",
+      "description": "Draft or revise a custom Glassray evaluator for an issue, starting from trace evidence and testing the evaluator locally before saving it. Use for building an evaluator, repairing its code or prompt, or preparing a draft for calibration."
+    },
+    {
+      "name": "glassray-investigate",
+      "description": "Investigate what AI agents did and what went wrong, in Glassray: in traces of a team's own agent (what went wrong for a customer or user, problems in a flow, a suspicion to check), in MCP sessions, which are other people's agents using the team's MCP server (a tool that fails, is slow or gets…"
+    },
+    {
+      "name": "glassray-setup-tracing",
+      "description": "Set up tracing for an AI agent and confirm that a test trace reaches Glassray. Use when asked to send traces to Glassray, install the Glassray SDK (@glassray/tracing), connect an OpenTelemetry / OTLP exporter or Collector, set up tracing for the Vercel AI SDK, Strands Agents, Google ADK, Pydantic…"
+    },
+    {
+      "name": "glassray-test-fix",
+      "description": "Test whether a code change fixes a Glassray issue before it ships, by replaying stored traces through the agent's code at production's commit and at the fix, judging both with the issue's evaluator, and recording the result as a fix test. Use when someone asks to test, check or measure a fix, a…"
+    },
+    {
+      "name": "glassray-write-fix-pr",
+      "description": "Write the pull request description for a code change that fixes a Glassray issue, so the people who review and release it can decide from the description alone. Use when someone asks to write, draft, shorten or check the PR description for an issue's fix, or to prepare the pull request for a fix…"
+    },
+    {
+      "name": "good-agent-tracing",
+      "description": "Add, audit or fix the spans an AI agent records, so a person or an LLM judge can follow what the agent did, see where it went wrong, and tell which version did it. Covers trace structure (one task per trace, nested steps, linking ids, metadata), what to record (model calls, instructions, tool…"
+    }
+  ],
   "mcp": {
     "glassray": {
       "type": "streamable-http",

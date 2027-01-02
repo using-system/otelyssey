@@ -23,6 +23,7 @@
     "mcp"
   ],
   "skills": false,
+  "skill_list": [],
   "mcp": {
     "braintrust": {
       "type": "streamable-http",

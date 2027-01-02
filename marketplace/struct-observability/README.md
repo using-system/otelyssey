@@ -7,9 +7,10 @@ Onboard a service to Struct, investigate alerts, add telemetry and monitor cover
 - Version: 0.3.2 (`main`, commit `1eec15b15f50`)
 - Author: [struct-dot-ai](https://github.com/struct-dot-ai)
 - License: MIT
+- Skills: `struct-observability`
 - Keywords: none
 - Homepage: <https://struct.ai>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T17:40:17Z)
+- Stars 25, forks 1, watchers 0 (refreshed 2027-01-02T18:19:02Z)
 
 ## Install
 

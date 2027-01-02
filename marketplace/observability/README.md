@@ -7,6 +7,7 @@ Opinionated guidance for clear and operationally useful OpenTelemetry instrument
 - Version: 0.3.0 (`main`, commit `a7a73ba33594`), 0.2.3 on Codex
 - Author: [Basti Ortiz](https://bastidood.dev/)
 - License: MPL-2.0
+- Skills: `otel-best-practices`
 - Keywords: `opentelemetry`, `instrumentation`, `tracing`, `metrics`, `logging`
 - Homepage: <https://github.com/BastiDood/skills#observability>
 - Stars 16, forks 0, watchers 0 (refreshed 2026-12-03T02:26:30Z)

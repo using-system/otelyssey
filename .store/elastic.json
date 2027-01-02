@@ -26,6 +26,162 @@
     "search"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "cloud-onboarding",
+      "description": "Onboard an Elastic Cloud organization: configure the `elastic` CLI's Cloud context and API key, establish a default region, then invite users, assign predefined or custom Serverless project roles, and create or revoke Cloud API keys. Use when setting up Cloud authentication or when granting…",
+      "compatibility": "Requires the `elastic` CLI (>= 0.2) with `cloud` support and network access to the Elastic Cloud API (api.elastic-cloud.com). Custom-role operations additionally need an Elasticsearch context on the target Serverless project with `manage_security`. Targets the Elastic Cloud control plane; not applicable to self-managed clusters."
+    },
+    {
+      "name": "cloud-provisioning",
+      "description": "Provision and operate Elastic Cloud infrastructure: create, connect to, update, and delete Serverless projects (Elasticsearch, Observability, Security); manage traffic filters (IP and AWS PrivateLink network security); and manage the lifecycle of Elastic Cloud Hosted deployments. Use when creating…",
+      "compatibility": "Requires the `elastic` CLI (>= 0.2) with `cloud serverless` and `cloud hosted` support and network access to the Elastic Cloud API (api.elastic-cloud.com). Serverless operations apply to Elastic Cloud Serverless; deployment operations apply to Elastic Cloud Hosted. Depends on a configured Cloud context (see cloud-onboarding)."
+    },
+    {
+      "name": "elasticsearch-anomaly-detection",
+      "description": "Create and manage Elastic ML anomaly detection jobs via the API. Use when setting up jobs on an index or data stream, configuring jobs and datafeeds, or opening, starting, or stopping them.",
+      "compatibility": "Requires Elasticsearch 8.x+ or Elastic Cloud Serverless with ML anomaly detection. Uses the ML REST API only. User needs manage_ml privilege to create and manage jobs."
+    },
+    {
+      "name": "elasticsearch-anomaly-detection-explainer",
+      "description": "Explain Elasticsearch ML anomaly detection scores, model behavior, and result interpretation. Use when the user asks why a score is high or low, how the model learns, what the numbers mean, or how to troubleshoot unexpected anomaly scores.",
+      "compatibility": "Requires Elasticsearch 8.x+ or Elastic Cloud Serverless with ML anomaly detection. Uses the ML REST API and the standard _search API against .ml-anomalies-* — no ES|QL. User needs monitor_ml privilege for ML APIs."
+    },
+    {
+      "name": "elasticsearch-cluster-health",
+      "description": "Diagnose a non-green Elasticsearch cluster and surface the single most likely cause with remediation. Use when an operator reports yellow or red status, unassigned shards, allocation failures, or wants read-only triage before deeper investigation. Teaches replica-vs-primary impact, allocation…",
+      "compatibility": "Elasticsearch 8.x or 9.x, self-managed or Elastic Cloud Hosted; not applicable to Elastic Cloud Serverless, where cluster, shard, and allocation APIs are managed internally. Requires the `elastic` CLI ≥ 0.2 with `stack es` support."
+    },
+    {
+      "name": "elasticsearch-esql",
+      "description": "Write and run ES|QL (Elasticsearch Query Language) queries: discover the schema, choose commands the cluster version supports, and execute them through the elastic CLI. Use when the user wants to query, search, or analyze Elasticsearch data, aggregate logs or metrics (including TS and PROMQL on…",
+      "compatibility": "Elasticsearch 8.14 or later, self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless; individual ES|QL commands and functions are version-gated by their docs applies-to tags. Requires the `elastic` CLI ≥ 0.2 with `stack es` support."
+    },
+    {
+      "name": "elasticsearch-index-design",
+      "description": "Design and review Elasticsearch index mappings for stated access patterns: correct field types, text+keyword multi-fields, doc_values tuning, mapping-explosion avoidance, and explicit shard settings. Use when creating a new index, reviewing a mapping for storage or query performance, fixing wrong…",
+      "compatibility": "Elasticsearch 8.x or 9.x, self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless; explicit shard and replica settings apply to self-managed and Elastic Cloud Hosted only (managed internally on Serverless). Requires the `elastic` CLI ≥ 0.2 with `stack es` support."
+    },
+    {
+      "name": "elasticsearch-ingest",
+      "description": "Load local CSV, JSON array, and NDJSON files into Elasticsearch indices with the bulk API through the `elastic` CLI, creating an explicit mapping first when field types matter. Use when batch-importing local files, loading a pre-formed bulk NDJSON body, or verifying document counts and mappings…",
+      "compatibility": "Elasticsearch 8.x or 9.x, self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless; uses the bulk API available on all deployment types. Requires the `elastic` CLI ≥ 0.5 with `stack es` support."
+    },
+    {
+      "name": "elasticsearch-onboarding",
+      "description": "Help developers new to Elasticsearch get from zero to a working search experience. Guide them through understanding their intent, mapping their data, and building a search experience with best practices baked in. Use this when the user shows intent to build search-related functionality, asks about…",
+      "compatibility": "Elasticsearch 8.x or 9.x, self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless. Requires the `elastic` CLI with `stack es` support for cluster reads and writes."
+    },
+    {
+      "name": "elasticsearch-query-optimization",
+      "description": "Diagnose slow Elasticsearch Query DSL searches and propose measured fixes. Use when a search is slow, profile output shows an expensive clause, exact-match filters sit in scoring context, or leading wildcards dominate latency. Ground every recommendation in search profiling — move non-scoring…",
+      "compatibility": "Elasticsearch 8.x or 9.x, self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless; relies on the search profiling API available on all deployment types. Requires the `elastic` CLI ≥ 0.2 with `stack es` support."
+    },
+    {
+      "name": "elasticsearch-reindex",
+      "description": "Guide Elasticsearch reindex for performance: local and remote, slicing, throttling, task API. Use when copying or migrating indices, changing mappings, or transforming during reindex.",
+      "compatibility": "Elasticsearch 8.x or 9.x, self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless; local reindex works on all deployment types, while remote reindex requires host allowlisting on self-managed / Elastic Cloud Hosted (Serverless supports Elastic Cloud Hosted remotes only, Tech Preview). Requires the `elastic` CLI ≥ 0.2 with `stack es` support."
+    },
+    {
+      "name": "elasticsearch-search-relevance",
+      "description": "Improve Elasticsearch search relevance for content and catalog indices: pin or promote results with query rules (correct rule type, criteria, and rule-query wiring) and tune organic ranking with multi_match, field boosts, and analysis grounded in the index mapping. Use when search results rank…",
+      "compatibility": "Elasticsearch 8.10 or later (query rules), self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless. Requires the `elastic` CLI ≥ 0.2 with `stack es` support."
+    },
+    {
+      "name": "kibana-agent-builder",
+      "description": "Create and manage Kibana Agent Builder agents and custom tools. Use when asked to create, update, delete, test, or inspect agents or tools in Agent Builder, or when the user wants to understand what agents or tools already exist."
+    },
+    {
+      "name": "kibana-alerting-rules",
+      "description": "Create and manage Kibana alerting rules and the action policies that notify on their alerts, for both Universal Alerting and classic alerting. Use when the user wants to be alerted or notified about conditions in their data, change where or how often alerts notify (including snoozing…",
+      "compatibility": "Classic rules: Kibana 8.x or 9.x and every Elastic Cloud Serverless project. Universal Alerting: Kibana 9.6 or later, or Serverless Observability projects, with the `alerting:v2:enabled` advanced setting on (default); action policies need Kibana Workflows and an Enterprise or trial license. Self-managed, Elastic Cloud Hosted, or Serverless. Requires the `elastic` CLI with `stack kb` support."
+    },
+    {
+      "name": "kibana-anomaly-detection",
+      "description": "Elastic ML anomaly detection — investigation/RCA, score explanation, job lifecycle troubleshooting, and job operations. Use when answering \"what broke?\"/\"which entity?\"/RCA, \"why is score high/low?\"/renormalization, \"datafeed stopped\"/\"memory limit\"/hard_limit, or configuring ML anomaly detection…",
+      "compatibility": "Elasticsearch 8.x–9.x or Elastic Cloud Serverless with ML anomaly detection; Kibana 8.x–9.x for saved-object context only"
+    },
+    {
+      "name": "kibana-cases",
+      "description": "Manage investigation and incident cases across Elastic Security, Observability, and Stack Management — create, search, update, and enrich cases with comments, alerts, events, and observables (IOCs). Use when tracking incidents, correlating alerts to a case, adding investigation notes, updating…",
+      "compatibility": "Kibana 8.x or 9.x with matching Elasticsearch — self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless. Cases are partitioned by solution owner (`securitySolution`, `observability`, or `cases`). Observables (IOCs) require a 9.x Kibana. Requires `elastic` CLI with the `kb cases` command group."
+    },
+    {
+      "name": "kibana-context-engine",
+      "description": "Query Elastic Context Engine AI Indices, and the Knowledge Indicators (KIs) they store. Use when asked to search, explore, count, or answer questions from an AI Index / KI / Context Engine knowledge index, and when writing the ES|QL that queries one.",
+      "compatibility": "Kibana 9.6 or later with matching Elasticsearch, or an Elastic Serverless project, with the `contextEngine:enabled` advanced setting turned on in the target space. Runs against the Context Engine HTTP APIs through the `elastic` CLI. The caller needs Context Engine `read`, plus Elasticsearch `read` and `view_index_metadata` on the backing `ai-index-*` indices."
+    },
+    {
+      "name": "kibana-dashboards",
+      "description": "Create and manage Kibana Dashboards and Lens visualizations. Use when you need to define dashboards and visualizations declaratively, version control them, automate their deployment, or improve layout, sections, controls, or chart design.",
+      "compatibility": "Kibana 9.4 or later (Dashboards and Visualizations APIs) with matching Elasticsearch, self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless. Requires the `elastic` CLI ≥ 0.4 with `stack kb` support (dedicated `dashboards` and `visualizations` commands)."
+    },
+    {
+      "name": "kibana-workflows",
+      "description": "Author, validate, test, run, and inspect Elastic Workflow YAML definitions. Use when the user wants to turn natural language into a Kibana workflow, fix workflow YAML, understand triggers or steps, or run a quick test loop against a real Kibana.",
+      "compatibility": "Kibana 9.4 or later with matching Elasticsearch and an Enterprise license, or an Elastic Serverless project with Workflows available; requires the `elastic` CLI ≥ 0.2 with `stack kb workflows` support. When Agent Builder is enabled on the target Kibana, the `platform.core.generate_workflow` and `platform.workflows.*` tools are preferred over the raw schema."
+    },
+    {
+      "name": "observability-csp-investigation",
+      "description": "Investigate cloud-provider (CSP) service issues — AWS today (the reasoning applies to any AWS service; schema and failure signatures are deepest for RDS, Lambda, SQS, ALB, EC2), and in future GCP and Azure — using OTel-schema cloud metrics in Elastic. Use when diagnosing cloud-resource problems…",
+      "compatibility": "Requires the `elastic` CLI (>= 0.2) with an Elasticsearch context, and cloud-provider metrics ingested through EDOT (the OpenTelemetry `awscloudwatch` receiver) into `metrics-aws.<service>.otel-*` data streams. The base floor is Elasticsearch 8.11 or later, or Serverless; every query is ES|QL. Alert-state and SLO lookups additionally need a Kibana context on the same deployment. Read-only."
+    },
+    {
+      "name": "observability-k8s-investigation",
+      "description": "Investigate Kubernetes workload, node, and control-plane issues using OTel telemetry (EDOT). Use when diagnosing pod failures (CrashLoopBackOff, OOMKilled, Error), node pressure, resource exhaustion, image pull failures, admission rejections, autoscaling anomalies, or correlating K8s state with…",
+      "compatibility": "Requires the `elastic` CLI (>= 0.2) with an Elasticsearch context, and Kubernetes telemetry ingested through EDOT / the OpenTelemetry kube-stack collector into OTel-receiver-namespaced data streams. The base floor is Elasticsearch 8.11 or later, or Serverless. One query uses the `VALUES()` aggregation, which is GA on Serverless but preview from 8.14 and GA only in 9.4 on Stack; a `VALUES()`-free rewrite is given at the point of use. Alert-state lookups additionally need a Kibana context."
+    },
+    {
+      "name": "observability-llm-obs",
+      "description": "Answer questions about LLM and agentic-application behavior from data already ingested into Elastic: latency and error rate, token and cost utilization, response quality and guardrail events, and agentic call-chain orchestration. Use when the user asks about LLM monitoring, GenAI observability…",
+      "compatibility": "Requires the `elastic` CLI (>= 0.2) with `es` and `kb` support, and an Elasticsearch deployment holding LLM telemetry from APM/OTLP traces or an Elastic LLM integration. Base floor is Elasticsearch 8.11+ or Serverless. The time-series path for integration metrics needs `TS` (Stack GA 9.4) and `TRANGE` (Stack GA 9.3); both are GA on Serverless. Below Stack 9.4 fall back to `FROM` with `BUCKET`. SLO and alerting lookups require Kibana. No Kibana UI is required."
+    },
+    {
+      "name": "observability-onboarding",
+      "description": "Onboard an application into Elastic Observability with the Elastic Distribution of OpenTelemetry (EDOT): route on language and runtime, detect and replace a classic Elastic APM agent, apply the required OTLP configuration, and then verify with ES|QL that traces, metrics, and logs actually arrive…",
+      "compatibility": "Requires the `elastic` CLI (>= 0.2) with an Elasticsearch context for the verification step, and an OTLP destination reachable from the application — either the Elastic managed OTLP endpoint or an EDOT Collector. ES|QL verification requires Elasticsearch 8.11 or later. Covers Java, Python, .NET, and PHP runtimes."
+    },
+    {
+      "name": "observability-service-reliability",
+      "description": "Design and operate service reliability targets in Elastic Observability: choose an SLI type and a defensible target, pick a time window and budgeting method, create and maintain SLOs through the Kibana API, attach burn-rate alert rules, and decide when an SLO is the wrong instrument and a threshold…",
+      "compatibility": "Requires Kibana 8.x or 9.x with a matching Elasticsearch cluster (self-managed, Elastic Cloud Hosted, or Serverless) and the Observability solution enabled. The cluster must have nodes carrying both the `transform` and `ingest` roles, since every SLO is backed by a continuous transform. Needs the `elastic` CLI >= 0.2 with `stack kb` and `stack es` support. Synthetics SLIs additionally require the Synthetics app and at least one configured monitor location."
+    },
+    {
+      "name": "observability-sre-triage",
+      "description": "Triage a degraded or suspect service end to end: read SLO status and burn rate, check active alerting rules and ML anomalies, measure throughput, latency, and error rate, assess dependency health and infrastructure saturation, and funnel logs down to the failures that explain it. Use when someone…",
+      "compatibility": "Requires the `elastic` CLI (>= 0.2) with Elasticsearch and Kibana contexts on the same cluster. Base floor is Elasticsearch 8.11+ or Serverless. Three ES|QL features need more, each with a fallback at its point of use: `FORK` (Stack GA 9.4), `CATEGORIZE` (Stack GA 9.1, Platinum licence) and `TS` (Stack GA 9.4); all are GA on Serverless. Reads APM/OTel traces, metrics and logs, the Kibana SLO and Alerting APIs, and the Elasticsearch ML APIs. Read-only."
+    },
+    {
+      "name": "security-alert-analysis",
+      "description": "Investigate a specific Elastic Security detection alert: gather context, assess entity risk, classify the threat, document findings, and optionally acknowledge. Use when triaging a single known alert, performing SOC investigation, or following up after the security-alert-triage skill identifies a…",
+      "compatibility": "Kibana 8.x or 9.x with matching Elasticsearch — self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless. Acknowledgement uses the Detection Engine API so it works on Serverless where direct writes to alert data streams are rejected. Requires the `elastic` CLI with `es` and `kb` support."
+    },
+    {
+      "name": "security-alert-triage",
+      "description": "Prioritize and rank the Elastic Security alert queue by weighted risk — base risk score, MITRE tactic boost, entity risk, and asset criticality — then cluster alerts into entity groups. Use when an analyst asks what to focus on, which alerts are most urgent, or wants a ranked starting point across…",
+      "compatibility": "Kibana 8.x or 9.x with matching Elasticsearch — self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless. Read-only: no alerts are acknowledged, updated, or moved during this skill. Entity Analytics enrichment is optional and degrades cleanly when the Risk Engine or asset criticality data is unavailable. Requires the `elastic` CLI with `es` support."
+    },
+    {
+      "name": "security-case-management",
+      "description": "Create, search, update, delete, and manage SOC cases via the Kibana Cases API. Use when tracking incidents, linking alerts to cases, adding investigation notes, or managing triage output.",
+      "compatibility": "Requires an `elastic` CLI version later than 0.8.0, configured for the target Kibana."
+    },
+    {
+      "name": "security-detection-rule-management",
+      "description": "Create, tune, and manage Elastic Security detection rules (SIEM and Endpoint). Use for false positives, exceptions, new coverage, noisy rules, or rule management via Kibana API.",
+      "compatibility": "Requires the `elastic` CLI configured for the target cluster. The GitHub rule fetch needs Node.js 22+."
+    },
+    {
+      "name": "security-ml-integrations",
+      "description": "Install and manage Elastic security ML integration packages (beaconing, ded, dga, lmd, pad, problemchild, security_ai). Handles the full lifecycle: pre-flight checks, Fleet package install, component templates, ingest pipelines, transforms, data views, ML anomaly detection jobs, and detection…",
+      "compatibility": "Requires Kibana 9.4+ with Fleet, ML, and Security (Security for AI requires Kibana 9.6+); a Platinum, Enterprise, or trial license (or Serverless); manage_ml; and the elastic CLI ≥ 0.5."
+    },
+    {
+      "name": "security-threat-hunting",
+      "description": "Hypothesis-driven threat hunting in Elastic Security using iterative ES|QL exploration. Covers IOC search, anomaly identification, baseline comparison, lateral movement tracking, and turning hunt findings into cases and detection rules. Use when running a proactive hunt, investigating suspicious…",
+      "compatibility": "Elasticsearch 8.x or 9.x — self-managed, Elastic Cloud Hosted, or Elastic Cloud Serverless — with endpoint or other security data indexed. Requires the `elastic` CLI with `es` support."
+    }
+  ],
   "mcp": {
     "elastic": {
       "type": "streamable-http",

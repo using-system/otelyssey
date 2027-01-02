@@ -7,6 +7,7 @@ Serve vLLM presets on demand - locally, Kubernetes (KServe), Azure (Container Ap
 - Version: 0.2.3 (`v0.2.3`, commit `2046ecc85212`)
 - Author: [using-system](https://github.com/using-system)
 - License: MIT
+- Skills: `load-preset`, `stack-guide`, `vllm-guide`, `vot-config`, `vot-destroy`, `vot-instrument-preset`, `vot-serve`
 - Keywords: `vllm`, `inference`, `llm`, `azure`, `azure-container-apps`, `gpu`, `opentelemetry`
 - Homepage: <https://github.com/using-system/vllm-on-tap#readme>
 - Stars 1, forks 0, watchers 0 (refreshed 2026-09-27T09:19:05Z)

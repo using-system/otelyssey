@@ -26,6 +26,12 @@
     "mcp"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "pepe",
+      "description": "Find why an HTTP endpoint or API is slow and prove a fix, with pepe. Use when an API, page or endpoint is slow, to make one faster, to load-test or benchmark a URL, to see which part of a service (a query, a call, a lock) its time goes to from its OpenTelemetry traces, to check a change made it…"
+    }
+  ],
   "mcp": {
     "pepe": {
       "type": "stdio",

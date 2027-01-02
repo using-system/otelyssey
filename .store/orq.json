@@ -29,14 +29,124 @@
     "traces"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "evaluatorq",
+      "description": "Write and run evaluatorq evaluation scripts (Python or TypeScript) for one or more agents, deployments or functions — framework job patterns, custom scorers, built-in evaluators, LLM judges and juries, pairwise preference judging, and evaluation driven by datasets, past experiments or production…"
+    },
+    {
+      "name": "orq-admin",
+      "description": "Use for orq.ai workspace administration from the CLI: invite or remove workspace members and change their role, mint scoped API keys (one project, read-only, restricted, expiring), rotate, disable or delete API keys, and manage management keys. Triggers on \"invite alice@example.com to my orq…"
+    },
+    {
+      "name": "orq-analyze-traces",
+      "description": "Analyze a live agent, deployment, or local agent from its production traces — relay its configuration and terminal states, then build a failure taxonomy by open coding and axial coding, and write it to an error-analysis file other skills read. Use when debugging agent or pipeline quality, when you…"
+    },
+    {
+      "name": "orq-build-agent",
+      "description": "Design, create, and configure orq.ai Agents with tools, instructions, knowledge bases, and memory stores. Use when building new agents, attaching KBs or memory, writing system instructions, selecting models, or setting up RAG pipelines. Do NOT use for debugging existing agents (use…"
+    },
+    {
+      "name": "orq-build-benchmark",
+      "description": "Turn a team's own work into a custom orq benchmark. Interview the user, stage real task instances, then build an orq dataset, orq evaluators, and run candidate models graded against known answers, or ranked head to head by a judge panel (arena mode) when there is no single right answer. Use when…"
+    },
+    {
+      "name": "orq-build-evaluator",
+      "description": "Create validated LLM-as-a-Judge evaluators following best practices — binary Pass/Fail judges by default, plus numeric and categorical, all validated against human labels for measuring specific failure modes. Use when you need to automate quality checks, build guardrails, or measure a specific…"
+    },
+    {
+      "name": "orq-cli",
+      "description": "Drive the `orq` command-line interface — check the install, authenticate, select a workspace, and run read and write commands against any orq.ai resource (traces, agents, deployments, evals, prompts, datasets, projects, skills). Use when a task needs shell access to orq.ai, when a script or CI job…"
+    },
+    {
+      "name": "orq-create-skill",
+      "description": "Build or update an agent skill from an API, CLI, or MCP surface. Use when the user wants to document a new capability surface as a skill, or when an existing skill's contract is stale and needs re-verification. Do NOT use when editing an existing skill without re-probing the surface, or when…"
+    },
+    {
+      "name": "orq-evaluator-alignment",
+      "description": "Align, calibrate, or improve an existing LLM-as-a-judge (orq evaluator) so its verdicts match human judgment — boolean, categorical, or numeric judges. Use when the user wants to \"align my evaluator\", \"improve my eval\", \"my judge keeps changing its mind\", \"find ambiguous cases\", or \"annotate an…"
+    },
+    {
+      "name": "orq-generate-synthetic-dataset",
+      "description": "Generate and curate evaluation datasets — structured generation via dimensions-tuples-NL, quick from description, expansion from existing data, plus dataset maintenance through deduplication, rebalancing, and gap-filling. Use when creating eval data, expanding test coverage, or cleaning datasets…"
+    },
+    {
+      "name": "orq-grade-skill",
+      "description": "Produce a frozen baseline grading of one repository-tracked agent skill from real sessions that loaded it, with raw scores, usage patterns and evidence-backed filing decisions, without proposing edits. Sessions come from Orq traces tagged with a metadata key (default), local Claude Code sessions…"
+    },
+    {
+      "name": "orq-improve-agent",
+      "description": "Improve an underperforming orq agent, deployment, or local agent — rewrite its instructions against a structured prompting framework, or move a configuration knob, grounded in the error-analysis file orq-analyze-traces writes. Use when a prompt needs improvement, when a config knob is wrong…"
+    },
+    {
+      "name": "orq-instrumentation-health",
+      "description": "Audit how well the traces already in an orq.ai workspace are instrumented, without changing anything: model and token counts, unpriced models, flat or orphaned span trees, missing span types, session and user id coverage and generic trace names, plus an opt-in pass over inputs, outputs and…"
+    },
+    {
+      "name": "orq-invoke-deployment",
+      "description": "Invoke orq.ai deployments, agents, and models via the Python SDK or HTTP API. Use when a user wants to call a deployment with prompt variables, invoke an agent in a conversation, or call a model directly through the AI Router. Do NOT use for creating or editing deployments/agents (use…"
+    },
+    {
+      "name": "orq-link",
+      "description": "Use when a reply should give the orq.ai Studio link to a workspace entity: an agent, dataset, deployment, experiment, prompt, evaluator, knowledge base, tool, skill, annotation queue, MCP server or gateway, or a list page such as API keys or the provider keys (BYOK) page. Triggers on \"link to that…"
+    },
+    {
+      "name": "orq-manage-skills",
+      "description": "Manage orq.ai Skills (the platform entity, formerly called Snippets) end-to-end — list, get, create, update, and delete Skills, plus authoring guidance (display name, description, tags, project scoping, path placement), and how Skills get consumed (the `{{skill.<display_name>}}` template…"
+    },
+    {
+      "name": "orq-monitors",
+      "description": "Build and manage orq.ai monitors (custom observability dashboards), alerts and notifiers, and know what the platform cannot do. Use when a user asks for a dashboard, chart, widget, board, cost or latency view, per-team, per-user or per-project breakdown, Claude Code usage dashboard, reading or…"
+    },
+    {
+      "name": "orq-provider-credentials",
+      "description": "Use when someone wants to connect their own model provider credentials to an orq.ai workspace: an OpenAI, Anthropic or Google key, an Azure OpenAI or Azure Foundry deployment, an AWS Bedrock inference profile, a Vertex AI service account, or any OpenAI-compatible endpoint, and to check, rotate or…"
+    },
+    {
+      "name": "orq-quickstart",
+      "description": "Onboarding for orq.ai in any coding agent: install the orq CLI and run orq connect to add the orq.ai MCP server with no API key, have the user restart and sign in to the MCP server in the browser, prove the connection with a real workspace read, show a workspace snapshot, list the installed orq…"
+    },
+    {
+      "name": "orq-recommend-evaluators",
+      "description": "Use when an orq agent or deployment has no or few evaluators and someone asks which ones it should have (\"what should I evaluate\", \"which evals does this agent need\", \"suggest evaluators\"), including a new agent with no production traffic yet. Do NOT use to build and validate one specific judge in…"
+    },
+    {
+      "name": "orq-red-team",
+      "description": "Invoke the evaluatorq red teaming CLI to run adversarial attacks against deployed agents or static datasets. Use when asked to \"run a red team\", \"red team this deployment\", \"test my agent for vulnerabilities\", \"OWASP red team\", or \"check how my agent handles adversarial inputs\". Do NOT use when you…"
+    },
+    {
+      "name": "orq-review-agent",
+      "description": "Health-check an orq agent's setup without changing it, with or without production traffic: instructions, tools, skill references, evaluators, model choice and run health, checked against the suite's best practices, each finding with a suggestion, in one HTML report. Use when someone asks to \"review…"
+    },
+    {
+      "name": "orq-run-experiment",
+      "description": "Create and run orq.ai experiments: compare prompts, models or agents against a dataset using evaluators. Use when evaluating an LLM agent, deployment, conversation, or RAG pipeline end-to-end, comparing prompt or model configurations, or when asked \"which agent is better\", \"compare these agents\"…"
+    },
+    {
+      "name": "orq-setup-observability",
+      "description": "Set up orq.ai observability for LLM applications. Use when setting up tracing, adding the AI Router proxy, integrating OpenTelemetry, or enriching traces with metadata. To audit traces that already exist, use orq-instrumentation-health."
+    },
+    {
+      "name": "orq-shared",
+      "description": "Reference bundle shared by the other orq skills — the verified `orq` CLI trace query contract, the run-key preflight that resolves an agent or deployment key before any call, the Studio route table for linking to an entity, and the rubrics an agent is built, reviewed and improved against. Read the…"
+    },
+    {
+      "name": "orq-simulate-agent",
+      "description": "Run multi-turn agent simulations using evaluatorq's first-class simulation primitives (`simulate()`, `generate_and_simulate()`, `wrap_simulation_agent()`). Drive an agent under test with a simulated user LLM, scored by a built-in JudgeAgent that decides per turn whether the goal was achieved or…"
+    },
+    {
+      "name": "orq-trace-format",
+      "description": "Load BEFORE writing any reply that names an orq.ai trace or span, even when the trace data is already in the conversation and no tool is needed. Answering about pasted `orq traces search` rows, a trace_id, span_id, a failing run, the slowest run, a summary of traces, or a deployment response's…"
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 306,
   "admitted_at": "2027-01-02",
   "stats": {
-    "stars": 0,
+    "stars": 8,
     "forks": 0,
-    "watchers": 0,
-    "refreshed_at": "2027-01-02T18:13:45Z"
+    "watchers": 1,
+    "refreshed_at": "2027-01-02T18:19:02Z"
   }
 }

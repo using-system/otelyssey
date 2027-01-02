@@ -7,6 +7,7 @@ Investigate production telemetry and manage Last9 observability resources.
 - Version: 0.1.0 (`v0.29.0`, commit `f063a779b7a6`)
 - Author: Last9
 - License: Apache-2.0
+- Skills: `analyze-slow-queries`, `coding-agent-otel`, `diagnose-error-rate`, `exception-root-cause-investigation`, `go-agent-install`, `investigate-latency-spike`, `last9-api`, `last9-cloudwatch`, `last9-docs`, `last9-emit-telemetry`, and 5 more
 - MCP setup: access to `app.last9.io`, which may ask you to sign in
 - Keywords: none
 - Homepage: <https://last9.io/mcp>

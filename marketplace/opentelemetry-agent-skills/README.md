@@ -7,6 +7,7 @@ Vendor-neutral OpenTelemetry skills for AI coding agents, grounded in upstream s
 - Version: 1.1.0 (`v1.1.0`, commit `7629532a1735`)
 - Author: [OllyGarden](https://github.com/ollygarden)
 - License: Apache-2.0
+- Skills: `otel-browser`, `otel-cicd`, `otel-collector`, `otel-collector-builder`, `otel-declarative-config`, `otel-dotnet`, `otel-go`, `otel-java`, `otel-js`, `otel-ottl`, and 10 more
 - Keywords: `opentelemetry`, `otel`, `observability`, `collector`, `semantic-conventions`, `skills`
 - Homepage: <https://github.com/ollygarden/opentelemetry-agent-skills>
 - Stars 135, forks 16, watchers 2 (refreshed 2026-12-29T11:08:21Z)

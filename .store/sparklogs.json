@@ -22,6 +22,36 @@
     "msp"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "sparklogs-analyze-cause",
+      "description": "From a prior SparkLogs investigation summary, derive candidate cause hypotheses with confirm/refute steps and confidence. Use when the engineer wants cause analysis after findings exist."
+    },
+    {
+      "name": "sparklogs-ask",
+      "description": "Query SparkLogs logs and device health/state over time to answer what happened on a host or across a fleet. Counts, timelines, disk, CPU, patches, Windows events, other system and application log events, installed software, collection health. Conversational answers from SparkLogs telemetry."
+    },
+    {
+      "name": "sparklogs-client-review",
+      "description": "Investigates one client an MSP already looks after from SparkLogs logs, device health and state, has the findings checked in a fresh context, and hands over a report for the next meeting with the client, covering what needs attention and why, what to decide and plan for, and what moved since an…"
+    },
+    {
+      "name": "sparklogs-feedback",
+      "description": "Send feedback to SparkLogs about this session (positive, negative, neutral, a bug, or an idea), after the user picks how much detail to include and approves the exact text. Use when the user asks to send feedback. Offer feedback once per session if the user is frustrated or did not get a good…"
+    },
+    {
+      "name": "sparklogs-fleet-report",
+      "description": "Investigates what needs a person across an MSP's fleet from SparkLogs logs and device health, has the findings checked in a fresh context, and hands them over as an email-ready HTML or Markdown report. Use when the user asks for a fleet report, a daily or weekly review of all clients, or what needs…"
+    },
+    {
+      "name": "sparklogs-investigate",
+      "description": "Cited SparkLogs investigation: gather logs and device health/state into a structured system-condition summary with evidence links, confidence, and what was not checked. Use when the engineer needs a thorough ticket write-up or a full investigation report."
+    },
+    {
+      "name": "sparklogs-onboarding-report",
+      "description": "Investigates one client an MSP has just taken on from SparkLogs logs, device health and state, has the findings checked in a fresh context, and hands over a report for the first meeting with the client's owner, covering what the client has, what works, what needs attention and why, what to decide…"
+    }
+  ],
   "mcp": {
     "sparklogs": {
       "type": "streamable-http",

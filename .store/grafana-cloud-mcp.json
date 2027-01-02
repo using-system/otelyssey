@@ -30,6 +30,12 @@
     "monitoring"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "grafana-cloud-mcp-tools",
+      "description": "Connect to and use the Grafana Cloud MCP server effectively, including natural-language Grafana Assistant questions and observability investigations. Covers setup, OAuth authorization, the Read, Query and Write access levels, confirming writes, choosing tools, and best practices for context window…"
+    }
+  ],
   "mcp": {
     "grafana-cloud": {
       "type": "streamable-http",

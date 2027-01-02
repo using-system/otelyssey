@@ -7,6 +7,7 @@ Skills for building with the Elastic Stack and an MCP connection to Elastic Clou
 - Version: 0.1.1 (`v0.1.1`, commit `e08fe1d91aa1`)
 - Author: [Elastic](https://www.elastic.co)
 - License: Apache-2.0
+- Skills: `cloud-onboarding`, `cloud-provisioning`, `elasticsearch-anomaly-detection`, `elasticsearch-anomaly-detection-explainer`, `elasticsearch-cluster-health`, `elasticsearch-esql`, `elasticsearch-index-design`, `elasticsearch-ingest`, `elasticsearch-onboarding`, `elasticsearch-query-optimization`, and 21 more
 - MCP setup: access to `mcp.elastic.co`, which may ask you to sign in
 - Keywords: `elastic`, `elasticsearch`, `kibana`, `observability`, `security`, `cloud`, `esql`, `search`
 - Homepage: <https://github.com/elastic/agent-plugin>

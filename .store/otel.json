@@ -39,6 +39,44 @@
     "java"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "otel-cloud-backends",
+      "description": "Connect OpenTelemetry SDKs and Collectors vendor-neutrally to Grafana LGTM (Loki/Tempo/Mimir), Azure Monitor / Application Insights, AWS CloudWatch / X-Ray / AMP, Google Cloud Telemetry, and ClickHouse."
+    },
+    {
+      "name": "otel-collector-and-pipelines",
+      "description": "Configure production OpenTelemetry Collector (otelcol-contrib) pipelines and Kubernetes Operator CRDs with memory_limiter ordering, OTTL PII redaction, tail_sampling, batching, and resilient OTLP export."
+    },
+    {
+      "name": "otel-genai-and-agents",
+      "description": "Instrument LLM calls, RAG pipelines, MCP tool executions, and multi-agent workflows using OpenTelemetry gen_ai.* Semantic Conventions and OpenInference spans with PII-safe prompt redaction."
+    },
+    {
+      "name": "otel-logging-best-practices",
+      "description": "Configure production structured JSON logging across Python (structlog/stdlib), .NET (ILogger/LoggerMessage), TypeScript (pino), Go (slog), and Java (SLF4J) with automatic trace_id/span_id correlation, exception hygiene, PII redaction, and replay/volume safety."
+    },
+    {
+      "name": "otel-metrics-and-cardinality",
+      "description": "Design OpenTelemetry Counter, UpDownCounter, Histogram, and ObservableGauge instruments with bounded label cardinality, custom latency buckets, and trace Exemplars."
+    },
+    {
+      "name": "otel-review-and-validate",
+      "description": "Audit polyglot logging, OpenTelemetry SDK usage, metric cardinality, Collector YAML pipelines, and PrometheusRule manifests using validate_otel_code.py and validate_otel_config.py."
+    },
+    {
+      "name": "otel-sdk-instrumentation",
+      "description": "Initialize OpenTelemetry TracerProvider, MeterProvider, and LoggerProvider across Python, .NET, TypeScript, Go, and Java with BatchSpanProcessor, W3C tracecontext/baggage propagation, and graceful SIGTERM shutdown."
+    },
+    {
+      "name": "otel-shared",
+      "description": "Shared OpenTelemetry Semantic Conventions (v1.29+ & GenAI), polyglot SDK versions, and OLOG/OTEL/OCOL/OSRE validator rule catalogs referenced by sibling otel skills."
+    },
+    {
+      "name": "otel-sre-slos-and-dashboards",
+      "description": "Generate Google SRE multi-window, multi-burn-rate PrometheusRule SLO alerts, OTel Collector health alerts, and Grafana Traces-Logs-Metrics correlation dashboards."
+    }
+  ],
   "mcp": {},
   "hooks": {
     "locations": [

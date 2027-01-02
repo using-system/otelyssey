@@ -7,6 +7,7 @@ Find why an HTTP endpoint is slow and prove a fix: ping it by phase, load-test i
 - Version: 0.66.1 (`v0.66.1`, commit `8bee11618ef5`)
 - Author: [Omar Mhaimdat](https://github.com/omarmhaimdat)
 - License: MIT
+- Skills: `pepe`
 - MCP setup: `pepe` on your machine
 - Keywords: `http`, `load-testing`, `latency`, `performance`, `opentelemetry`, `benchmark`, `mcp`
 - Homepage: <https://pepe.mhaimdat.com/docs/agents.html>

@@ -7,6 +7,7 @@ Operational Agent Skills and MCP execution server for Grafana Loki 3.x and Loki 
 - Version: 0.2.1 (`main`, commit `b293ef8cf679`)
 - Author: TalkOps Team
 - License: Apache-2.0
+- Skills: `authoring-logql-and-analyzing-logs`, `authoring-loki-alerting-and-recording-rules`, `discovering-loki-schema-and-log-structure`, `operating-loki-deployments-and-ingestion`, `optimizing-loki-cardinality-and-finops`, `triaging-loki-incidents-and-errors`
 - MCP setup: `uvx` on your machine
 - Keywords: none
 - Homepage: <https://talkops.ai>

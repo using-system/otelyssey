@@ -10,7 +10,7 @@ Connect to your Phoenix instance to debug, evaluate, and improve LLM application
 - MCP setup: a program of the plugin, which may need others; environment variables you may have to set: `PHOENIX_ENDPOINT`, `PHOENIX_API_KEY`
 - Keywords: `phoenix`, `arize`, `observability`, `tracing`, `evals`, `llm`, `mcp`
 - Homepage: <https://arize.com/docs/phoenix>
-- Stars 12910, forks 1474, watchers 59 (refreshed 2027-01-02T15:58:16Z)
+- Stars 12913, forks 1474, watchers 59 (refreshed 2027-01-02T18:19:02Z)
 
 ## Install
 

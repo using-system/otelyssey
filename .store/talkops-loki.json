@@ -16,6 +16,32 @@
   "homepage": "https://talkops.ai",
   "keywords": [],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "authoring-logql-and-analyzing-logs",
+      "description": "Authors, lints, cost-checks, optimizes, and executes Grafana Loki LogQL log and metric queries using the 4-stage pipeline order (stream selector, line filter, parser, metadata/unwrap), index scan preflight checks, CIDR/pattern filters, and interactive A2UI views. Use when writing or optimizing…"
+    },
+    {
+      "name": "authoring-loki-alerting-and-recording-rules",
+      "description": "Designs, validates, backtests, and deploys Grafana Loki Ruler alerting rules, recording rules, and Kubernetes Loki Operator AlertingRule/RecordingRule CRDs with dry-run and confirmation guardrails. Use when creating or deleting Loki Ruler rule groups, authoring AlertingRule or RecordingRule CRDs…"
+    },
+    {
+      "name": "discovering-loki-schema-and-log-structure",
+      "description": "Discovers Grafana Loki indexed stream labels, scoped label values, active stream combinations, Loki 3.x detected fields/structured metadata, OTLP log mappings, Promtail unpack envelopes, and repeating log patterns to infer optimal LogQL parsers. Use when exploring an unfamiliar Loki cluster or…"
+    },
+    {
+      "name": "operating-loki-deployments-and-ingestion",
+      "description": "Operates Grafana Loki 3.x clusters, diagnoses loki_discarded_samples_total ingestion drops, manages Compactor GDPR/PII log deletion requests, tunes Grafana Alloy/OTel Collector OTLP ingestion pipelines, and sizes/applies LokiStack Kubernetes Operator CRDs. Use when troubleshooting Loki readiness or…"
+    },
+    {
+      "name": "optimizing-loki-cardinality-and-finops",
+      "description": "Audits Grafana Loki log ingestion byte volume, stream cardinality explosions, tiny-chunk S3 PUT storms, TSDB v13 migrations, per-tenant limits, and Bloom filter FinOps optimizations. Use when investigating high Loki storage/S3 bills, attributing ingestion volume by namespace or service, calculating…"
+    },
+    {
+      "name": "triaging-loki-incidents-and-errors",
+      "description": "Triages production incidents, 5xx spikes, CrashLoopBackOff/OOM pods, silent log streams, canary regressions, latency-without-5xx slowdowns, and cross-service failures using Loki N-to-1 summaries, period/cohort comparisons, error signature clustering, and trace/order ID log correlation. Use when…"
+    }
+  ],
   "mcp": {
     "loki": {
       "type": "stdio",

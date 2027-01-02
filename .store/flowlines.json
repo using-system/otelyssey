@@ -25,6 +25,28 @@
     "analytics"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "flowlines-cohort-builder",
+      "description": "Turn a question about a group of users (\"which users do X\", \"who is at risk\", \"how do power users differ\") into a Flowlines cohort - size it, express it in Flowlines cohort rules, hand the definition to the app, and compare it against a baseline over the Flowlines MCP server. Use when the user asks…"
+    },
+    {
+      "name": "flowlines-doctor",
+      "description": "Diagnose missing or incomplete Flowlines data and failed MCP connections using local checks and the Flowlines MCP server. Covers instrumented MCP servers, LangSmith and Langfuse connectors, and SDK OTLP. Use when sessions are missing, analysis is stuck, users are unidentified, or MCP calls fail or…"
+    },
+    {
+      "name": "flowlines-investigate-session",
+      "description": "Investigate a specific problem in Flowlines - a signal, a user complaint, a failed session, or a suspicious pattern - from the aggregate down to the exact turn, over the Flowlines MCP server, while handling end-user data with care. Use when the user asks why something went wrong, wants to look into…"
+    },
+    {
+      "name": "flowlines-release-check",
+      "description": "Check whether an MCP server release changed session outcomes in Flowlines - compare sessions, success rates, intents, cost, and signals before and after a deploy over the Flowlines MCP server. Use when the user asks whether a deploy, prompt change, or new version regressed or improved anything, or…"
+    },
+    {
+      "name": "flowlines-weekly-review",
+      "description": "Produce a periodic review of a Flowlines namespace over the Flowlines MCP server - what changed since the last review, which signals fired, where outcomes moved, and what to pin for next time. Use only when the user explicitly asks for a weekly, monthly, or periodic review, a status report, or what…"
+    }
+  ],
   "mcp": {
     "flowlines": {
       "type": "streamable-http",

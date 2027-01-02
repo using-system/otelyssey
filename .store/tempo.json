@@ -25,6 +25,32 @@
     "mcp"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "authoring-traceql-and-metrics-queries",
+      "description": "Authors, validates, and optimizes TraceQL 2.x/3.x search queries, TraceQL Metrics aggregations (`rate`, `quantile_over_time`, `histogram_over_time`, `topk`, `compare`), structural parent-child/sibling operators (`>`, `>>`, `~`, `!>`, `!>>`), event/link scopes, and A2UI trace waterfall views in…"
+    },
+    {
+      "name": "diagnosing-tempo-ingestion-and-health",
+      "description": "Diagnoses Grafana Tempo 2.x and 3.x ingestion pipelines, backend connectivity, hash rings (`RING_MEMBER_UNHEALTHY`, gossip port `7946`), Kafka `PARTITION_LAG_OBSERVED`, `SPANS_DISCARDED` rate/size drops, `X-Scope-OrgID` multi-tenant mismatches, OTel Collector exporter misconfigurations (`:4317` vs…"
+    },
+    {
+      "name": "investigating-tempo-latency-regressions",
+      "description": "Investigates p50, p95, and p99 latency regressions in Grafana Tempo by comparing slow vs baseline trace cohorts, analyzing critical paths and merged-interval self-time hotspots, correlating async producer-consumer span links, and computing 5-axis structural trace diffs (`tempo_compare_traces`). Use…"
+    },
+    {
+      "name": "mapping-tempo-topology-and-alerts",
+      "description": "Maps upstream and downstream distributed service dependency graphs (`tempo_get_service_dependencies`) and generates Prometheus `span-metrics` (`traces_spanmetrics_*`) and `service-graphs` (`traces_service_graph_*`) SLO alerting rules from Grafana Tempo. Use when analyzing pre-maintenance blast…"
+    },
+    {
+      "name": "operating-tempo-deployments-and-tenants",
+      "description": "Operates Grafana Tempo Kubernetes custom resources (`TempoStack` and `TempoMonolithic` `tempo.grafana.com/v1alpha1`), conducts production readiness reviews, and manages per-tenant runtime `/api/overrides` with HTTP `ETag` (`If-Match` / `412 Precondition Failed`) optimistic concurrency control. Use…"
+    },
+    {
+      "name": "triaging-tempo-service-errors",
+      "description": "Triages distributed service errors and incidents in Grafana Tempo by computing RED severity, comparing error vs baseline span cohorts (canary version, single-pod, or route skew), pivoting from metrics exemplars or W3C traceparent/JSON/logfmt logs, and isolating deepest error origin spans. Use when…"
+    }
+  ],
   "mcp": {
     "tempo": {
       "type": "stdio",

@@ -9,6 +9,7 @@ Runs its own commands, at least before and after tool calls ([com.github.copilot
 - Version: 1.13.3 (`v1.13.3`, commit `bad606e2031e`)
 - Author: [using-system](https://github.com/using-system)
 - License: MIT
+- Skills: `backend-configuration`, `get-status`, `k6-guides`, `observability-cli-guides`, `odd-memory`, `otel-guides`, `package-layout`, `run-scenario`, `setup-local-stack`
 - MCP setup: `uvx` on your machine
 - Keywords: `claude-code`, `claude-code-plugin`, `claude-skills`, `mcp`, `ai-agents`, `observability`, `opentelemetry`, `developer-tools`
 - Homepage: <https://github.com/using-system/oddyssey#readme>

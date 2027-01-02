@@ -22,6 +22,12 @@
     "sre"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "investigate",
+      "description": "Investigate production incidents, errors, latency spikes, or outages with the Traversal MCP tools. Use when the user asks why something is broken in production, wants a root cause, or mentions an alert or incident."
+    }
+  ],
   "mcp": {
     "traversal": {
       "type": "streamable-http",

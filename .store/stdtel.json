@@ -24,6 +24,28 @@
     "governance"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "stdtel-instrument",
+      "description": "Make an external process report what it spent, so agent work can be costed end to end — reconcile its records against the provider's bill first, then emit std.artefact.activation spans with kind=external and prove them with stdtel-conform. Use when a tool an agent shells out to, or an MCP server…"
+    },
+    {
+      "name": "stdtel-onboard",
+      "description": "Decorate a skill, sub-agent or MCP server to the standards-telemetry contract so its cost can be attributed — adds the metadata block, picks a standard_id and policy_ids, sets telemetry.scope, and writes an overlay entry for artefacts you do not own. Use when onboarding a skill or agent to…"
+    },
+    {
+      "name": "stdtel-query",
+      "description": "Query standards-telemetry data to answer questions about skill cost, token usage, cache-hit rate, and delivery outcomes — tokens per merged PR, tokens per cycle-time hour, first-time policy pass rate. Use when asked what a skill cost, which skills are expensive, how a harness compares, or to pull…"
+    },
+    {
+      "name": "stdtel-setup",
+      "description": "Set up standards telemetry with the user, for Claude Code and GitHub Copilot — installs the hooks, switches on each harness's own telemetry without content, and offers Claude Code's detailed view (OTEL_LOG_TOOL_DETAILS) only with the user's informed consent and after the collector has proven it…"
+    },
+    {
+      "name": "structured-logging",
+      "description": "Emit JSON structured logs with the platform's required fields and no PII, shipped via the standard Alloy/Fluent Bit pipeline."
+    }
+  ],
   "mcp": {},
   "hooks": {
     "locations": [

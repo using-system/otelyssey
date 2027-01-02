@@ -7,6 +7,7 @@ Investigate production incidents with Traversal's AI root cause analysis from Co
 - Version: 0.1.0 (`v0.1.2`, commit `9980649e14f3`)
 - Author: Traversal
 - License: Apache-2.0
+- Skills: `investigate`
 - MCP setup: access to `api.prod.traversal.com`, which may ask you to sign in
 - Keywords: `incident-response`, `root-cause-analysis`, `observability`, `sre`
 - Homepage: <https://docs.traversal.com/using-traversal/mcp>

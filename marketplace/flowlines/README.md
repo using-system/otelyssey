@@ -7,6 +7,7 @@ Flowlines MCP observability: analyse MCP server usage, investigate sessions, and
 - Version: 0.6.0 (`main`, commit `bf89c0c24b44`)
 - Author: [Flowlines](https://flowlines.ai)
 - License: MIT
+- Skills: `flowlines-cohort-builder`, `flowlines-doctor`, `flowlines-investigate-session`, `flowlines-release-check`, `flowlines-weekly-review`
 - MCP setup: access to `api.flowlines.ai`, which may ask you to sign in
 - Keywords: `flowlines`, `observability`, `mcp`, `telemetry`, `opentelemetry`, `analytics`
 - Homepage: <https://flowlines.ai>

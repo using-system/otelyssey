@@ -22,6 +22,16 @@
     "semantic-conventions"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "otel-name-metric",
+      "description": "Review or create OpenTelemetry metric names following semantic conventions. Validates naming format, units, instrument selection, and attribute placement. Use when designing new metrics, reviewing existing instrumentation, or auditing metric naming consistency. Do not use for: (1) span or trace…"
+    },
+    {
+      "name": "otel-name-span",
+      "description": "Review or create OpenTelemetry span names following semantic conventions. Validates naming, cardinality, attribute placement, and protocol-specific patterns. Use when designing new spans, reviewing existing instrumentation, or auditing span naming consistency. Do not use for: (1) metric naming, (2)…"
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 139,

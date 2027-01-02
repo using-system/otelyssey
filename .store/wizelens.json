@@ -31,6 +31,12 @@
     "mcp"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "investigate",
+      "description": "Find out what broke or got slow in an app that sends traces to WizeLens, using the read-only WizeLens tools. Use when someone asks what broke, why something is slow, where an error comes from, about N+1 or slow queries, or for a report on how their services are doing."
+    }
+  ],
   "mcp": {
     "wizelens": {
       "type": "streamable-http",

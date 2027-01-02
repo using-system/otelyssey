@@ -9,6 +9,7 @@ Runs its own commands, at least at session start, before and after tool calls, a
 - Version: 0.9.1 (`v0.9.1`, commit `c33a407d7ce6`)
 - Author: [amiable-dev](https://github.com/amiable-dev)
 - License: MIT
+- Skills: `stdtel-instrument`, `stdtel-onboard`, `stdtel-query`, `stdtel-setup`, `structured-logging`
 - Keywords: `telemetry`, `opentelemetry`, `skills`, `standards`, `governance`
 - Homepage: <https://github.com/amiable-dev/skills-telemetry>
 - Stars 0, forks 0, watchers 0 (refreshed 2026-09-19T21:29:18Z)

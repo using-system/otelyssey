@@ -7,6 +7,7 @@ Set up tracing, investigate traces, create and calibrate Glassray evaluators, te
 - Version: 0.6.0 (`main`, commit `fe6fa7708056`)
 - Author: Glassray
 - License: MIT
+- Skills: `glassray-calibrate-evaluator`, `glassray-create-evaluator`, `glassray-investigate`, `glassray-setup-tracing`, `glassray-test-fix`, `glassray-write-fix-pr`, `good-agent-tracing`
 - MCP setup: access to `app.glassray.ai`, which may ask you to sign in
 - Keywords: none
 - Homepage: <https://glassray.ai>

@@ -28,6 +28,44 @@
     "developer-tools"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "backend-configuration",
+      "description": "Own the configured observability backend, in two sections invoked by name. Check: display the configured stack and the instance the runs will hit, prove the CLI connected, guide the user when it is not, and hand the preflight over to the mission. Switch: verify the target backend's CLI is installed…"
+    },
+    {
+      "name": "get-status",
+      "description": "Render the state of the ODD loop from the repository's committed .odd/ history and git alone - one screen by default (the loop state per lineage with its burn-down and next action), the full tables on request (per-service loop state, findings ledger, trends, open telemetry gaps) - read-only, no…"
+    },
+    {
+      "name": "k6-guides",
+      "description": "Curated map of the official k6 load-testing docs - installation, running a script, scripting (checks/thresholds/scenarios), test types, protocols, and which questions a benchmark's inputs require before it can be authored. Use when authoring or reasoning about a k6 benchmark - pick the topic, open…"
+    },
+    {
+      "name": "observability-cli-guides",
+      "description": "The package's knowledge of every observability stack it supports, one reference file per stack - the terminal query surface (how to authenticate and query metrics, traces, logs, and profiles from the CLI), how the stack's configuration is displayed and proven, and what its stack_config persists -…"
+    },
+    {
+      "name": "odd-memory",
+      "description": "The .odd/ memory - its contract and one reference per kind. The contract states what every kind shares (where the memory lives, the frontmatter and the whole body, append-only reports versus living-source benchmarks, recall by frontmatter then by section, the no-secrets rule, the work branch and…"
+    },
+    {
+      "name": "otel-guides",
+      "description": "Curated map of the official OpenTelemetry documentation by language. Use when planning or implementing OpenTelemetry instrumentation for a codebase - pick the language, open its reference file, and follow the linked official docs for traces, metrics, logs, instrumentation libraries, exporters, and…"
+    },
+    {
+      "name": "package-layout",
+      "description": "Where this package is installed and what each part of it is - every skill, its reference files, its scripts, and the sibling directories the install carries. Use when a mission block needs the skills' directory, when a contract must name a reference or a script by path, or when anything is about to…"
+    },
+    {
+      "name": "run-scenario",
+      "description": "Drive a reproducible request scenario against a locally running service - ad-hoc requests, or a stored k6 benchmark from .odd/benchmarks/ - and record it verbatim, so the telemetry it produces can be compared with a later run. Use when traffic must be generated before observing a service, when a…"
+    },
+    {
+      "name": "setup-local-stack",
+      "description": "Configure gcx against the local oddyssey Grafana stack and query its four signals (metrics, traces, logs, profiles) without touching the user's own gcx contexts. Owns the global configuration's \"local\" stack value. Use when the configured stack is \"local\", when querying the local stack (Grafana…"
+    }
+  ],
   "mcp": {
     "oddyssey": {
       "type": "stdio",

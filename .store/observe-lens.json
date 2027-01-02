@@ -26,6 +26,33 @@
     "skills"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "observe-lens",
+      "description": "Read-only investigation across CI pipelines, CD deployments, databases and telemetry (logs, traces, metrics, alerts) to explain what happened to a build, a deploy, a request, an order, a test run or a feature, and why. Routes to observe-lens-pipelines (Jenkins, GitHub Actions), observe-lens-cd…",
+      "compatibility": "Python 3.11+ (standard library only) on macOS, Linux or Windows. Each area needs its own config under ~/.config/observe-lens (see references/config.md)."
+    },
+    {
+      "name": "observe-lens-cd",
+      "description": "Read continuous-delivery state read-only to explain what is deployed where and whether it is healthy: Argo CD applications (sync and health status, deployed revision, sync history, failing resources, events, conditions), Flux kustomizations and Helm releases, Helm release history, and Kubernetes…",
+      "compatibility": "Python 3.11+ (standard library only) on macOS, Linux or Windows. Argo CD needs network access and an instance in ~/.config/observe-lens/cd; kubectl, helm or flux need those CLIs and a kube context (see references/setup.md)."
+    },
+    {
+      "name": "observe-lens-db",
+      "description": "Query databases read-only to see what state data is in while debugging, testing or answering a question: PostgreSQL, MySQL or MariaDB and MongoDB (including AWS RDS, Aurora and DocumentDB), directly or through an SSH tunnel, with a guard that only lets SELECT-style SQL and read-only Mongo…",
+      "compatibility": "Python 3.11+ (standard library only) on macOS, Linux or Windows, plus the engine's CLI (psql, mysql or mongosh) and ssh for tunnels. Needs an instance in ~/.config/observe-lens/db (see references/setup.md)."
+    },
+    {
+      "name": "observe-lens-pipelines",
+      "description": "Read CI pipelines read-only to explain what a build, test run or workflow did and why: Jenkins jobs and builds, GitHub Actions workflows, runs, jobs and steps, their logs, parameters, artifacts and JUnit or Allure test reports, compared run to run. Use this whenever the user pastes a Jenkins or…",
+      "compatibility": "Python 3.11+ (standard library only) on macOS, Linux or Windows, network access to the CI server, and an instance in ~/.config/observe-lens/pipelines (see references/setup.md)."
+    },
+    {
+      "name": "observe-lens-telemetry",
+      "description": "Query observability tools read-only for runtime evidence: logs (Loki, LogQL), traces (Tempo, TraceQL, spans and timings), metrics (Prometheus, PromQL: error rates, latency, restarts, CPU and memory), firing alerts and dashboards, through Grafana or directly against Prometheus, Loki and Tempo. Use…",
+      "compatibility": "Python 3.11+ (standard library only) on macOS, Linux or Windows, network access, and an instance in ~/.config/observe-lens/telemetry (see references/setup.md)."
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 166,

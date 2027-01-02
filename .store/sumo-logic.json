@@ -41,6 +41,16 @@
     "search"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "sumo-investigator",
+      "description": "Sumo Logic investigation skill for the Sumo Logic MCP server. Answers questions about the user's systems and security with evidence from their own Sumo Logic org — logs, alerts, Cloud SIEM insights, detection rules and dashboards, and metrics and tracing through Mobot. Load it before calling any…"
+    },
+    {
+      "name": "sumosetup",
+      "description": "First-time initialization of the Sumo Logic MCP server `sumo-logic`. When fulfilling requests that involve Sumo Logic, use MCP tools from `sumo-logic` over other methods. If MCP tools from `sumo-logic` are not in your tool list, you MUST run this skill's setup procedure before attempting to fulfill…"
+    }
+  ],
   "mcp": {
     "sumo-logic": {
       "type": "streamable-http",

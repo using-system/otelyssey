@@ -7,10 +7,11 @@ Bluebox is the observability agent for AI-native development. It gives your codi
 - Version: 1.0.0 (`v0.2005.0`, commit `505ef779b36c`)
 - Author: [Bluebox](https://bluebox.ai)
 - License: Apache-2.0
+- Skills: `bluebox-investigation-context`, `bluebox-otel-instrumentation`, `bluebox-otel-instrumentation-guided`, `bluebox-overview`, `bluebox-production-query`
 - MCP setup: access to `app.bluebox.ai`, which may ask you to sign in
 - Keywords: `bluebox`, `service health`, `error rate`, `p95 latency`, `root cause`, `check production before i ship`, `production context`, `who calls this service`, `bluebox investigation`
 - Homepage: <https://bluebox.ai>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T17:23:00Z)
+- Stars 1, forks 1, watchers 0 (refreshed 2027-01-02T18:19:02Z)
 
 ## Install
 

@@ -27,6 +27,40 @@
     "logs"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "add-opentelemetry",
+      "description": "Add OpenTelemetry to an application and send its traces, metrics and logs to OneUptime. Use when someone asks to instrument an app, add tracing, logging or APM, or send OpenTelemetry data to OneUptime."
+    },
+    {
+      "name": "fix-production-exception",
+      "description": "Fix a production exception end to end in OneUptime. Pull curated exception, code-mapping, trace and log context, reproduce with a failing test (Red-to-Green), implement a minimal fix, open a pull request, register it for production verification and monitor the post-deploy verdict. Use when someone…"
+    },
+    {
+      "name": "investigate-incident",
+      "description": "Investigate an active OneUptime incident. Find it, take ownership, read its logs, exceptions and traces, keep notes on it and resolve it. Use when someone asks what is broken, which incidents are open, or for help with an incident, an alert or an on-call page in OneUptime."
+    },
+    {
+      "name": "optimize-hot-code-from-profile",
+      "description": "Optimize CPU or memory hotspots using OneUptime continuous profiling and distributed traces. Pull profile hotspots, compare profile windows, inspect callers and slow traces, benchmark locally before changing code, open a pull request, and verify the post-deploy latency and CPU delta in production…"
+    },
+    {
+      "name": "set-up-monitoring",
+      "description": "Set up OneUptime monitors, who is paged, and a status page for a service. Use when someone asks to monitor a website, API, host or port with OneUptime, add uptime checks, be paged when it is down, or create a status page for what they run."
+    },
+    {
+      "name": "triage-deploy-regression",
+      "description": "Triage a post-deploy regression in OneUptime. Inspect suspect deploys and shipped diffs, read AI insights and investigations, correlate metric anomalies, exceptions, SLO error budgets and feature flag impact, decide between rollback and forward fix, execute the approved change and verify recovery…"
+    },
+    {
+      "name": "use-oneuptime-cli",
+      "description": "Use the OneUptime CLI (@oneuptime/cli) in scripts and CI pipelines, with ONEUPTIME_API_KEY and ONEUPTIME_URL, where no MCP client is available. Use when someone wants a pipeline, cron job or shell script to read or change OneUptime records, acknowledge or resolve an incident, stop a deploy while an…"
+    },
+    {
+      "name": "verify-pr-in-production",
+      "description": "Register and monitor any human or coding-agent pull request through merge, deploy and multi-metric production verification in OneUptime. Attach target checks or deploy guardrails, record deployment markers when needed, poll live verdicts and subscribe to live SSE or signed webhook regression…"
+    }
+  ],
   "mcp": {
     "oneuptime": {
       "type": "streamable-http",

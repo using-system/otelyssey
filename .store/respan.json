@@ -26,6 +26,12 @@
     "mcp"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "respan",
+      "description": "Respan for LLM observability. Use to set up tracing or the gateway, manage prompts (create/version/deploy), run evals, experiments, and datasets, or work with traces and logs. Trigger for any Respan platform task or when instrumenting an app to send telemetry to Respan."
+    }
+  ],
   "mcp": {
     "respan": {
       "type": "streamable-http",

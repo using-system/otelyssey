@@ -7,9 +7,10 @@ Connect your app to Impact AI with Codex. Set up supported model and tool tracin
 - Version: 0.1.0-rc.7 (`v0.1.0`, commit `6f38fd2dabcd`)
 - Author: [Impact AI](https://impact.ai)
 - License: Apache-2.0
+- Skills: `sdk-setup`
 - Keywords: `telemetry`, `opentelemetry`, `sdk`, `instrumentation`
 - Homepage: <https://docs.impact.ai/quickstart>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T17:48:08Z)
+- Stars 1, forks 0, watchers 0 (refreshed 2027-01-02T18:19:02Z)
 
 ## Install
 

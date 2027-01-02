@@ -7,6 +7,7 @@ OpenTelemetry signal quality with durable workflows and fresh, version-correct u
 - Version: 3.1.4 (`main`, commit `6c8c173ad90c`)
 - Author: Rob Knight
 - License: Apache-2.0
+- Skills: `otel-cicd`, `otel-collector`, `otel-collector-builder`, `otel-declarative-config`, `otel-go`, `otel-instrumentation`, `otel-js`, `otel-ottl`, `otel-python`, `otel-sdk-versions`, and 6 more
 - Keywords: `opentelemetry`, `instrumentation`, `collector`, `semantic-conventions`
 - Stars 1, forks 0, watchers 0 (refreshed 2026-10-22T08:40:25Z)
 

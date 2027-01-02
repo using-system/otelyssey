@@ -7,6 +7,7 @@ For self-hosted Grafana, or any Grafana with a service-account token: dashboards
 - Version: 0.3.1 (`main`, commit `77a6f1a277c3`)
 - Author: Grafana Labs
 - License: Apache-2.0
+- Skills: `grafana-mcp-tools`
 - MCP setup: `docker` on your machine; environment variables you may have to set: `GRAFANA_URL`, `GRAFANA_SERVICE_ACCOUNT_TOKEN`
 - Keywords: `grafana`, `mcp`, `observability`, `dashboards`, `prometheus`, `loki`, `alerting`, `incidents`, `oncall`, `monitoring`
 - Homepage: <https://github.com/grafana/ai-marketplace/tree/main/plugins/grafana-mcp>

@@ -22,6 +22,72 @@
     "semantic-conventions"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "otel-cicd",
+      "description": "Instrument or troubleshoot OpenTelemetry for CI/CD pipelines: pipeline, job and step traces, TRACEPARENT context into build tools, webhook receivers, CI/CD and VCS conventions, and flush in short-lived jobs."
+    },
+    {
+      "name": "otel-collector",
+      "description": "Configure, review or diagnose OpenTelemetry Collector components and end-to-end pipelines against the exact distribution/version, including topology, reliability and Kubernetes."
+    },
+    {
+      "name": "otel-collector-builder",
+      "description": "Assess and build custom OpenTelemetry Collector distributions with OCB, aligned component modules, local components and reproducible CI/container builds."
+    },
+    {
+      "name": "otel-declarative-config",
+      "description": "Generate or review declarative OpenTelemetry SDK configuration using the schema and implementation support of the exact language/runtime parser."
+    },
+    {
+      "name": "otel-go",
+      "description": "Add, review or troubleshoot OpenTelemetry in Go services, including providers, contrib/manual instrumentation, propagation, logging, shutdown and allocation overhead."
+    },
+    {
+      "name": "otel-instrumentation",
+      "description": "Review or improve OpenTelemetry signal quality across traces, metrics and logs: correctness, propagation, correlation, cardinality, duplication and runtime overhead. Server/CI/Collector scope only (Go, Python, Node.js); never use for browser/React/frontend OTel (@opentelemetry/sdk-trace-web is…"
+    },
+    {
+      "name": "otel-js",
+      "description": "Instrument or troubleshoot JavaScript/TypeScript Node.js services only: ESM/CJS startup, early loading, async context, auto/manual duplication, metrics and log correlation. Never use for browser/React/frontend OTel (@opentelemetry/sdk-trace-web is excluded - decline browser OTel and route to…"
+    },
+    {
+      "name": "otel-ottl",
+      "description": "Write, review or debug version-correct OTTL transformations, normalization, enrichment, routing and conversions; intentional filtering/redaction only when requested."
+    },
+    {
+      "name": "otel-python",
+      "description": "Add or debug OpenTelemetry in Python services, including FastAPI-style frameworks, async context, auto/manual instrumentation, structured logs and exporters."
+    },
+    {
+      "name": "otel-sdk-versions",
+      "description": "Resolve current OpenTelemetry releases and compatible version lines for Go, Python and Node packages while distinguishing installed, latest and validated versions."
+    },
+    {
+      "name": "otel-semantic-conventions",
+      "description": "Resolve OpenTelemetry attribute placement, span names/kinds/status, metric conventions and compliance using a narrowly queried released semantic-convention registry."
+    },
+    {
+      "name": "otel-span-events-to-logs-migration",
+      "description": "Assess whether current OpenTelemetry span-event/exception-to-log migration guidance applies to a project and implement a version-supported migration when appropriate."
+    },
+    {
+      "name": "otel-telemetry-emissions",
+      "description": "Determine which traces, metrics, logs and attributes a particular OpenTelemetry instrumentation package or Collector component actually emits at a selected version."
+    },
+    {
+      "name": "otel-telemetrygen",
+      "description": "Generate traces, metrics or logs for Collector/OTTL/pipeline verification or explicitly bounded load tests using the selected telemetrygen binary help."
+    },
+    {
+      "name": "otel-upgrade",
+      "description": "Safely upgrade OpenTelemetry dependencies, Collector distributions or instrumentation with release-note analysis, compatibility checks and before/after telemetry evidence."
+    },
+    {
+      "name": "otel-weaver",
+      "description": "Use OpenTelemetry Weaver for semantic registry authoring, validation, templates/code generation, registry diffing and CI enforcement with current CLI/schema evidence."
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 137,

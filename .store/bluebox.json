@@ -28,6 +28,32 @@
     "bluebox investigation"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "bluebox-investigation-context",
+      "description": "Retrieves a Bluebox investigation's stored root-cause analysis for a GitHub ticket the investigation filed, so a coding agent builds on that evidence instead of re-deriving it from telemetry or the codebase. Use this only when the ticket you are picking up literally contains a `<!--…",
+      "compatibility": "Installed into coding agents by `bluebox setup`; compatible with Claude Code, Grok Build, Windsurf, GitHub Copilot, Kiro, OpenCode, and Codex."
+    },
+    {
+      "name": "bluebox-otel-instrumentation",
+      "description": "Use when asked to instrument a service, repository or Kubernetes cluster, or to add OpenTelemetry or other telemetry to one (monitoring and observability, tracing, metrics or log shipping), and the request names Bluebox or no backend; also when a service is missing from or shows no data in Bluebox…",
+      "compatibility": "Coding agents (Claude Code, Grok Build, Windsurf, Copilot, Kiro, OpenCode, Codex)"
+    },
+    {
+      "name": "bluebox-otel-instrumentation-guided",
+      "description": "Use ONLY when the user asks by name for the guided, step-by-step flow of instrumenting a service or repository with OpenTelemetry for Bluebox: \"guided instrumentation\", \"guided OTel setup\", \"walk me through instrumenting\", \"step-by-step instrumentation\". A plain \"add OpenTelemetry\" or \"instrument…",
+      "compatibility": "Claude Code (asks through AskUserQuestion); other coding agents ask numbered questions. Needs bluebox-otel-instrumentation installed in the same skills directory."
+    },
+    {
+      "name": "bluebox-overview",
+      "description": "Teaches a coding agent what Bluebox is, when to invoke it, and how to phrase requests so the agent picks the right Bluebox skill — investigation, instrumentation, or monitoring. Also covers how to report a gap in Bluebox, such as a missing capability or a wrong answer, to the Bluebox team.",
+      "compatibility": "Installed into coding agents by `bluebox setup`; compatible with Claude Code, Grok Build, Windsurf, GitHub Copilot, Kiro, OpenCode, and Codex."
+    },
+    {
+      "name": "bluebox-production-query",
+      "description": "Use BEFORE designing, planning, or implementing any change to a live, Bluebox-visible service, and in plan mode before presenting a plan (before ExitPlanMode) that touches one, and to find out why a live service is slow or failing in production. Provides production context via `bluebox ask`. Do not…"
+    }
+  ],
   "mcp": {
     "bluebox": {
       "type": "streamable-http",
@@ -41,9 +67,9 @@
   "submitted_in": 287,
   "admitted_at": "2027-01-02",
   "stats": {
-    "stars": 0,
-    "forks": 0,
+    "stars": 1,
+    "forks": 1,
     "watchers": 0,
-    "refreshed_at": "2027-01-02T17:23:00Z"
+    "refreshed_at": "2027-01-02T18:19:02Z"
   }
 }

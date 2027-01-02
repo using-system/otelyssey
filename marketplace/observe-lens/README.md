@@ -7,6 +7,7 @@ Read-only investigation skills across CI pipelines (Jenkins, GitHub Actions), CD
 - Version: 1.1.0 (`v1.1.0`, commit `888ba18bf68f`)
 - Author: [Evren Tan](https://github.com/evrentan)
 - License: Apache-2.0
+- Skills: `observe-lens`, `observe-lens-cd`, `observe-lens-db`, `observe-lens-pipelines`, `observe-lens-telemetry`
 - Keywords: `observability`, `debugging`, `ci`, `cd`, `database`, `grafana`, `skills`
 - Homepage: <https://github.com/evrentan/observe-lens>
 - Stars 2, forks 0, watchers 0 (refreshed 2026-11-12T11:21:19Z)

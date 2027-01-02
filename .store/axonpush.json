@@ -45,6 +45,148 @@
     "logging"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "anthropic",
+      "description": "Trace Anthropic SDK calls in a Python app (`anthropic` package, `client.messages.create`) with axonpush using `AxonPushAnthropicTracer`. Records each request (messages, system prompt, tool definitions), the response, tool use blocks and token usage on one trace. Use when Python code calls Claude…"
+    },
+    {
+      "name": "axonpush-exports",
+      "description": "Turn chosen axonpush traces into de-identified, versioned training files the user owns, with lineage back to the source traces. Finds the runs worth keeping over MCP and walks the user through the export screen (OpenAI chat, Anthropic messages, ShareGPT, Hugging Face, trajectories, OTLP JSON and…"
+    },
+    {
+      "name": "axonpush-integrate",
+      "description": "Set up axonpush tracing for an AI agent or LLM application. Connects the axonpush MCP, reads the repository, adds the matching SDK integration or points the existing OpenTelemetry exporter at axonpush, gets a publish key through a claim link, and confirms a first trace. Use when the user says \"add…"
+    },
+    {
+      "name": "axonpush-investigate",
+      "description": "Investigate a failed, slow or costly agent run, a recurring error, or a stuck business entity using axonpush trace evidence over MCP. Pulls the issue, trace, spans, logs and insights, finds the responsible step, maps it to this repository and proposes a fix with a regression test. Use when the user…"
+    },
+    {
+      "name": "axonpush-outcome-checks",
+      "description": "Add an axonpush outcome check, which compares what an AI agent claims it did (a refund issued, a booking made, a ticket closed) with the record the user's own system holds, and alerts on a mismatch. Writes the workflow contract, generates typed hooks, tests fixtures with the local verifier…"
+    },
+    {
+      "name": "axonpush-tailor-dashboard",
+      "description": "Build or revise axonpush dashboards and alerts that fit this application. Reads the code and the fields its telemetry really carries (events_fields), writes SQL panels over spans, logs and events, tests each query, validates and saves the dashboard over MCP, and adds alert rules for errors…"
+    },
+    {
+      "name": "console",
+      "description": "Mirror `console.log`, `info`, `warn`, `error` and `debug` calls from Node.js or TypeScript agent code to axonpush as agent.log or app.log events, without changing terminal output, using `setupConsoleCapture`. Use when a JS/TS agent or tool writes free-form output with console calls and no…"
+    },
+    {
+      "name": "crewai",
+      "description": "Trace a Python CrewAI project (`crewai` package) with axonpush using `AxonPushCrewCallbacks` as the crew's step and task callbacks. Records crew start and end, agent steps, tool calls with arguments and results, and task outputs on one trace. Use when the project imports `crewai` and calls…"
+    },
+    {
+      "name": "custom",
+      "description": "Trace a Python agent that has no supported framework integration (its own agent loop, or direct calls to OpenAI, Gemini, Bedrock, Mistral or a local model) with axonpush's OpenTelemetry-native `axonpush.telemetry` module, recording each model and tool call as a standard gen_ai span with content and…"
+    },
+    {
+      "name": "deepagents",
+      "description": "Trace a Python LangChain Deep Agents project (`deepagents`, `create_deep_agent`) with axonpush using `AxonPushDeepAgentHandler`. Records planning (`write_todos`), sub-agent hand-offs (`task`), virtual filesystem and sandbox tool calls as distinct events, plus every model and tool call in full, on…"
+    },
+    {
+      "name": "dotnet-agents",
+      "description": "Trace a .NET agent's runs, model calls, tool calls and sub-agent hand-offs with the axonpush client's `client.Agents` (`RunAsync`, `run.ModelCall`, `run.ToolAsync`, `run.SubAgentAsync`). Use when a .NET 8+ app runs its own agent loop or calls a model SDK directly (OpenAI, Azure OpenAI, Anthropic…"
+    },
+    {
+      "name": "dotnet-logging",
+      "description": "Send a .NET app's `ILogger` records to axonpush as app.log events joined to the active Activity's trace, with `builder.Logging.AddAxonPush(...)` from `AxonPush.Logging`. Use when a .NET 8+ project logs through Microsoft.Extensions.Logging (ASP.NET Core, worker services, generic host)."
+    },
+    {
+      "name": "dotnet-otel",
+      "description": "Send a .NET service's OpenTelemetry spans to axonpush and record GenAI model calls, using `AxonPush.Otel.Telemetry` (`AddAxonPushTelemetry` on the existing TracerProviderBuilder, `GenAi.StartSpan`, `GenAi.RecordResponse`, `GenAi.RecordContent`) or the stock OTLP exporter. Use for any .NET 8+ app…"
+    },
+    {
+      "name": "dotnet-semantic-kernel",
+      "description": "Trace a .NET Semantic Kernel app with axonpush using `AxonPush.SemanticKernel`. One call (`AddAxonPushTelemetry` on the kernel builder, or `AddAxonPushTelemetryForSemanticKernel` on a host's services) turns on Semantic Kernel's GenAI diagnostics and exports chat completions, function calls and…"
+    },
+    {
+      "name": "go",
+      "description": "Trace a Go AI agent or LLM service with the axonpush Go SDK (`github.com/axonpush/sdks/packages/go`). Records agent runs, model calls with messages and tokens, tool calls and sub-agent hand-offs with `client.Agents.Run`, sends log/slog records on the same trace with `axonpush.NewLogHandler`, and…"
+    },
+    {
+      "name": "langchain",
+      "description": "Trace a Python LangChain or LangGraph app with axonpush using `AxonPushCallbackHandler` (or `AsyncAxonPushCallbackHandler`). Captures chain, model and tool calls in full (messages, tool arguments and results, tokens) on one trace, joined to the active OpenTelemetry request span. Use when the…"
+    },
+    {
+      "name": "logging",
+      "description": "Forward Python stdlib `logging` records (including Django `LOGGING` dict-config, Flask and FastAPI/Uvicorn loggers) to axonpush as OpenTelemetry-shaped app.log events that join the active trace. Attaches `AxonPushLoggingHandler` so existing `logger.info(...)` calls are captured without rewrites…"
+    },
+    {
+      "name": "loguru",
+      "description": "Forward Loguru records to axonpush as OpenTelemetry-shaped app.log events that join the active trace, with `create_axonpush_loguru_sink` and `logger.add(sink, serialize=True)`. Use when a Python project logs with loguru (`loguru` in pyproject.toml or requirements.txt)."
+    },
+    {
+      "name": "openai-agents",
+      "description": "Trace a Python OpenAI Agents SDK app (`openai-agents` package, `from agents import Agent, Runner`) with axonpush using `AxonPushRunHooks`. Records agent runs, every model call with messages and tokens, tool calls and hand-offs between agents on one trace. Async, uses `AsyncAxonPush`. Use when the…"
+    },
+    {
+      "name": "otel-python",
+      "description": "Send a Python service's OpenTelemetry spans and logs to axonpush, either by pointing the stock OTLP/HTTP exporter or Collector at axonpush (no code change) or with the `axonpush.telemetry` module that attaches an axonpush OTLP exporter to the existing TracerProvider and adds GenAI span helpers. Use…"
+    },
+    {
+      "name": "otel-ts",
+      "description": "Send a Node.js or TypeScript service's OpenTelemetry spans and logs to axonpush, either by pointing the stock OTLP/HTTP exporter or Collector at axonpush (no code change) or with `@axonpush/sdk/telemetry`, which attaches an axonpush OTLP exporter to the existing TracerProvider and adds GenAI span…"
+    },
+    {
+      "name": "pino",
+      "description": "Ship pino log records to axonpush as OpenTelemetry-shaped app.log events through a non-blocking destination stream from `createAxonPushPinoStream`. Use when a Node.js or TypeScript project logs with pino (`pino` in package.json)."
+    },
+    {
+      "name": "print-capture",
+      "description": "Capture Python `print()` output and stderr from agent code into axonpush, one app or agent log event per line, without changing what the terminal shows. Uses `setup_print_capture`. Use when a Python agent narrates its work with print statements instead of a logging library."
+    },
+    {
+      "name": "sentry",
+      "description": "Point an existing Sentry SDK at axonpush by swapping its DSN, so errors, spans (including Sentry's AI agent spans), logs, release health and feedback land in axonpush on the same traces as the app's agent runs. Uses the SENTRY_DSN from workspaces_connect or the dashboard's Sentry card. Use only…"
+    },
+    {
+      "name": "structlog",
+      "description": "Forward structlog events to axonpush as OpenTelemetry-shaped app.log events that join the active trace, by adding the non-destructive `axonpush_structlog_processor` before the renderer. Use when a Python project logs with structlog (`structlog` in pyproject.toml or requirements.txt)."
+    },
+    {
+      "name": "ts-anthropic",
+      "description": "Trace Anthropic SDK calls in TypeScript or Node (`@anthropic-ai/sdk`, `messages.create` and `messages.stream`) with axonpush using `AxonPushAnthropicTracer`. Records each request, the response blocks (text, thinking, tool use), stop reason and token usage including cache reads and writes. Use when…"
+    },
+    {
+      "name": "ts-custom",
+      "description": "Trace a TypeScript or Node.js agent that has no supported framework integration (its own agent loop, or direct calls to OpenAI, Gemini, Bedrock, Mistral or a local model) with axonpush's OpenTelemetry-native `@axonpush/sdk/telemetry`, recording each model and tool call as a standard gen_ai span…"
+    },
+    {
+      "name": "ts-google-adk",
+      "description": "Trace a Google Agent Development Kit app in TypeScript (`@google/adk`, `LlmAgent`) with axonpush using `axonPushADKCallbacks`, wired into the agent's before and after agent, model and tool callbacks. Records agent runs, Gemini model calls with contents, system instructions, output and token usage…"
+    },
+    {
+      "name": "ts-langchain",
+      "description": "Trace a LangChain.js app with axonpush using `AxonPushCallbackHandler`. Captures chain, chat model and tool calls in full (messages, tool arguments and results, tokens) on one trace that joins the active OpenTelemetry request span. Use when a TypeScript or Node project imports `langchain` or…"
+    },
+    {
+      "name": "ts-langgraph",
+      "description": "Trace a LangGraph.js app with axonpush using `AxonPushLangGraphHandler`, which records every StateGraph node traversal on top of the full LangChain chain, model and tool events. Use when a TypeScript project imports `@langchain/langgraph` and invokes a compiled graph."
+    },
+    {
+      "name": "ts-llamaindex",
+      "description": "Trace a LlamaIndex.TS retrieval or RAG pipeline with axonpush using `AxonPushLlamaIndexHandler`, an explicit set of hooks you call around query, retrieval, embedding and LLM stages. Use when a TypeScript project imports `llamaindex`."
+    },
+    {
+      "name": "ts-mastra",
+      "description": "Trace a Mastra 1.x app (`@mastra/core` 1.16 or later) with axonpush by registering `AxonPushMastraExporter` in Mastra's observability config. Exports every span Mastra produces (agent runs, model calls with messages and tokens, tool calls, workflow steps) plus logs, metrics, scores and feedback…"
+    },
+    {
+      "name": "ts-openai-agents",
+      "description": "Trace an OpenAI Agents JS app (`@openai/agents`) with axonpush using `AxonPushRunHooks`, attached to a `Runner`'s lifecycle events. Records agent starts and ends (instructions, model, tool definitions, output), tool calls with arguments and results, and hand-offs between agents on one trace. Use…"
+    },
+    {
+      "name": "ts-vercel-ai",
+      "description": "Trace Vercel AI SDK calls (the `ai` package, with `generateText`, `streamText` or `generateObject`) with axonpush by wrapping the model with `axonPushMiddleware` through `wrapLanguageModel`. Records each model call's messages, system prompt, tool definitions, output, finish reason and token usage…"
+    },
+    {
+      "name": "winston",
+      "description": "Ship winston log records to axonpush as OpenTelemetry-shaped app.log events with the transport from `createAxonPushWinstonTransport`. Use when a Node.js or TypeScript project logs with winston (`winston` in package.json)."
+    }
+  ],
   "mcp": {
     "axonpush": {
       "type": "streamable-http",

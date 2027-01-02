@@ -23,6 +23,12 @@
     "coding-agent"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "langwatch",
+      "description": "Read LLM traces back from LangWatch with the langwatch CLI. Use when asked what an agent, prompt or model call actually did in production, when debugging a failed or slow LLM run, when looking up a trace or session by id, or when checking whether this coding session's own activity was captured."
+    }
+  ],
   "mcp": {},
   "hooks": {
     "locations": [

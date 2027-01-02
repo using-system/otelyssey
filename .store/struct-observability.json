@@ -18,14 +18,20 @@
   "homepage": "https://struct.ai",
   "keywords": [],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "struct-observability",
+      "description": "Onboard a service to Struct, investigate an alert using temporary Observations, add missing Observation and monitor coverage after a PR merges, or review telemetry health on a cadence."
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 293,
   "admitted_at": "2027-01-02",
   "stats": {
-    "stars": 0,
-    "forks": 0,
+    "stars": 25,
+    "forks": 1,
     "watchers": 0,
-    "refreshed_at": "2027-01-02T17:40:17Z"
+    "refreshed_at": "2027-01-02T18:19:02Z"
   }
 }

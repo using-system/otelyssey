@@ -7,6 +7,7 @@ Set up Honeybadger, debug errors, investigate incidents from logs, build dashboa
 - Version: 0.5.0 (`v0.5.0`, commit `b53e91320667`)
 - Author: [Honeybadger Industries LLC](https://www.honeybadger.io)
 - License: MIT
+- Skills: `honeybadger-alarms`, `honeybadger-dashboards`, `honeybadger-debug-errors`, `honeybadger-get-started`, `honeybadger-instrumentation`, `honeybadger-investigate`, `honeybadger-monitor-jobs`
 - MCP setup: access to `mcp.honeybadger.io`, which may ask you to sign in
 - Keywords: `error-tracking`, `debugging`, `monitoring`, `observability`, `logging`, `alarms`, `honeybadger`
 - Homepage: <https://www.honeybadger.io>

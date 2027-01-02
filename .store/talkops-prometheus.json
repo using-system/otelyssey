@@ -16,6 +16,32 @@
   "homepage": "https://talkops.ai/docs/category/integrations--mcp-servers",
   "keywords": [],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "authoring-and-testing-prometheus-rules",
+      "description": "Authors, validates, unit-tests, backtest-simulates, and non-destructively deploys or deletes Prometheus recording and alerting rule groups across Kubernetes PrometheusRule CRDs, HTTP Ruler APIs, local rule files, and GitOps YAML. Always read SKILL.md first before calling run_command, and inspect…"
+    },
+    {
+      "name": "authoring-promql-and-analyzing-metrics",
+      "description": "Discovers Prometheus metric schemas, authors and lints type-safe PromQL 3.0 queries (classic and native histograms, UTF-8 OTel selectors, vector joins, subqueries, and zero-fill ratios), and analyzes instant, range, or period-over-period time series. Use when asked to write, lint, fix, or execute a…"
+    },
+    {
+      "name": "configuring-prometheus-scraping-and-discovery",
+      "description": "Configures, validates, troubleshoots, and manages Prometheus scrape discovery across Kubernetes Operator CRDs (ServiceMonitor, PodMonitor, Probe, ScrapeConfig), Prometheus 3.0 native histogram and OTLP ingestion, and File SD target groups. Always read SKILL.md first before calling run_command, and…"
+    },
+    {
+      "name": "onboarding-exporters-and-instrumentation",
+      "description": "Selects, renders, deploys, verifies, and uninstalls Prometheus infrastructure exporters across the 20-exporter catalog (postgres_exporter, redis_exporter, kafka_exporter, blackbox_exporter, node_exporter, kube-state-metrics, nginx_exporter, jmx_exporter, mysqld_exporter, aws_cloudwatch_exporter…"
+    },
+    {
+      "name": "optimizing-tsdb-cardinality-and-finops",
+      "description": "Audits Prometheus TSDB series cardinality, label value fan-out, CronJob pod churn, histogram bucket bloat, and unreferenced high-cost metrics; sizes TSDB RAM/SSD/sharding capacity; and generates safe metricRelabelings, recording rules, hashmod sharding, and remote_write FinOps configurations. Use…"
+    },
+    {
+      "name": "triaging-prometheus-incidents-and-slos",
+      "description": "Triages Kubernetes service incidents, latency regressions, USE saturation, firing Prometheus alerts, and Google SRE multi-window SLO error-budget burn rates using RED golden signals, period comparisons, and OpenMetrics trace exemplars. Use when investigating an outage or page, evaluating 30-day SLO…"
+    }
+  ],
   "mcp": {
     "prometheus": {
       "type": "stdio",
@@ -38,9 +64,9 @@
   "submitted_in": 290,
   "admitted_at": "2027-01-02",
   "stats": {
-    "stars": 0,
-    "forks": 0,
-    "watchers": 0,
-    "refreshed_at": "2027-01-02T17:32:17Z"
+    "stars": 4,
+    "forks": 4,
+    "watchers": 1,
+    "refreshed_at": "2027-01-02T18:19:02Z"
   }
 }

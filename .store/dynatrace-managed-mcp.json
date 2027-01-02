@@ -27,6 +27,13 @@
     "slo"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "dynatrace-managed",
+      "description": "Set up and query Dynatrace Managed (self-hosted) through the Dynatrace Managed MCP server - configuring cluster connections and API tokens, choosing the right environment when several are configured, and building entity selectors for logs, metrics, events, problems, security vulnerabilities and…",
+      "compatibility": "Requires Node.js and network access to a Dynatrace Managed cluster API endpoint."
+    }
+  ],
   "mcp": {
     "dynatrace-managed": {
       "type": "stdio",

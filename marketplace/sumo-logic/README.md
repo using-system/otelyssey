@@ -7,6 +7,7 @@ Query logs, alerts, dashboards, SIEM insights, and detection rules from Sumo Log
 - Version: 1.1.0 (`v1.1.0`, commit `0b4cea497496`)
 - Author: [Sumo Logic](https://www.sumologic.com)
 - License: Apache-2.0
+- Skills: `sumo-investigator`, `sumosetup`
 - MCP setup: the address to connect to, which you set
 - Keywords: `sumo logic`, `observability`, `logs`, `log search`, `monitoring`, `alerts`, `siem`, `insights`, `incidents`, `dashboards`, `detection rules`, `cloud operations`, `root cause analysis`, `security`, `devops`, `error`, `latency`, `troubleshoot`, `investigate`, `sumo-logic`, `mcp`, `copilot`, `search`
 - Homepage: <https://www.sumologic.com/help/docs/api/mcp-server/>

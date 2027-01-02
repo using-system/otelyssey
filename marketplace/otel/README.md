@@ -9,6 +9,7 @@ Runs its own commands, at least after tool calls ([hooks/hooks.json](https://git
 - Version: 1.1.0 (`master`, commit `de66a9c8eb36`)
 - Author: Sahib Sawhney
 - License: MIT
+- Skills: `otel-cloud-backends`, `otel-collector-and-pipelines`, `otel-genai-and-agents`, `otel-logging-best-practices`, `otel-metrics-and-cardinality`, `otel-review-and-validate`, `otel-sdk-instrumentation`, `otel-shared`, `otel-sre-slos-and-dashboards`
 - Keywords: `opentelemetry`, `otel`, `logging`, `structured-logging`, `structlog`, `tracing`, `metrics`, `collector`, `genai`, `sre`, `slo`, `prometheus`, `grafana`, `python`, `dotnet`, `typescript`, `go`, `java`
 - Homepage: <https://opentelemetry.io/docs/>
 - Stars 4, forks 2, watchers 0 (refreshed 2027-01-02T15:58:16Z)

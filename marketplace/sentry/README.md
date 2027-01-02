@@ -7,6 +7,7 @@ Set up Sentry, debug production issues, and configure application monitoring.
 - Version: 1.4.8 (`v1.4.8`, commit `a6b5dffbe228`)
 - Author: [Sentry](https://sentry.io)
 - License: MIT
+- Skills: `sentry-create-alert`, `sentry-debug-issue`, `sentry-fix-stack-traces`, `sentry-get-started`, `sentry-instrument`, `sentry-otel-exporter-setup`, `sentry-setup-releases`, `sentry-snapshots-cocoa`
 - MCP setup: access to `mcp.sentry.dev`, which may ask you to sign in
 - Keywords: `sentry`, `debugging`, `monitoring`, `error-tracking`
 - Homepage: <https://sentry.io>
