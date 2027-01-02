@@ -60,7 +60,7 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           python3 - <<'PY'
-          import json, subprocess
+          import json, re, subprocess
           result = json.load(open("work-releases.json"))
           stats_failed = json.load(open("work-stats.json"))
           for name, reason in stats_failed.items():
@@ -77,8 +77,32 @@ jobs:
           )
           if label.returncode != 0:
               print(f"::warning::could not create the label release-follow: {last_line(label.stderr)}")
+          listed = subprocess.run(
+              ["gh", "api", "--paginate",
+               "repos/{owner}/{repo}/issues?labels=release-follow&state=open&per_page=100",
+               "--jq", ".[] | {number, title, login: .user.login}"],
+              capture_output=True, text=True, check=False,
+          )
+          if listed.returncode != 0:
+              print(f"::warning::could not list the open issues: {last_line(listed.stderr)}")
+          issues = [json.loads(i) for i in listed.stdout.splitlines()] if listed.returncode == 0 else []
           for name, r in result.items():
               if r["status"] != "failed" and "stats_error" not in r:
+                  # followed without error: the issues opened below on an earlier night are over
+                  title = re.compile(
+                      rf"release-follow: {re.escape(name)} "
+                      r"(at .+ does not validate|repository statistics unreadable)"
+                  )
+                  for issue in issues:
+                      if issue["login"] != "otelyssey-bot[bot]" or not title.fullmatch(issue["title"]):
+                          continue
+                      closed = subprocess.run(
+                          ["gh", "issue", "close", str(issue["number"]),
+                           "--comment", "The nightly followed this plugin without error."],
+                          capture_output=True, text=True, check=False,
+                      )
+                      if closed.returncode != 0:
+                          print(f"::warning::could not close #{issue['number']}: {last_line(closed.stderr)}")
                   continue
               if r["status"] == "failed":
                   title = f"release-follow: {name} at {r['ref']} does not validate"
