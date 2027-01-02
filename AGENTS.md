@@ -10,6 +10,21 @@ per PR; every PR references an existing issue (`Closes #N`), except
 Dependabot's, which `.github/dependabot.yml` opens for the hand-written
 workflows' actions. Every committed artifact is in English.
 
+An issue opened for a change gets its labels when it is created
+(`gh issue create --label`), exactly one for its type, read from its
+title:
+
+- `bug`: `fix`, something does not work as it should;
+- `documentation`: `docs`, only prose changes;
+- `enhancement`: `feat` and every other type (`chore`, `ci`, `test`,
+  `refactor`...).
+
+Add `follow-up` when the issue waits on an upstream change or a later
+decision. Every other label belongs to the pipeline (see Labels): never
+set one by hand on such an issue, and never put a type label on an issue
+a workflow opened or a submission. When one of those needs a change here,
+open a separate issue for it. A pull request gets no label.
+
 ## Every implementation is reviewed by two sub-agents
 
 Mandatory, before a change is pushed, two reviews in parallel on the
@@ -128,6 +143,8 @@ what they read as data, and the safe outputs bound what they can do.
 
 ## Labels
 
+The type labels and `follow-up` are the author's (see Working
+conventions); no workflow reads them. The rest are the pipeline's:
 `submission` (the form sets it), `format-ok` / `needs-changes` /
 `infra-error` (intake verdicts), `under-review` / `admissible` /
 `rejected` (the review's rulings), `admission-opened` / `admitted` (the
