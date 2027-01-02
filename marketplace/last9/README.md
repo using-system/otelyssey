@@ -7,7 +7,7 @@ Investigate production telemetry and manage Last9 observability resources.
 - Version: 0.1.0 (`v0.29.0`, commit `f063a779b7a6`)
 - Author: Last9
 - License: Apache-2.0
-- Its MCP server needs: access to `app.last9.io`, which may ask you to sign in
+- MCP setup: access to `app.last9.io`, which may ask you to sign in
 - Keywords: none
 - Homepage: <https://last9.io/mcp>
 - Stars 64, forks 15, watchers 3 (refreshed 2027-01-02T15:58:16Z)

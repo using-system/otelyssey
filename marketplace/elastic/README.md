@@ -7,7 +7,7 @@ Skills for building with the Elastic Stack and an MCP connection to Elastic Clou
 - Version: 0.1.1 (`v0.1.1`, commit `e08fe1d91aa1`)
 - Author: [Elastic](https://www.elastic.co)
 - License: Apache-2.0
-- Its MCP server needs: access to `mcp.elastic.co`, which may ask you to sign in
+- MCP setup: access to `mcp.elastic.co`, which may ask you to sign in
 - Keywords: `elastic`, `elasticsearch`, `kibana`, `observability`, `security`, `cloud`, `esql`, `search`
 - Homepage: <https://github.com/elastic/agent-plugin>
 - Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T15:09:18Z)

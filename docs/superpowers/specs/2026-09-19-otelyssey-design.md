@@ -193,10 +193,11 @@ idempotently:
 - `marketplace/<name>/README.md`: the plugin's page: description,
   repository link, categories, version and tag, author, license, what
   its MCP servers need when it has one (a program, a remote host or an
-  address to set, and the variables they can read: only what the record
-  knows, and of the plugin's text only a bare program name, a host and a
-  variable's name, #255), keywords, statistics, the install lines for
-  Claude Code, Copilot CLI, Codex CLI, Grok Build, APM, VS Code, Hermes Agent, OpenClaw,
+  address to set, and the environment variables the user may have to
+  set: only what the record knows, and of the plugin's text only a bare
+  program name, a host and a variable's name, #255), keywords,
+  statistics, the install lines for Claude Code, Copilot CLI, Codex CLI,
+  Grok Build, APM, VS Code, Hermes Agent, OpenClaw,
   Mistral Vibe, OpenCode (when the plugin has a skill or an MCP server
   OpenCode reads: stdio a `local` command, streamable-http a `remote`
   url, sse left out; `./` and `${PLUGIN_ROOT}` resolved to the clone,
