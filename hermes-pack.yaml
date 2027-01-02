@@ -91,3 +91,6 @@ plugins:
     ref: "8a6be53417e3f6b472e0919fa922a4514810c29a"
   - repo: using-system/vllm-on-tap
     ref: "2046ecc85212b800c10550db33da57e37c8b98b7"
+  - repo: wizeworksllc/wizelens-plugins
+    subdir: "openai"
+    ref: "d87a3a71724f39da1f4ce8794ff5d1bda9728821"

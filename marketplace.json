@@ -1042,6 +1042,41 @@
         "url": "https://github.com/using-system"
       },
       "homepage": "https://github.com/using-system/vllm-on-tap#readme"
+    },
+    {
+      "name": "wizelens",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/wizeworksllc/wizelens-plugins.git",
+        "path": "openai",
+        "ref": "v1.0.0",
+        "sha": "d87a3a71724f39da1f4ce8794ff5d1bda9728821"
+      },
+      "strict": true,
+      "description": "Ask your AI what broke. WizeLens gives it read-only access to your traces, errors, slow queries, N+1s, security risks, logs, and metrics, for only the projects you pick.",
+      "version": "1.0.0",
+      "category": "backend",
+      "keywords": [
+        "observability",
+        "tracing",
+        "opentelemetry",
+        "apm",
+        "errors",
+        "performance",
+        "n+1",
+        "sql",
+        "security",
+        "logs",
+        "metrics",
+        "mcp"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "WizeWorks LLC",
+        "email": "hello@wizelens.com",
+        "url": "https://wizelens.com"
+      },
+      "homepage": "https://wizelens.com/ai/"
     }
   ]
 }
