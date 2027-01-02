@@ -124,14 +124,57 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 | `author`, `license`, `homepage`, `keywords` | from `plugin.json` at that sha, the repository's metadata filling the gaps (its owner, its license, its homepage, its topics for a plugin at the root); a license from neither is a `needs-changes`, an author from neither too; keywords may be empty |
 | `skills` | whether the plugin has a skill (`skills/<x>/SKILL.md`) at that sha |
 | `mcp` | the servers of the plugin's `mcp.json` at that sha, the keys of the Agent Plugins MCP schema only; no backtick, no control character, no `{env:` or `{file:` (OpenCode would substitute them) in any value; empty without `mcp.json` |
+| `hooks` | optional: absent until the pipeline looked for hooks in that release, null when none was found; else `locations` (the files that declare them) and `events` (see Hooks) |
 | `submitted_in` | the issue number |
 | `admitted_at` | UTC date |
 | `stats` | `stars`, `forks`, `watchers`, `refreshed_at` |
 
 The record is written by the pipeline only: the admission pull request
 creates it, the nightly workflow updates `ref`, `sha`, `version`,
-`codex`, the fields derived from the manifest, and `stats`. It is edited
+`codex`, the fields derived from the plugin, and `stats`. It is edited
 by hand only to withdraw a plugin (delete the file).
+
+### Hooks
+
+A hook is a command a host runs by itself during a session, without the
+user asking. The policy (#190): a plugin with hooks is accepted when they
+are shown, reviewed, and reviewed again when they change. This is the
+first half, showing them (#206); the review does not rule on them yet,
+and a release is followed whatever its hooks.
+
+The record says where a plugin's hooks are and when they run, not what
+they launch: following that in a script is never complete, and a record
+that seemed to would mislead. So a ruling will cover one sha, and every
+new release of a plugin with hooks will wait for its own (#221).
+
+`scripts/hooks.py` reads, as text:
+
+- a file of the hosts, which counts by being there: a hook file at the
+  plugin's root, in `hooks/`, in `.apm/hooks/` or in a reverse-domain
+  directory (`com.github.copilot/`, `ai.mistral.vibe/`); OpenClaw's
+  `hooks/<name>/HOOK.md`; and what a host starts by itself under another
+  name: the monitors, the language servers, Copilot CLI's `extensions/`,
+  Claude Code's `settings.json`, another host's own plugin format
+  (`openclaw.plugin.json`, `plugin.yaml`, `apm.yml`);
+- a manifest (`plugin.json`, each host's, `package.json`) with the key of
+  one of them and a value;
+- a text file, wherever it is, with `hooks` in its frontmatter.
+
+The MCP servers are not hooks: they have their own field.
+
+- In doubt a file counts: above 256 KB, a letter written as an escape, a
+  spelling of YAML that can hide the key, a Git LFS pointer, UTF-16, a
+  submodule. It is a location, with no event when none was read, and the
+  page then says "May run".
+- A link is read as a host would read it, under its own name: a skill
+  shared from the repository's own `skills/` is a skill of the plugin. It
+  counts unread when it stands for a directory where a host looks for
+  hooks (`hooks/`), and when it cannot be followed: out of the
+  repository, to nothing, or behind another link.
+- The plugin's author controls these files: nothing outside the
+  repository's checkout is opened.
+- More than 100 locations or events, or a path a page cannot carry, is an
+  error, a `needs-changes`.
 
 ### Generated artifacts
 
@@ -190,8 +233,10 @@ idempotently:
   `claude plugin validate` warning),
   `description`, `version`, `category` (the principal), `keywords`, `license`,
   `author`, `homepage`;
-- `marketplace/<name>/README.md`: the plugin's page: description,
-  repository link, categories, version and tag, author, license, what
+- `marketplace/<name>/README.md`: the plugin's page: description, one
+  sentence when it has hooks (when they run, and a link to at most three
+  hook files at the pinned commit; an event's name only picks a moment,
+  and is never printed), repository link, categories, version and tag, author, license, what
   its MCP servers need when it has one (a program, a remote host or an
   address to set, and the environment variables the user may have to
   set: only what the record knows, and of the plugin's text only a bare
@@ -262,12 +307,11 @@ cannot be told from the path: the ref is one segment (or GitHub's
    is not JSON, a symbolic link or larger than 64 KB, and so are an
    `mcp.json` whose servers are not of the Agent Plugins MCP schema's
    shape, two paths of the plugin that differ only by case or by the
-   encoding of an accent (some systems open both as one file) and a
-   `hooks.json` at the
-   plugin's root, whatever the schema and the case (commands a client
-   runs on its own, which neither the review nor the pages show yet,
-   #190), a `needs-changes` (at the nightly, a release that stays on
-   the previous one). `scripts/servers.py` reads the servers a host
+   encoding of an accent (some systems open both as one file), hooks that
+   cannot be shown (see Hooks) and a `hooks.json` at the plugin's root,
+   whatever the schema and the case, until the review rules on hooks
+   (#190): a `needs-changes` (at the nightly, a release that stays on the
+   previous one). `scripts/servers.py` reads the servers a host
    loads from another file (`.mcp.json`, the `mcpServers` of a host's
    manifest): the comment names each one that is not in `mcp.json`, and
    its file, for the review to rule on what the hosts install (#215);
@@ -282,8 +326,8 @@ cannot be told from the path: the ref is one segment (or GitHub's
    keywords of a plugin at the root), through the REST API with the app's token; a description,
    a license or an author from neither is an error the contributor
    fixes in `plugin.json`, a `needs-changes`. The comment says which
-   fields the repository filled. `skills` and `mcp` come from the
-   validation. When these rules change, `scripts/resync.py` reads the
+   fields the repository filled. `skills`, `mcp` and `hooks` come from
+   the validation. When these rules change, `scripts/resync.py` reads the
    derived fields of the admitted records again, each at its sha, the
    same way: the nightly run by hand with its `resync` input.
 4. `scripts/smoke.py` writes a temporary marketplace holding a copy
@@ -405,6 +449,9 @@ admission one.
    one, #184) and the record stays. Any error on one plugin, or more than
    five minutes spent on it, is that plugin's failure: the others are
    followed all the same, and nothing of it stays on disk (#225).
+   A record without the `hooks` field, from before it existed, then gets
+   it, read at the commit it is on, under the same limit; when that
+   fails, the log says why and the next night tries again.
 3. `build.py`, then one commit by the workflow's bot on `main`,
    `chore(store): nightly refresh`, only when something changed. The
    checkout persists no credential: the plugins are cloned and

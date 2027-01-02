@@ -49,13 +49,18 @@ FIELDS = (
     "keywords",
     "skills",
     "mcp",
+    "hooks",
     "submitted_in",
     "admitted_at",
     "stats",
 )
-# present only when Codex does not read the release's schema: the last release it reads, which
-# its catalog pins, or null when the store never had one
-OPTIONAL = ("codex",)
+# codex: present only when Codex does not read the release's schema: the last release it reads,
+# which its catalog pins, or null when the store never had one
+# hooks: absent until the pipeline looked for them in the release, null when it has none
+OPTIONAL = ("codex", "hooks")
+HOOKS = ("locations", "events")
+# how many of each, and how long: past it, what runs by itself is too much to show
+HOOK_LIMITS = {"locations": (100, 300), "events": (100, 64)}
 PIN = ("ref", "sha", "version")
 STATS = ("stars", "forks", "watchers", "refreshed_at")
 
@@ -126,6 +131,34 @@ def validate_mcp(mcp: object) -> list[str]:
                 errors.append(f"mcp.{name}: a backtick or a control character")
             if any(OPENCODE_SUBSTITUTION_RE.search(v) for v in strings):
                 errors.append(f"mcp.{name}: {{env: or {{file:, which OpenCode would substitute")
+    return errors
+
+
+def validate_hooks(hooks: object) -> list[str]:
+    """What the plugin's author wrote, kept as bounded lines that fit a code span; a location is
+    a path inside the plugin, which the page links."""
+    if hooks is None:
+        return []
+    if not isinstance(hooks, dict) or set(hooks) != set(HOOKS):
+        return [f"hooks: null, or exactly {', '.join(HOOKS)}"]
+    errors: list[str] = []
+    for field, (count, length) in HOOK_LIMITS.items():
+        values = hooks[field]
+        if not _strings(values) or len(set(values)) != len(values):
+            errors.append(f"hooks.{field}: not a list of distinct strings")
+        elif len(values) > count:
+            errors.append(f"hooks.{field}: more than {count}")
+        elif any(
+            not v or len(v) > length or set(v) & set("`<>&") or not v.isprintable() for v in values
+        ):
+            errors.append(
+                f"hooks.{field}: one is empty, longer than {length} characters, or carries a "
+                "backtick, <, >, & or a character that does not print"
+            )
+        elif field == "locations" and (
+            not values or any(v.startswith("/") or ".." in v.split("/") for v in values)
+        ):
+            errors.append("hooks.locations: not paths inside the plugin")
     return errors
 
 
@@ -202,6 +235,7 @@ def validate_record(record: dict) -> list[str]:
     if not isinstance(record["skills"], bool):
         errors.append("skills: not a boolean")
     errors += validate_mcp(record["mcp"])
+    errors += validate_hooks(record.get("hooks"))
     if not isinstance(record["submitted_in"], int) or record["submitted_in"] <= 0:
         errors.append("submitted_in: not an issue number")
     if not isinstance(record["admitted_at"], str) or not DATE_RE.match(record["admitted_at"]):
@@ -232,6 +266,8 @@ def canonical(record: dict) -> str:
     ordered = {field: record[field] for field in FIELDS if field in record}
     if ordered.get("codex"):
         ordered["codex"] = {key: record["codex"][key] for key in PIN}
+    if ordered.get("hooks"):
+        ordered["hooks"] = {key: record["hooks"][key] for key in HOOKS}
     ordered["stats"] = {key: record["stats"][key] for key in STATS}
     return json.dumps(ordered, indent=2, ensure_ascii=False) + "\n"
 

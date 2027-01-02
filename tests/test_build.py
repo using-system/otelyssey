@@ -689,3 +689,70 @@ def test_an_address_without_a_plain_host_is_never_printed(url):
 def test_a_host_the_user_completes_is_not_printed_its_variable_is():
     line = build.setup_line({"mcp": {"s": remote("https://mcp.${REGION}.example.com/mcp")}})
     assert line == f"- MCP setup: access to a remote server{SIGN_IN}; {TO_SET}`REGION`\n"
+
+
+def with_hooks(events: list[str], locations: list[str] | None = None, **fields) -> dict:
+    found = {
+        "locations": locations or ["hooks/hooks.json"],
+        "events": events,
+    }
+    return {**records()["oddyssey"], "hooks": found, **fields}
+
+
+def test_a_page_says_when_the_plugin_runs_its_own_commands():
+    record = with_hooks(["SessionStart", "PostToolUse", "postToolUse"])
+    line = (
+        "Runs its own commands at session start and after tool calls "
+        "([hooks/hooks.json](https://github.com/using-system/oddyssey/blob/"
+        f"{'1' * 40}/marketplace/oddyssey/hooks/hooks.json)).\n\n"
+    )
+    assert build.hooks_line(record) == line
+    page = build.plugin_page(record)
+    assert line in page and page.index(line) < page.index("- Repository")
+    # at its repository's root, no empty path component
+    assert f"/blob/{'1' * 40}/hooks/hooks.json)" in build.hooks_line({**record, "path": ""})
+    spaced = build.hooks_line({**record, "path": "my plugins/otel"})
+    assert f"/blob/{'1' * 40}/my%20plugins/otel/hooks/hooks.json)" in spaced
+
+
+@pytest.mark.parametrize(
+    "events,sentence",
+    [
+        (["preToolUse", "PostToolUse"], "Runs its own commands before and after tool calls ("),
+        (["Stop", "SessionStart", "UserPromptSubmit"], "start, on each prompt and when the agent"),
+        # an event no moment names is the plugin's text: never printed
+        (["<img src=x>"], "Runs its own commands on other events ("),
+        (["SessionEnd", "x"], "at session end and on other events ("),
+        # Claude Code runs Setup on --init and --maintenance, not when a session starts
+        (["Setup"], "Runs its own commands on other events ("),
+        # a hook file is there and no event could be read from it
+        ([], "May run its own commands ("),
+    ],
+)
+def test_the_sentence_names_the_moments_in_the_order_of_a_session(events, sentence):
+    line = build.hooks_line(with_hooks(events))
+    assert sentence in line and "<img" not in line
+
+
+def test_a_page_links_three_hook_files_and_counts_the_others():
+    line = build.hooks_line(with_hooks(["Stop"], [f"{i}.json" for i in range(5)]))
+    assert line.count("](https://github.com/") == 3 and line.endswith("), and 2 more).\n\n")
+    assert "more" not in build.hooks_line(with_hooks(["Stop"], ["a.json", "b.json", "c.json"]))
+
+
+def test_a_location_is_text_and_an_escaped_url():
+    path = "skills/a](https://evil.example) <b>/SKILL.md"
+    line = build.hooks_line(with_hooks(["Stop"], [path]))
+    assert "[skills/a\\](https://evil.example) \\<b\\>/SKILL.md](https://github.com/" in line
+    assert line.endswith("/skills/a%5D%28https%3A//evil.example%29%20%3Cb%3E/SKILL.md)).\n\n")
+
+
+@pytest.mark.parametrize("fields", [{}, {"hooks": None}])
+def test_nothing_is_said_without_hooks(fields):
+    plain = {**records()["oddyssey"], **fields}
+    assert "its own commands" not in build.plugin_page(plain)
+
+
+def test_the_list_says_nothing_of_the_hooks():
+    plain = records()["oddyssey"]
+    assert build.readme_entry(with_hooks(["Stop"])) == build.readme_entry(plain)

@@ -275,3 +275,52 @@ def test_the_codex_pin_is_optional():
 def test_a_broken_codex_pin_is_named(pin, fragment):
     errors = store.validate_record({**RECORD, "codex": pin})
     assert len(errors) == 1 and errors[0].startswith(fragment)
+
+
+HOOKS = {
+    "locations": ["hooks/hooks.json"],
+    "events": ["SessionStart"],
+}
+
+
+def test_hooks_are_optional_null_or_two_lists():
+    assert "hooks" not in RECORD and store.validate_record(RECORD) == []
+    assert store.validate_record({**RECORD, "hooks": None}) == []
+    assert store.validate_record({**RECORD, "hooks": HOOKS}) == []
+    # a file no event could be read from is still a location
+    assert store.validate_record({**RECORD, "hooks": {**HOOKS, "events": []}}) == []
+
+
+@pytest.mark.parametrize(
+    "change,fragment",
+    [
+        ({"extra": 1}, "exactly"),
+        ({"locations": []}, "inside the plugin"),
+        ({"locations": ["/etc/passwd"]}, "inside the plugin"),
+        ({"locations": ["a/../../b"]}, "inside the plugin"),
+        ({"locations": "hooks.json"}, "hooks.locations"),
+        ({"locations": [f"skills/{i}/SKILL.md" for i in range(101)]}, "more than 100"),
+        ({"events": ["Stop", "Stop"]}, "distinct"),
+        ({"events": ["x" * 65]}, "longer than 64"),
+        ({"events": [""]}, "empty"),
+        ({"events": ["a`b"]}, "backtick"),
+        ({"locations": ["<!--"]}, "backtick"),
+        ({"locations": ["a>b"]}, "backtick"),
+        ({"events": ["&lt;"]}, "backtick"),
+        ({"events": ["a\nb"]}, "does not print"),
+        # a right-to-left override, and half of a surrogate pair, which no file can hold
+        ({"events": ["a\u202eb"]}, "does not print"),
+        ({"events": ["\ud800"]}, "does not print"),
+        ({"events": [str(i) for i in range(101)]}, "more than 100"),
+    ],
+)
+def test_hooks_a_page_could_not_carry_are_refused(change, fragment):
+    errors = store.validate_record({**RECORD, "hooks": {**HOOKS, **change}})
+    assert len(errors) == 1 and fragment in errors[0], errors
+
+
+def test_the_hooks_are_serialized_in_one_order():
+    backwards = {**RECORD, "hooks": dict(reversed(HOOKS.items()))}
+    assert store.canonical(backwards) == store.canonical({**RECORD, "hooks": HOOKS})
+    fields = list(json.loads(store.canonical(backwards)))
+    assert fields.index("hooks") == fields.index("mcp") + 1

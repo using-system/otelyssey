@@ -10,7 +10,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-from scripts import gitrepo, servers, store
+from scripts import gitrepo, hooks, servers, store
 
 SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 SCHEMA_1_1_URL = "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json"
@@ -174,11 +174,15 @@ def check_layout(plugin_dir: Path) -> list[str]:
 
 def check_hooks(plugin_dir: Path) -> list[str]:
     """A hooks.json at the plugin's root, which 1.1.0 makes a component: commands a client runs
-    on its own during a session. Nothing in the intake, the review or the pages shows them yet
-    (#190), so they are refused. Whatever the schema declared, Copilot CLI loads the file
-    without reading it; whatever the case, a Mac opens Hooks.json as hooks.json."""
+    on its own during a session. The pages show them, the review does not rule on them yet
+    (#190), so they are refused. Whatever the schema: the Copilot CLI releases that do not know
+    Agent Plugins load the file whatever it declares. Whatever the case: a Mac opens Hooks.json
+    as hooks.json."""
     if any(entry.name.casefold() == "hooks.json" for entry in plugin_dir.iterdir()):
-        return ["hooks.json: the marketplace does not take a plugin with portable hooks yet"]
+        return [
+            "hooks.json: the marketplace does not take a plugin with portable hooks yet; it will "
+            "take a valid Agent Plugins 1.1.0 one once its review rules on hooks (#190)"
+        ]
     return []
 
 
@@ -245,14 +249,16 @@ def validate(
     expected_version: str,
     workdir: Path,
 ) -> dict:
-    """sha, manifest, skills, MCP servers, the ones a host loads from another file, errors and
-    notes of the plugin at the ref (a tag, a branch, a full sha); never raises on a bad input."""
+    """sha, manifest, skills, MCP servers, the ones a host loads from another file, hooks, errors
+    and notes of the plugin at the ref (a tag, a branch, a full sha); never raises on a bad
+    input."""
     result: dict = {
         "sha": None,
         "manifest": {},
         "skills": False,
         "mcp": {},
         "servers_elsewhere": [],
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -278,8 +284,14 @@ def validate(
     result["skills"] = skills
     result["mcp"] = mcp
     result["servers_elsewhere"], servers_errors = servers.read(plugin_dir, mcp)
+    result["hooks"], hooks_errors = hooks.read(checkout, path)
     result["errors"] = (
-        errors + mcp_errors + servers_errors + check_hooks(plugin_dir) + check_case(paths, path)
+        errors
+        + mcp_errors
+        + servers_errors
+        + check_hooks(plugin_dir)
+        + hooks_errors
+        + check_case(paths, path)
     )
     result["notes"] = check_layout(plugin_dir)
     return result

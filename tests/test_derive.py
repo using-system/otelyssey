@@ -39,6 +39,7 @@ def validation(manifest: dict) -> dict:
         "manifest": manifest,
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -65,11 +66,12 @@ def test_the_manifest_is_the_source_of_every_field():
         "keywords": ["opentelemetry", "tempo"],
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "submitted_in": 7,
     }
     # the store's order, without the fields the admission adds
     assert list(record) == [
-        f for f in store.FIELDS if f not in ("categories", "admitted_at", "stats", *store.OPTIONAL)
+        f for f in store.FIELDS if f not in ("categories", "admitted_at", "stats", "codex")
     ]
     assert (
         store.validate_record(
@@ -246,7 +248,9 @@ def test_resync_rewrites_the_derived_fields_and_keeps_what_is_pinned_or_decided(
         "stats",
     ):
         assert updated[field] == record[field]
-    assert list(updated) == [f for f in store.FIELDS if f not in store.OPTIONAL]
+    # the record had no hooks field: looked for, and none found
+    assert set(updated) == set(store.FIELDS) - {"codex"}
+    assert updated["hooks"] is None
     assert store.validate_record(updated) == []
 
 

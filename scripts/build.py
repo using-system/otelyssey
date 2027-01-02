@@ -66,6 +66,19 @@ BADGES = {
 }
 BADGE_STYLE = "style=flat-square&labelColor=2b2b2b"
 AVATAR_SIZE = 20
+# when a plugin's hooks run, in the order of a session; an event of no host known here is "on
+# other events". The names of the hosts differ by their case and a suffix
+HOOK_MOMENTS = (
+    ("at session start", ("sessionstart",)),
+    ("on each prompt", ("userpromptsubmit", "userpromptsubmitted", "beforesubmitprompt")),
+    ("before tool calls", ("pretooluse",)),
+    ("after tool calls", ("posttooluse", "posttoolusefailure", "posttoolbatch")),
+    ("around subagents", ("subagentstart", "subagentstop")),
+    ("around compaction", ("precompact", "postcompact")),
+    ("when the agent stops", ("stop", "agentstop", "stopfailure")),
+    ("at session end", ("sessionend",)),
+)
+HOOK_LINKS = 3
 # where the OpenCode lines clone a plugin; OpenCode expands `~` in skills.paths and
 # substitutes {env:NAME} in the rest of its configuration
 OPENCODE_HOME = ".opencode-plugins"
@@ -273,6 +286,30 @@ def setup_line(record: dict) -> str:
     return f"- MCP setup: {'; '.join(dict.fromkeys(needs))}\n" if needs else ""
 
 
+def hooks_line(record: dict) -> str:
+    """One sentence, nothing when the plugin has no hook or the nightly has not looked yet: when
+    its commands run, and a link to the hook files at the pinned commit; `may run` when no event
+    could be read. An event's name is the plugin's: it picks a moment, and is never printed."""
+    if not record.get("hooks"):
+        return ""
+    events = {event.casefold() for event in record["hooks"]["events"]}
+    moments = [moment for moment, names in HOOK_MOMENTS if events & set(names)]
+    if events - {name for _, names in HOOK_MOMENTS for name in names}:
+        moments.append("on other events")
+    if {"before tool calls", "after tool calls"} <= set(moments):
+        moments[moments.index("before tool calls")] = "before and after tool calls"
+        moments.remove("after tool calls")
+    when = " and ".join(filter(None, [", ".join(moments[:-1]), *moments[-1:]]))
+    root = f"https://github.com/{record['repository']}/blob/{record['sha']}/"
+    root += f"{quote(record['path'])}/" if record["path"] else ""
+    locations = record["hooks"]["locations"]
+    links = [f"[{text(path)}]({root}{quote(path)})" for path in locations[:HOOK_LINKS]]
+    if len(locations) > HOOK_LINKS:
+        links.append(f"and {len(locations) - HOOK_LINKS} more")
+    sentence = f"Runs its own commands {when}" if when else "May run its own commands"
+    return f"{sentence} ({', '.join(links)}).\n\n"
+
+
 def plugin_page(record: dict) -> str:
     """The urls (homepage, author url) passed the store's https rule; the free text is escaped;
     what stands in a code span (path, ref, keywords) carries no backtick, the store refuses it."""
@@ -299,6 +336,7 @@ def plugin_page(record: dict) -> str:
     return (
         f"# {record['name']}\n\n"
         f"{text(record['description'])}\n\n"
+        f"{hooks_line(record)}"
         f"- Repository: [{record['repository']}]({repo_url}), the plugin at {where} it\n"
         f"- Categories: {', '.join(f'`{c}`' for c in record['categories'])}\n"
         f"- Version: {text(record['version'])} (`{record['ref']}`, commit `{record['sha'][:12]}`)"

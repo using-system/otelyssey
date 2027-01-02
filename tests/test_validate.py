@@ -240,6 +240,8 @@ def test_portable_hooks_are_refused(tmp_path: Path, name):
     (tmp_path / name).symlink_to("nowhere")
     [error] = validate.check_hooks(tmp_path)
     assert error.startswith("hooks.json: ")
+    # what the contributor can expect, and when
+    assert "1.1.0" in error and "#190" in error
 
 
 @pytest.mark.parametrize("schema", list(validate.SCHEMA_KEYS))
@@ -330,3 +332,37 @@ def test_validate_names_the_servers_of_the_other_files(tmp_path: Path, monkeypat
     assert result["errors"] == []
     assert result["servers_elsewhere"] == [{"name": "s", "file": ".mcp.json"}]
     assert result["mcp"]["s"]["url"] == "https://x.example/mcp"
+
+
+def validated(tmp_path: Path, monkeypatch, fill) -> dict:
+    """The validation of a 1.1.0 plugin in plugins/x, completed by `fill`."""
+
+    def clone_at(repository, sha, checkout):
+        plugin = checkout / "plugins" / "x"
+        plugin.mkdir(parents=True)
+        validate.gitrepo._git(["init", "-q"], cwd=checkout)
+        fill(plugin_1_1(plugin))
+
+    monkeypatch.setattr(validate.gitrepo, "resolve", lambda repository, ref: "a" * 40)
+    monkeypatch.setattr(validate.gitrepo, "clone_at", clone_at)
+    return validate.validate("contoso/x", "main", "plugins/x", "", "", tmp_path)
+
+
+def test_validate_carries_the_hooks_of_a_plugin_it_accepts(tmp_path: Path, monkeypatch):
+    def fill(plugin: Path) -> None:
+        (plugin / "hooks").mkdir()
+        (plugin / "hooks" / "hooks.json").write_text('{"hooks": {"Stop": [{"command": "x"}]}}')
+
+    result = validated(tmp_path, monkeypatch, fill)
+    assert result["errors"] == []
+    assert result["hooks"]["locations"] == ["hooks/hooks.json"]
+
+
+def test_validate_has_no_hooks_to_carry(tmp_path: Path, monkeypatch):
+    result = validated(tmp_path, monkeypatch, lambda plugin: None)
+    assert result["errors"] == [] and result["hooks"] is None
+
+
+def test_validate_refuses_hooks_that_cannot_be_shown(tmp_path: Path, monkeypatch):
+    result = validated(tmp_path, monkeypatch, lambda plugin: (plugin / ".lsp`.json").mkdir())
+    assert [e.split(":")[0] for e in result["errors"]] == ["hooks.locations"]

@@ -12,12 +12,17 @@ TAGS = {"v1.13.0": "1" * 40, "v1.14.0": "2" * 40}
 
 @pytest.fixture(autouse=True)
 def the_tag_carries_the_manifest(monkeypatch):
-    """No network: a tag carries plugin.json unless a test says otherwise, and the repository's
-    metadata is empty unless a test gives some."""
+    """No network: a tag carries plugin.json unless a test says otherwise, the repository's
+    metadata is empty and its clone fails unless a test gives some."""
     monkeypatch.setattr(releases.gitrepo, "has_file", lambda repository, sha, path: True)
     monkeypatch.setattr(
         releases.derive, "fetch_metadata", lambda repository, token: releases.derive.metadata({})
     )
+
+    def clone_at(repository, sha, checkout):
+        raise releases.gitrepo.RepositoryError("no network")
+
+    monkeypatch.setattr(releases.gitrepo, "clone_at", clone_at)
 
 
 def store_with(tmp_path: Path) -> Path:
@@ -62,6 +67,7 @@ def test_updated_when_a_newer_tag_validates(tmp_path: Path, monkeypatch):
         "manifest": {"version": "1.14.0"},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -88,6 +94,7 @@ def test_a_repin_reads_the_derived_fields_from_the_new_manifest(tmp_path: Path, 
         "manifest": manifest,
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -116,6 +123,7 @@ def test_a_repin_keeps_a_field_the_new_manifest_and_the_repository_lack(
         "manifest": bare,
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -144,6 +152,7 @@ def test_failed_keeps_the_record(tmp_path: Path, monkeypatch):
         "manifest": {},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": ["plugin.json: missing"],
         "notes": [],
     }
@@ -171,6 +180,7 @@ def test_untagged_unchanged_when_the_head_moved_without_a_version_bump(tmp_path:
         "manifest": {"version": "1.13.0"},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -190,6 +200,7 @@ def test_untagged_broken_head_without_a_version_bump_is_not_a_failure(tmp_path: 
         "manifest": {},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": ["plugin.json: not JSON"],
         "notes": [],
     }
@@ -208,6 +219,7 @@ def test_untagged_broken_head_with_a_version_bump_is_a_failure(tmp_path: Path, m
         "manifest": {"version": "1.14.0"},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": ["plugin.json: not JSON"],
         "notes": [],
     }
@@ -247,6 +259,7 @@ def test_untagged_updated_when_the_manifest_version_changed(tmp_path: Path, monk
         "manifest": {"version": "1.14.0"},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -284,6 +297,7 @@ def test_a_plugin_that_vanished_from_a_tagged_record_is_a_failure(tmp_path: Path
         "manifest": {},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": ["plugin.json: missing"],
         "notes": [],
     }
@@ -303,6 +317,7 @@ def test_a_first_tag_takes_over_a_record_on_a_branch(tmp_path: Path, monkeypatch
         "manifest": {"version": "1.13.0"},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -329,6 +344,7 @@ PASSING = {
     "manifest": {"version": "1.14.0"},
     "skills": False,
     "mcp": {},
+    "hooks": None,
     "errors": [],
     "notes": [],
 }
@@ -409,6 +425,7 @@ def test_a_new_manifest_the_store_refuses_is_named_as_the_manifests(tmp_path: Pa
         "manifest": bad,
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -439,6 +456,7 @@ def test_new_servers_the_store_refuses_are_named_as_mcp_json(tmp_path: Path, mon
         "manifest": {"version": "1.14.0"},
         "skills": False,
         "mcp": tainted,
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -456,6 +474,7 @@ def follow_to(root: Path, monkeypatch, schema: str, smoke_fn=None) -> dict:
         "manifest": {"$schema": schema, "version": "1.14.0"},
         "skills": False,
         "mcp": {},
+        "hooks": None,
         "errors": [],
         "notes": [],
     }
@@ -597,3 +616,107 @@ def test_nothing_of_a_plugin_stays_on_disk_once_it_is_done(tmp_path: Path, monke
     result = releases.follow(root, tmp_path / "work")["oddyssey"]
     assert result["status"] == ("updated" if outcome == "updated" else "failed")
     assert not (tmp_path / "work" / "oddyssey").exists()
+
+
+def cloning(monkeypatch, tree: dict[str, str]) -> list[tuple[str, str]]:
+    """The listed commit's files under the fixture's path, and every clone asked."""
+    asked: list[tuple[str, str]] = []
+
+    def clone_at(repository, sha, checkout):
+        asked.append((repository, sha))
+        for name, content in tree.items():
+            path = checkout / "marketplace" / "oddyssey" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+
+    monkeypatch.setattr(releases.gitrepo, "clone_at", clone_at)
+    return asked
+
+
+HOOKS_JSON = '{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "true"}]}]}}'
+
+
+@pytest.mark.parametrize("latest", [{"v1.13.0": "1" * 40}, TAGS])
+def test_the_nightly_fills_the_hooks_of_a_record_at_the_release_it_is_on(
+    tmp_path: Path, monkeypatch, latest
+):
+    # no new release, or one that fails: either way the listed commit is the one read
+    root = store_with(tmp_path)
+    path = root / ".store" / "oddyssey.json"
+    before = json.loads(path.read_text())
+    assert "hooks" not in before
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: latest)
+    failing = {**PASSING, "errors": ["plugin.json: missing"]}
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(failing))
+    asked = cloning(monkeypatch, {"plugin.json": "{}", "hooks/hooks.json": HOOKS_JSON})
+    releases.follow(root, tmp_path / "work")
+    record = json.loads(path.read_text())
+    found = record.pop("hooks")
+    assert record == before
+    assert (found["locations"], found["events"]) == (["hooks/hooks.json"], ["SessionStart"])
+    assert asked == [("using-system/oddyssey", "1" * 40)]
+    # read once: the next night clones nothing
+    releases.follow(root, tmp_path / "work2")
+    assert len(asked) == 1
+
+
+def test_a_listed_plugin_without_hooks_is_looked_at_once(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": "1" * 40})
+    asked = cloning(monkeypatch, {"plugin.json": "{}"})
+    releases.follow(root, tmp_path / "work")
+    record = json.loads((root / ".store" / "oddyssey.json").read_text())
+    assert record["hooks"] is None and "hooks" in record
+    releases.follow(root, tmp_path / "work2")
+    assert len(asked) == 1
+
+
+def test_hooks_that_cannot_be_read_leave_the_record_as_it_was(tmp_path: Path, monkeypatch, capsys):
+    root = store_with(tmp_path)
+    path = root / ".store" / "oddyssey.json"
+    before = path.read_bytes()
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": "1" * 40})
+    releases.follow(root, tmp_path / "work")
+    assert path.read_bytes() == before
+    assert capsys.readouterr().err == "oddyssey: hooks not read: repository: no network\n"
+    cloning(monkeypatch, {f"hooks/{i}.json": "{" for i in range(101)})
+    releases.follow(root, tmp_path / "work2")
+    assert path.read_bytes() == before
+    assert "more than 100" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("slow", [False, True])
+def test_an_error_on_one_plugin_s_hooks_is_its_own(tmp_path: Path, monkeypatch, capsys, slow):
+    root = store_with(tmp_path)
+    record = json.loads((root / ".store" / "oddyssey.json").read_text())
+    (root / ".store" / "first.json").write_text(json.dumps({**record, "name": "first"}))
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": "1" * 40})
+    monkeypatch.setattr(releases, "PLUGIN_SECONDS", 1)
+
+    def clone_at(repository, sha, checkout):
+        if checkout.parent.name == "first":
+            if slow:
+                time.sleep(10)
+            raise RuntimeError("a\n::error::b")
+        plugin = checkout / "marketplace" / "oddyssey"
+        plugin.mkdir(parents=True)
+        (plugin / "plugin.json").write_text("{}")
+
+    monkeypatch.setattr(releases.gitrepo, "clone_at", clone_at)
+    releases.follow(root, tmp_path / "work")
+    reason = "TooSlow: not done after 1 s" if slow else "RuntimeError: a ::error::b"
+    assert capsys.readouterr().err == f"first: hooks not read: {reason}\n"
+    assert "hooks" not in json.loads((root / ".store" / "first.json").read_text())
+    assert json.loads((root / ".store" / "oddyssey.json").read_text())["hooks"] is None
+
+
+def test_a_repin_carries_the_hooks_of_the_new_release(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+    found = {"locations": ["hooks/hooks.json"], "events": ["Stop"]}
+    monkeypatch.setattr(releases.validate, "validate", fake_validate({**PASSING, "hooks": found}))
+    asked = cloning(monkeypatch, {})
+    assert releases.follow(root, tmp_path / "work")["oddyssey"]["status"] == "updated"
+    record = json.loads((root / ".store" / "oddyssey.json").read_text())
+    assert (record["sha"], record["hooks"]) == ("2" * 40, found)
+    assert asked == []
