@@ -1,0 +1,30 @@
+{
+  "plugin": "braintrust",
+  "sha": "00451f0984327dd4a2c39a0d6a3e2fe071ec68cc",
+  "version": "2.2.4",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-opus-5-6"
+  },
+  "method": "read-only",
+  "verdict": "A connection to Braintrust's hosted MCP server and nothing else. It was read, not tried: what its tools are worth in practice needs an account.",
+  "best_for": "Braintrust customers in the North American region who want its tools in their agent in one install",
+  "ratings": {
+    "usefulness": null,
+    "accuracy": 5,
+    "clarity": 3,
+    "setup": 3
+  },
+  "trials": [],
+  "strengths": [
+    "Nothing runs on the machine: one remote address, with a sign-in through OAuth and no key to store",
+    "The README says that the tools can read or change Braintrust data with the permissions of the account",
+    "The addresses it gives for the regions are those of Braintrust's own documentation"
+  ],
+  "limits": [
+    "Not tried: it needs a Braintrust account, so its usefulness is not rated",
+    "No skill: the agent gets tools, and no guidance on how to use them for an investigation",
+    "The address is fixed to the North American data plane; for the EU or a private one, the README asks for a modified copy of the plugin",
+    "The README mixes the user's instructions with notes on the vendor's own pending submission to a directory"
+  ]
+}

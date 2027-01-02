@@ -29,6 +29,9 @@ FIELDS = (
 METHODS = ("with-without", "read-only")
 RATINGS = ("usefulness", "accuracy", "clarity", "setup")
 TRIAL = ("task", "without", "with", "why")
+# usefulness is measured, never judged: from 1, one more for each of these mean gains reached.
+# A useless text gained 0.9 in the method's control: below 1.5 points, nothing is shown.
+GAINS = (-0.5, 1.5, 3, 4.5)
 TASK = ("task", "prompt", "files", "rubric", "facts", "sources")
 # how long each text may be, in characters, and how many entries a list may have
 LENGTHS = {"verdict": 300, "best_for": 200, "task": 160, "why": 400, "entry": 300}
@@ -67,6 +70,15 @@ def _score(value: object) -> bool:
     return type(value) in (int, float) and 0 <= value <= 10 and round(value, 1) == value
 
 
+def usefulness(trials: list[dict]) -> int | None:
+    """The rating the trials give, None when nothing was tried."""
+    if not trials:
+        return None
+    # in tenths: the scores have one decimal, and a mean of them must not fall short of a bound
+    gain = sum(round(10 * t["with"]) - round(10 * t["without"]) for t in trials)
+    return 1 + sum(gain >= 10 * bound * len(trials) for bound in GAINS)
+
+
 def validate_review(review: object) -> list[str]:
     """Every rule the review breaks by itself, one line each, empty when it is valid."""
     errors = _shape(review, FIELDS, "review")
@@ -96,7 +108,7 @@ def validate_review(review: object) -> list[str]:
     ratings = review["ratings"]
     if _shape(ratings, RATINGS, "ratings"):
         errors += _shape(ratings, RATINGS, "ratings")
-    elif any(type(ratings[r]) is not int or not 1 <= ratings[r] <= 5 for r in RATINGS):
+    elif any(type(ratings[r]) is not int or not 1 <= ratings[r] <= 5 for r in RATINGS[1:]):
         errors.append("ratings: whole numbers from 1 to 5")
     for field in ("strengths", "limits"):
         entries = review[field]
@@ -111,15 +123,22 @@ def validate_review(review: object) -> list[str]:
     elif not isinstance(trials, list) or bool(trials) != (review["method"] == "with-without"):
         errors.append("trials: a list, empty when read-only and only then")
     else:
+        measured = True
         for i, trial in enumerate(trials, 1):
             name = f"trials[{i}]"
             if _shape(trial, TRIAL, name):
                 errors += _shape(trial, TRIAL, name)
+                measured = False
                 continue
             errors += _text(trial["task"], f"{name}.task", LENGTHS["task"])
             errors += _text(trial["why"], f"{name}.why", LENGTHS["why"])
             if not _score(trial["without"]) or not _score(trial["with"]):
                 errors.append(f"{name}: scores from 0 to 10, one decimal at most")
+                measured = False
+        if measured and isinstance(ratings, dict) and "usefulness" in ratings:
+            given, due = ratings["usefulness"], usefulness(trials)
+            if type(given) is not type(due) or given != due:
+                errors.append(f"ratings.usefulness: {json.dumps(due)}, from the trials")
     return errors
 
 

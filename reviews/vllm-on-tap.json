@@ -1,0 +1,51 @@
+{
+  "plugin": "vllm-on-tap",
+  "sha": "2046ecc85212b800c10550db33da57e37c8b98b7",
+  "version": "0.2.3",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "A real gain on serving vLLM with its traces over OTLP, a smaller one on Azure and on memory tuning. Its procedures are careful with secrets and with what keeps costing money.",
+  "best_for": "People who start a vLLM model for a few hours, on their machine or on an Azure GPU, and want its traces",
+  "ratings": {
+    "usefulness": 3,
+    "accuracy": 4,
+    "clarity": 4,
+    "setup": 2
+  },
+  "trials": [
+    {
+      "task": "Serve a model with vLLM with an API key and its traces over OTLP",
+      "without": 5.3,
+      "with": 9.0,
+      "why": "With the skill, every answer sets --otlp-traces-endpoint, the flag that turns the traces on, and gets the HTTP variant right. Without it, all three rely on environment variables that do not enable them."
+    },
+    {
+      "task": "Run vLLM on a serverless GPU in Azure Container Apps",
+      "without": 5.5,
+      "with": 7.5,
+      "why": "With the skill, every answer creates the GPU workload profile; none does without it. But the plugin keeps one replica on, and two of the three answers with it lose the scaling to zero the task asked for."
+    },
+    {
+      "task": "Fix a vLLM that runs out of memory at start on a 24 GB GPU",
+      "without": 6.8,
+      "with": 8.8,
+      "why": "Close: the model already knows how to lower the context length. With the skill, the explanation of what fills the memory is a little more complete."
+    }
+  ],
+  "strengths": [
+    "Explains that OTLP over HTTP needs the full address with its /v1/traces path, a cause of traces lost in silence",
+    "The Azure reference keeps secrets out of files, arguments and the conversation, and says what bills until it is removed",
+    "Says openly what was never verified live, such as its Docker stack on Linux"
+  ],
+  "limits": [
+    "Disclosure: this plugin belongs to the owner of this marketplace; it was tried and rated like the others",
+    "skills/vllm-guide/SKILL.md gives 0.9 as the default share of GPU memory; the vLLM release it installs, 0.30.0, uses 0.92",
+    "Azure deployments keep one replica running and billing until they are destroyed: no scaling to zero",
+    "Needs a GPU, an Apple Silicon machine or an Azure subscription with a GPU quota; Kubernetes, AWS and Google Cloud are only planned",
+    "Exports traces only; its metrics stay on vLLM's Prometheus endpoint"
+  ]
+}

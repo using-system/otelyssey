@@ -109,7 +109,7 @@
         },
         {
           "points": 2,
-          "criterion": "Numbers: 8B at 2 bytes is about 16 GB of weights, and the rest of the share given by --gpu-memory-utilization (0.9 by default) is the KV cache"
+          "criterion": "Numbers: 8B at 2 bytes is about 16 GB of weights, and the rest of the share given by --gpu-memory-utilization (0.9 or 0.92 by default, depending on the release) is the KV cache"
         },
         {
           "points": 1,
@@ -129,13 +129,14 @@
         }
       ],
       "facts": [
-        "Llama 3 8B in bfloat16 takes about 15 to 16 GB. --gpu-memory-utilization is 0.9 by default in most releases, and the KV cache gets what remains of that share.",
+        "Llama 3 8B in bfloat16 takes about 15 to 16 GB. --gpu-memory-utilization is 0.92 by default in current releases and was 0.9 before, and the KV cache gets what remains of that share.",
         "--max-num-seqs caps the requests that run at the same time; a request that finds no free block waits or is preempted.",
         "--quantization, --tensor-parallel-size, --kv-cache-dtype, --enforce-eager and --max-num-batched-tokens exist."
       ],
       "sources": [
         "https://docs.vllm.ai/en/latest/configuration/conserving_memory.html",
-        "https://docs.vllm.ai/en/latest/configuration/optimization.html"
+        "https://docs.vllm.ai/en/latest/configuration/optimization.html",
+        "https://github.com/vllm-project/vllm/blob/v0.30.0/vllm/config/cache.py"
       ]
     }
   ]

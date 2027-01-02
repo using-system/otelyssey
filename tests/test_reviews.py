@@ -32,7 +32,7 @@ REVIEW = {
     "method": "with-without",
     "verdict": "It helps.",
     "best_for": "Teams that write queries",
-    "ratings": {"usefulness": 4, "accuracy": 5, "clarity": 3, "setup": 2},
+    "ratings": {"usefulness": 3, "accuracy": 5, "clarity": 3, "setup": 2},
     "trials": [{"task": "Write a query", "without": 6, "with": 8.5, "why": "It names the field."}],
     "strengths": ["One clear example"],
     "limits": ["No word on errors"],
@@ -64,7 +64,34 @@ def test_a_valid_review_has_no_errors():
 
 def test_a_read_only_review_has_no_trial():
     review = {**REVIEW, "method": "read-only", "trials": [], "tester": {"model": "m"}}
-    assert reviews.validate_review(review) == []
+    unmeasured = changed(review, "ratings", "usefulness", to=None)
+    assert reviews.validate_review(unmeasured) == []
+    assert reviews.validate_review(review) == ["ratings.usefulness: null, from the trials"]
+
+
+@pytest.mark.parametrize(
+    "pairs,rating",
+    [
+        ([(5, 4.4)], 1),
+        ([(5, 4.5)], 2),
+        ([(5, 6.4)], 2),
+        ([(5, 6.5)], 3),
+        ([(5, 8)], 4),
+        ([(5, 9.4)], 4),
+        ([(5, 9.5)], 5),
+        # tenths that a sum of floats would leave just under the bound
+        ([(0.1, 1.2), (0.2, 1.7), (0.3, 2.2)], 3),
+        ([(9, 9), (2, 8), (3, 6)], 4),
+    ],
+)
+def test_usefulness_is_read_from_the_mean_gain(pairs, rating):
+    trials = [{"without": low, "with": high} for low, high in pairs]
+    assert reviews.usefulness(trials) == rating
+
+
+def test_nobody_rates_usefulness_by_hand():
+    better = changed(REVIEW, "ratings", "usefulness", to=5)
+    assert reviews.validate_review(better) == ["ratings.usefulness: 3, from the trials"]
 
 
 @pytest.mark.parametrize(

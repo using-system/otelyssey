@@ -1,0 +1,50 @@
+{
+  "plugin": "new-relic",
+  "sha": "20232c0f125f0fd9939677c4c249e46c612ac583",
+  "version": "0.3.0",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "Solid on Kafka and on correcting NRQL, with no gain on queries over OpenTelemetry spans: its NRQL guide is written around the events of New Relic's own APM agents.",
+  "best_for": "New Relic customers who investigate Kafka or write NRQL from their agent",
+  "ratings": {
+    "usefulness": 2,
+    "accuracy": 4,
+    "clarity": 4,
+    "setup": 3
+  },
+  "trials": [
+    {
+      "task": "Query OpenTelemetry services with NRQL",
+      "without": 5.0,
+      "with": 5.0,
+      "why": "No gain. The guide has one line on the Span event and no example with otel.status_code or ORDER BY: with it, two answers still filter errors on another attribute, and one says that NRQL has no ORDER BY."
+    },
+    {
+      "task": "Find why Kafka consumer lag grows, from New Relic data",
+      "without": 5.3,
+      "with": 6.8,
+      "why": "With the skill, every answer reads the lag from the metrics the OpenTelemetry Kafka receiver sends, with the right attributes; two of the three without it query names that do not exist. Two answers with the skill skip the comparison between partitions."
+    },
+    {
+      "task": "Correct three wrong NRQL queries",
+      "without": 4.5,
+      "with": 6.8,
+      "why": "With the skill, all three see that LIKE needs wildcards and does not depend on the case, and two explain why summing a gauge over time is wrong. None, with or without it, writes the nested query that takes the latest value first."
+    }
+  ],
+  "strengths": [
+    "The Kafka skill covers four sources of data, the OpenTelemetry receiver included, and says what each failure looks like",
+    "The NRQL skill is short and warns about the cost of wide queries before showing them",
+    "Sign-in through OAuth: no key to store"
+  ],
+  "limits": [
+    "skills/nrql/references/nrql-guide.md gives the Span event one line of a table, and its examples query Transaction",
+    "skills/nrql/SKILL.md still takes http.status_code as an example, which the stable conventions renamed http.response.status_code",
+    "Needs a New Relic account; for the EU or JP regions, the address of the server must be changed",
+    "Its MCP server and its custom agents were not tried: these trials measure the text of two skills"
+  ]
+}
