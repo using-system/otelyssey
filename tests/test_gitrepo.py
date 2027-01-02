@@ -195,3 +195,16 @@ def test_an_incomplete_checkout_is_a_repository_error(tmp_path: Path, repository
 def test_git_leaves_the_lfs_files_as_pointers():
     alias = "alias.skip=!echo $GIT_LFS_SKIP_SMUDGE"
     assert gitrepo._git(["-c", alias, "skip"]).strip() == "1"
+
+
+def test_list_paths_gives_the_files_as_git_holds_them(tmp_path: Path):
+    gitrepo._git(["init", "-q"], cwd=tmp_path)
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "caf\u00e9 x.md").write_text("x")
+    gitrepo._git(["add", "-A"], cwd=tmp_path)
+    blob = gitrepo._git(["hash-object", "a/caf\u00e9 x.md"], cwd=tmp_path).strip()
+    # a second case of one path, which not every disk can hold
+    # a link, and a name that is not UTF-8
+    for entry in (f"120000,{blob},A/x", f"100644,{blob},b\udcff"):
+        gitrepo._git(["update-index", "--add", "--cacheinfo", entry], cwd=tmp_path)
+    assert gitrepo.list_paths(tmp_path) == ["A/x", "a/caf\u00e9 x.md", "b\udcff"]

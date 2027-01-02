@@ -69,6 +69,7 @@ def _git(args: list[str], cwd: Path | None = None, timeout: int = 300) -> str:
             check=True,
             capture_output=True,
             text=True,
+            errors="surrogateescape",  # git's names are bytes, not always UTF-8
             cwd=cwd,
             env=GIT_ENV,
             timeout=timeout,
@@ -187,3 +188,9 @@ def clone_at(repository: str, sha: str, dest: Path) -> None:
     _check_size(dest)
     # not checkout, which exits 0 when it could not write a file
     _git(["reset", "-q", "--hard", "FETCH_HEAD"], cwd=dest)
+
+
+def list_paths(checkout: Path) -> list[str]:
+    """Every file of the checkout as git holds it, links included: a disk may make one of two."""
+    listing = _git(["ls-files", "-z"], cwd=checkout)
+    return [path for path in listing.split("\0") if path]
