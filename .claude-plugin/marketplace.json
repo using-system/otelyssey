@@ -35,7 +35,17 @@
         "email": "oss@arize.com",
         "url": "https://arize.com"
       },
-      "homepage": "https://arize.com/docs/phoenix"
+      "homepage": "https://arize.com/docs/phoenix",
+      "mcpServers": {
+        "phoenix": {
+          "type": "stdio",
+          "command": "${CLAUDE_PLUGIN_ROOT}/scripts/phoenix-mcp",
+          "env": {
+            "PHOENIX_ENDPOINT": "${PHOENIX_ENDPOINT}",
+            "PHOENIX_API_KEY": "${PHOENIX_API_KEY}"
+          }
+        }
+      }
     },
     {
       "name": "dash0-agent-skills",
@@ -99,7 +109,20 @@
         "name": "Dynatrace",
         "url": "https://www.dynatrace.com"
       },
-      "homepage": "https://github.com/dynatrace-oss/dynatrace-managed-mcp#readme"
+      "homepage": "https://github.com/dynatrace-oss/dynatrace-managed-mcp#readme",
+      "mcpServers": {
+        "dynatrace-managed": {
+          "type": "stdio",
+          "command": "npx",
+          "args": [
+            "-y",
+            "@dynatrace-oss/dynatrace-managed-mcp-server@<3"
+          ],
+          "env": {
+            "DT_ENVIRONMENT_CONFIGS": "${DT_ENVIRONMENT_CONFIGS}"
+          }
+        }
+      }
     },
     {
       "name": "grafana-cloud-mcp",
@@ -133,7 +156,13 @@
         "name": "Grafana Labs",
         "email": "grafana-assistant@grafana.com"
       },
-      "homepage": "https://github.com/grafana/ai-marketplace/tree/main/plugins/grafana-cloud-mcp"
+      "homepage": "https://github.com/grafana/ai-marketplace/tree/main/plugins/grafana-cloud-mcp",
+      "mcpServers": {
+        "grafana-cloud": {
+          "type": "streamable-http",
+          "url": "https://mcp.grafana.com/mcp"
+        }
+      }
     },
     {
       "name": "grafana-mcp",
@@ -165,7 +194,29 @@
         "name": "Grafana Labs",
         "email": "grafana-assistant@grafana.com"
       },
-      "homepage": "https://github.com/grafana/ai-marketplace/tree/main/plugins/grafana-mcp"
+      "homepage": "https://github.com/grafana/ai-marketplace/tree/main/plugins/grafana-mcp",
+      "mcpServers": {
+        "grafana": {
+          "type": "stdio",
+          "command": "docker",
+          "args": [
+            "run",
+            "--rm",
+            "-i",
+            "-e",
+            "GRAFANA_URL",
+            "-e",
+            "GRAFANA_SERVICE_ACCOUNT_TOKEN",
+            "grafana/mcp-grafana",
+            "-t",
+            "stdio"
+          ],
+          "env": {
+            "GRAFANA_URL": "${GRAFANA_URL}",
+            "GRAFANA_SERVICE_ACCOUNT_TOKEN": "${GRAFANA_SERVICE_ACCOUNT_TOKEN}"
+          }
+        }
+      }
     },
     {
       "name": "langwatch",
@@ -219,7 +270,13 @@
         "name": "LogPacer",
         "url": "https://logpacer.com"
       },
-      "homepage": "https://logpacer.com"
+      "homepage": "https://logpacer.com",
+      "mcpServers": {
+        "logpacer": {
+          "type": "streamable-http",
+          "url": "https://app.logpacer.com/mcp"
+        }
+      }
     },
     {
       "name": "observability",
@@ -305,7 +362,18 @@
         "name": "using-system",
         "url": "https://github.com/using-system"
       },
-      "homepage": "https://github.com/using-system/oddyssey#readme"
+      "homepage": "https://github.com/using-system/oddyssey#readme",
+      "mcpServers": {
+        "oddyssey": {
+          "type": "stdio",
+          "command": "uvx",
+          "args": [
+            "--refresh-package",
+            "oddyssey-mcp",
+            "oddyssey-mcp==1.13.3"
+          ]
+        }
+      }
     },
     {
       "name": "oneuptime",
@@ -334,7 +402,13 @@
         "email": "support@oneuptime.com",
         "url": "https://oneuptime.com"
       },
-      "homepage": "https://oneuptime.com/docs/ai/mcp-server"
+      "homepage": "https://oneuptime.com/docs/ai/mcp-server",
+      "mcpServers": {
+        "oneuptime": {
+          "type": "streamable-http",
+          "url": "https://oneuptime.com/mcp"
+        }
+      }
     },
     {
       "name": "opentelemetry-agent-skills",
@@ -413,7 +487,22 @@
         "name": "Omar Mhaimdat",
         "url": "https://github.com/omarmhaimdat"
       },
-      "homepage": "https://pepe.mhaimdat.com/docs/agents.html"
+      "homepage": "https://pepe.mhaimdat.com/docs/agents.html",
+      "mcpServers": {
+        "pepe": {
+          "type": "stdio",
+          "command": "pepe",
+          "args": [
+            "mcp",
+            "--max-requests",
+            "10000",
+            "--max-rate",
+            "500",
+            "--max-concurrency",
+            "64"
+          ]
+        }
+      }
     },
     {
       "name": "pup",
@@ -470,7 +559,13 @@
         "name": "Respan",
         "url": "https://respan.ai"
       },
-      "homepage": "https://respan.ai"
+      "homepage": "https://respan.ai",
+      "mcpServers": {
+        "respan": {
+          "type": "streamable-http",
+          "url": "https://mcp.respan.ai/mcp"
+        }
+      }
     },
     {
       "name": "sentry",
@@ -495,7 +590,13 @@
         "name": "Sentry",
         "url": "https://sentry.io"
       },
-      "homepage": "https://sentry.io"
+      "homepage": "https://sentry.io",
+      "mcpServers": {
+        "sentry": {
+          "type": "streamable-http",
+          "url": "https://mcp.sentry.dev/mcp?utm_source=plugin"
+        }
+      }
     },
     {
       "name": "signoz",
@@ -524,7 +625,13 @@
         "name": "SigNoz",
         "url": "https://signoz.io"
       },
-      "homepage": "https://signoz.io"
+      "homepage": "https://signoz.io",
+      "mcpServers": {
+        "signoz": {
+          "type": "streamable-http",
+          "url": "https://not-setup/mcp"
+        }
+      }
     },
     {
       "name": "stdtel",
@@ -594,7 +701,13 @@
         "name": "Sumo Logic",
         "url": "https://www.sumologic.com"
       },
-      "homepage": "https://www.sumologic.com/help/docs/api/mcp-server/"
+      "homepage": "https://www.sumologic.com/help/docs/api/mcp-server/",
+      "mcpServers": {
+        "sumo-logic": {
+          "type": "streamable-http",
+          "url": "https://not-setup/mcp"
+        }
+      }
     },
     {
       "name": "trogonstack-datadog",

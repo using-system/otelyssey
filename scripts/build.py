@@ -9,7 +9,6 @@ import re
 import shlex
 import shutil
 import sys
-from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
@@ -92,6 +91,20 @@ def claude_source_of(record: dict) -> dict:
     return {**source, "source": "git-subdir"} if record["path"] else source
 
 
+def claude_mcp(record: dict) -> dict:
+    """The record's MCP servers for Claude Code, which does not read mcp.json: its names for the
+    plugin's root and data directories, the only ones it resolves in a catalog, and no `./`
+    command, which it does not resolve. A `cwd` is passed on, and Claude Code ignores it."""
+    text = json.dumps(record["mcp"])
+    for name in ("PLUGIN_ROOT", "PLUGIN_DATA"):
+        text = text.replace(f"${{{name}}}", f"${{CLAUDE_{name}}}")
+    servers = json.loads(text)
+    for server in servers.values():
+        if server.get("command", "").startswith("./"):
+            server["command"] = "${CLAUDE_PLUGIN_ROOT}" + server["command"][1:]
+    return servers
+
+
 def codex_source_of(record: dict) -> dict:
     """The git-backed source Codex accepts: `url` for a plugin at its repository's root,
     `git-subdir` with a `./`-prefixed path otherwise; `ref` and `sha` on both."""
@@ -149,14 +162,14 @@ def codex_marketplace_json(records: dict[str, dict]) -> dict:
     }
 
 
-def marketplace_json(records: dict[str, dict], source: Callable[[dict], dict] = source_of) -> dict:
+def marketplace_json(records: dict[str, dict]) -> dict:
     """The catalog in Claude Code's shape, which Copilot CLI, VS Code and APM read too."""
     plugins = []
     for name in sorted(records):
         record = records[name]
         entry = {
             "name": record["name"],
-            "source": source(record),
+            "source": source_of(record),
             # the plugin.json is the authority, the entry supplements it: Claude Code's
             # default, declared for the scanners that want it explicit
             "strict": True,
@@ -178,6 +191,19 @@ def marketplace_json(records: dict[str, dict], source: Callable[[dict], dict] = 
         "strict": True,
         "plugins": plugins,
     }
+
+
+def claude_marketplace_json(records: dict[str, dict]) -> dict:
+    """The catalog Claude Code reads: its sources, and the MCP servers of each record. It ignores
+    those of a plugin with a .claude-plugin/plugin.json, which keeps its own; without that
+    manifest, a .mcp.json is merged with them, and they win on the same name."""
+    catalog = marketplace_json(records)
+    for entry in catalog["plugins"]:
+        record = records[entry["name"]]
+        entry["source"] = claude_source_of(record)
+        if record["mcp"]:
+            entry["mcpServers"] = claude_mcp(record)
+    return catalog
 
 
 def hermes_pack(records: dict[str, dict]) -> str:
@@ -453,14 +479,14 @@ def build(root: Path, check: bool) -> list[str]:
     records = store.load_store(root)
     readme = (root / "README.md").read_text(encoding="utf-8")
     manifest = render_json(marketplace_json(records))
-    claude = render_json(marketplace_json(records, claude_source_of))
+    claude = render_json(claude_marketplace_json(records))
     codex = render_json(codex_marketplace_json(codex_records(records)))
     grok = render_json(codex_marketplace_json(records))
     wanted = {
         # Copilot CLI, VS Code and APM look at the root first, Claude Code in .claude-plugin/
-        # only: the same entries, their sources apart; Codex reads its own catalog, with
-        # git-backed sources and the releases it can read, and Grok Build the same shape at
-        # its own place (the github form gives it nothing, verified on 1.0.34)
+        # only: the same entries, its sources and MCP servers apart; Codex reads its own
+        # catalog, with git-backed sources and the releases it can read, and Grok Build the
+        # same shape at its own place (the github form gives it nothing, verified on 1.0.34)
         "marketplace.json": manifest,
         ".claude-plugin/marketplace.json": claude,
         ".agents/plugins/marketplace.json": codex,

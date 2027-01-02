@@ -9,7 +9,8 @@ A marketplace of agent plugins whose subject is OpenTelemetry, in the
 schema 1.0.0 or 1.1.0), readable by Claude Code and GitHub Copilot CLI today
 (Copilot CLI and VS Code look for `marketplace.json` at the repository
 root first, Claude Code reads `.claude-plugin/marketplace.json`: the
-generator writes the same entries at both places), Codex CLI
+generator writes the same entries at both places, Claude Code's sources
+and MCP servers apart), Codex CLI
 (`.agents/plugins/marketplace.json`, the same generator, with the
 git-backed sources Codex accepts), Grok Build
 (`.grok-plugin/marketplace.json`, the shape of Codex's: it reads that
@@ -80,7 +81,7 @@ store.
 ```text
 .store/<plugin>.json                 one record per admitted plugin - the only source of truth
 marketplace.json                     generated: the marketplace Copilot CLI reads first
-.claude-plugin/marketplace.json      generated: the same entries, the one Claude Code reads
+.claude-plugin/marketplace.json      generated: the same entries, sources and MCP servers apart, the one Claude Code reads
 .agents/plugins/marketplace.json     generated: Codex's catalog, url and git-subdir sources at the sha
 .grok-plugin/marketplace.json        generated: the same shape, the one Grok Build reads
 hermes-pack.yaml                     generated: Hermes Agent's pack, every plugin pinned at its sha
@@ -149,7 +150,7 @@ idempotently:
   digits reading as an int); not written for an empty
   store, which Hermes refuses;
 - `marketplace.json` and `.claude-plugin/marketplace.json`, the same
-  entries, their sources apart: `name: otelyssey`, `owner: {"name": "using-system", "url":
+  entries, Claude Code's sources and MCP servers apart: `name: otelyssey`, `owner: {"name": "using-system", "url":
   ...}`, one entry per record with
   `source: {"source": "url", "url": https://github.com/<repository>.git,
   "path": <path> when set, "ref": <ref>, "sha": <sha>}` (cloned
@@ -162,10 +163,18 @@ idempotently:
   subdirectory is `git-subdir`, the same fields: Claude Code ignores
   `path` on a `url` source and installs the repository's root, with no
   skill (#192, on 2.1.278 and 2.1.358). Copilot CLI rejects that form;
-  it reads the root catalog, as VS Code and APM do. The smoke keeps a
+  it reads the root catalog, as VS Code and APM do. The same file
+  carries each record's MCP servers as `mcpServers`, with
+  `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}`: Claude Code does
+  not read `mcp.json` (#194). It ignores them for a plugin with a
+  `.claude-plugin/plugin.json`, which keeps its own; without that
+  manifest, a `.mcp.json` is merged with them, and they win on the same
+  name (`arize-phoenix`; on 2.1.278 and 2.1.358). The smoke keeps a
   local source and never clones; `scripts/loads.py`, in CI, installs one
   such plugin from the generated catalog on Claude Code and counts its
-  skills,
+  skills and servers
+  (as `claude plugin details` lists them, which includes servers it
+  ignores),
   `strict: true` (Claude Code's default, the plugin's `plugin.json` is
   the authority; declared for the scanners that want it explicit, and
   installed by hand on 2026-09-23 with no change on Claude Code 2.1.280 and

@@ -18,17 +18,20 @@ def test_the_candidate_has_a_skill_in_a_subdirectory():
 
 
 @pytest.mark.parametrize(
-    "failing,details,count",
+    "failing,details,counts",
     [
-        (None, "Component inventory\n  Skills (16)  a, b\n  Agents (0)\n", 16),
-        (None, "Component inventory\n  Skills (0)\n", 0),
-        (None, "another output", 0),
-        ("install", "  Skills (16)\n", 0),
-        ("details", "  Skills (16)\n", 0),
+        (
+            None,
+            "Component inventory\n  Skills (16)  a, b\n  Agents (0)\n  MCP servers (1)  c\n",
+            {"Skills": 16, "MCP servers": 1},
+        ),
+        (None, "another output", {}),
+        ("install", "  Skills (16)\n", {}),
+        ("details", "  Skills (16)\n", {}),
     ],
 )
-def test_the_skills_are_counted_from_the_inventory(
-    tmp_path: Path, monkeypatch, failing, details, count
+def test_what_loads_is_counted_from_the_inventory(
+    tmp_path: Path, monkeypatch, failing, details, counts
 ):
     calls: list[list[str]] = []
 
@@ -37,19 +40,26 @@ def test_the_skills_are_counted_from_the_inventory(
         return int(args[2] == failing), details
 
     monkeypatch.setattr(loads.smoke, "_run", run)
-    assert loads.skills_loaded(tmp_path, "oddyssey", tmp_path)[0] == count
+    assert loads.loaded(tmp_path, "oddyssey", tmp_path)[0] == counts
     assert calls[0] == ["marketplace", "add", str(tmp_path.resolve())]
     assert calls[1] == ["install", "oddyssey@otelyssey"]
 
 
-def test_an_empty_plugin_is_a_failed_check(monkeypatch, capsys):
-    listed = records(skills=True)
+@pytest.mark.parametrize(
+    "mcp,counts,code",
+    [
+        ({}, {"Skills": 16}, 0),
+        ({}, {"Skills": 0}, 1),
+        ({}, {}, 1),
+        ({"a": {}}, {"Skills": 16, "MCP servers": 1}, 0),
+        ({"a": {}}, {"Skills": 16, "MCP servers": 0}, 1),
+    ],
+)
+def test_what_the_record_has_must_load(monkeypatch, mcp, counts, code):
+    listed = records(skills=True, mcp=mcp)
     monkeypatch.setattr(loads.store, "load_store", lambda root: listed)
     monkeypatch.setattr(loads.shutil, "which", lambda host: "/bin/true")
-    monkeypatch.setattr(loads, "skills_loaded", lambda root, name, home: (0, "Skills (0)"))
-    assert loads.main([]) == 1
-    monkeypatch.setattr(loads, "skills_loaded", lambda root, name, home: (16, ""))
-    assert loads.main([]) == 0
-    assert "oddyssey: 16 skill(s)" in capsys.readouterr().out
+    monkeypatch.setattr(loads, "loaded", lambda root, name, home: (counts, ""))
+    assert loads.main([]) == code
     monkeypatch.setattr(loads.shutil, "which", lambda host: None)
     assert loads.main([]) == 2
