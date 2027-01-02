@@ -16,6 +16,7 @@ a ruling that was not given, code on a runner, script in a visitor's browser.
 - For each job, list what it holds (secret, token, permissions, cache) and what it runs.
 - Prove a finding with a case, on an exported copy. Run no plugin's code, and no attack on GitHub.
 - Report what is exploitable, with the path and the exact fix. Not hardening, not style.
-- A finding goes to the main agent only, never in an issue, a commit or a comment before its fix is on `main`.
+- A finding goes to the main agent and the implementer only, never in an issue, a commit or a comment before its fix is
+  on `main`.
 
 End with one line: `green at SHA`, or the findings. A verdict holds for that sha only.

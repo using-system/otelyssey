@@ -82,18 +82,46 @@ def pulls(found: list[dict], me: str, today: dt.date) -> list[str]:
     return out
 
 
-def failed_runs(runs: list[dict]) -> list[str]:
-    """The workflows whose last run that said something, on main, is a failure."""
-    last: dict[str, dict] = {}
-    for run in runs:  # the most recent first
-        if run.get("event") == "pull_request":  # a fork's branch can also be called main
-            continue
-        if run["conclusion"] in ("success", "failure", "timed_out", "startup_failure"):
-            last.setdefault(run["workflowName"], run)
+def main_runs(status: str, *more: str) -> list[dict]:
+    """By status: most runs are skipped ones, 200 of them can be an hour."""
+    fields = "workflowName,workflowDatabaseId,createdAt,databaseId,event"
+    runs = gh(
+        "run",
+        "list",
+        "--branch",
+        "main",
+        "--limit",
+        "100",
+        "--status",
+        status,
+        "--json",
+        fields,
+        *more,
+    )
+    # a fork's branch can also be called main
+    return [run for run in runs if run["event"] != "pull_request"]
+
+
+def last_success(workflow: int) -> str:
+    runs = main_runs("success", "--workflow", str(workflow))
+    return runs[0]["createdAt"] if runs else ""
+
+
+def failed_runs(today: dt.date) -> list[str]:
+    """The workflows that have not succeeded on main since their last failure."""
+    recent = ("--created", f">={today - dt.timedelta(days=SEARCH)}")
+    bad = ("failure", "timed_out", "startup_failure")
+    last: dict[int, dict] = {}
+    for run in (run for status in bad for run in main_runs(status, *recent)):
+        seen = last.setdefault(run["workflowDatabaseId"], run)
+        if run["createdAt"] > seen["createdAt"]:
+            last[run["workflowDatabaseId"]] = run
     return [
-        line(True, f"{quoted(name)} run {run['databaseId']}, {run['createdAt'][:10]}")
-        for name, run in last.items()
-        if run["conclusion"] != "success"
+        line(
+            True, f"{quoted(run['workflowName'])} run {run['databaseId']}, {run['createdAt'][:10]}"
+        )
+        for workflow, run in last.items()
+        if last_success(workflow) < run["createdAt"]
     ]
 
 
@@ -157,16 +185,12 @@ def brief(today: dt.date) -> str:
     me = gh("api", "user")["login"]
     fields = "number,title,author,updatedAt"
     opened = gh(
-        *("issue", "list", "--state", "open", "--limit", "200"),
+        *("issue", "list", "--state", "open", "--limit", "1000"),
         *("--json", f"{fields},labels,assignees"),
     )
     requests = gh(
         *("pr", "list", "--state", "open", "--limit", "100"),
         *("--json", f"{fields},statusCheckRollup"),
-    )
-    runs = gh(
-        *("run", "list", "--branch", "main", "--limit", "200"),
-        *("--json", "workflowName,conclusion,createdAt,databaseId,event"),
     )
     upstream = gh("issue", "view", str(UPSTREAM), "--json", "body")["body"]
     journal = (ROOT / "skills" / "find-plugins" / "journal.md").read_text()
@@ -176,7 +200,7 @@ def brief(today: dt.date) -> str:
     sections = {
         "Issues": issues(opened, today),
         "Pull requests": pulls(requests, me, today),
-        "Workflows whose last run on main failed": failed_runs(runs),
+        "Workflows whose last run on main failed": failed_runs(today),
         "Outdated pins": outdated(pins(workflows)),
         "Plugins": untested(records, ROOT / "reviews"),
         "Regular work": [

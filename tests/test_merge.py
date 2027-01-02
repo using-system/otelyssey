@@ -81,8 +81,9 @@ def fake(monkeypatch, running: list[str], merges: list):
                 raise merge.Failed(outcome)
             return ""
         if args[:2] == ("run", "list"):
-            status = running.pop(0) if args[3] == "admission.yml" and running else "completed"
-            return json.dumps([{"status": status}])
+            assert args[args.index("--status") + 1] == "in_progress"
+            busy = args[3] in running[:1] and running.pop(0)
+            return json.dumps([{"event": "issues"}] if busy else [])
         if args[0] == "api":
             return "me\n"
         if args[0] == "repo":
@@ -98,11 +99,12 @@ def fake(monkeypatch, running: list[str], merges: list):
 
 def test_it_lets_an_admission_end_and_tries_again_when_main_moved(monkeypatch, capsys):
     merges = ["GraphQL: Base branch was modified. Review and try the merge again.", None]
-    calls = fake(monkeypatch, ["in_progress", "in_progress"], merges)
+    calls = fake(monkeypatch, ["admission.yml", "nightly.yml"], merges)
     assert merge.main(["5", SHA]) == 0
     out = capsys.readouterr()
     assert out.out == f"#5 merged: {'c' * 40}\n"
-    assert out.err == "waiting for admission.yml\nwaiting for main, which just moved\n"
+    said = ["admission.yml", "nightly.yml", "main, which just moved"]
+    assert out.err == "".join(f"waiting for {what}\n" for what in said)
     attempts = [c for c in calls if c[:2] == ("pr", "merge")]
     assert len(attempts) == 2
     assert all(c[c.index("--match-head-commit") + 1] == SHA for c in attempts)
@@ -113,9 +115,19 @@ def test_it_lets_an_admission_end_and_tries_again_when_main_moved(monkeypatch, c
     [("issues", "admission.yml"), ("schedule", "admission.yml"), ("pull_request", None)],
 )
 def test_a_run_from_a_pull_request_pushes_nothing(monkeypatch, event, waits):
-    run = json.dumps([{"status": "queued", "event": event}])
+    run = json.dumps([{"event": event}])
     monkeypatch.setattr(merge, "gh", lambda *args: run)
     assert merge.pushing() == waits
+
+
+def test_a_merge_whose_answer_was_lost_is_a_merge(monkeypatch, capsys):
+    calls = fake(monkeypatch, [], [])
+    answer = merge.gh
+    merged = json.dumps(pull(state="MERGED", mergeCommit={"oid": "c" * 40}))
+    monkeypatch.setattr(merge, "gh", lambda *a: merged if a[:2] == ("pr", "view") else answer(*a))
+    assert merge.main(["5", SHA]) == 0
+    assert capsys.readouterr().out == f"#5 merged: {'c' * 40}\n"
+    assert not [c for c in calls if c[:2] == ("pr", "merge")]
 
 
 def test_a_refused_merge_is_an_error(monkeypatch):
@@ -124,7 +136,7 @@ def test_a_refused_merge_is_an_error(monkeypatch):
 
 
 def test_it_gives_up_in_the_end(monkeypatch, capsys):
-    calls = fake(monkeypatch, ["queued"] * 9, [])
+    calls = fake(monkeypatch, ["admission.yml"] * 9, [])
     clock = iter(range(0, 9000, 1000))
     monkeypatch.setattr(merge.time, "monotonic", lambda: next(clock))
     assert merge.main(["5", SHA]) == 1

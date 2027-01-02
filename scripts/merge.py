@@ -64,10 +64,10 @@ def waits_for(pr: dict, sha: str, me: str) -> str | None:
 
 def pushing() -> str | None:
     for workflow in PUSHERS:
-        runs = json.loads(
-            gh("run", "list", "--workflow", workflow, "--limit", "100", "--json", "status,event")
-        )
-        if any(r["status"] != "completed" and r.get("event") != "pull_request" for r in runs):
+        # by status: a re-run keeps its first date, far down the list; a queued one pushes later
+        running = ("--status", "in_progress", "--json", "event")
+        runs = json.loads(gh("run", "list", "--workflow", workflow, *running))
+        if any(run["event"] != "pull_request" for run in runs):
             return workflow
     return None
 
@@ -85,6 +85,8 @@ def merge(number: str, sha: str, minutes: int) -> str:
     end, said = time.monotonic() + minutes * 60, None
     while True:
         pr = json.loads(gh("pr", "view", number, "--json", FIELDS))
+        if pr["state"] == "MERGED" and pr["headRefOid"] == sha:
+            break  # by an earlier call whose answer was lost
         reason = waits_for(pr, sha, me) or pushing()
         if reason is None:
             command = ["pr", "merge", number, "-R", repository, "--squash", "--delete-branch"]

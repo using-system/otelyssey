@@ -55,24 +55,24 @@ def test_the_name_of_a_check_is_one_quoted_text():
     assert line.endswith('failed: "a\' ! #2  [31m"')
 
 
-def test_only_a_workflow_that_still_fails_is_listed():
-    def run(name, conclusion):
-        created = "2027-01-20T00:00:00Z"
-        return {
-            "workflowName": name,
-            "conclusion": conclusion,
-            "databaseId": 9,
-            "createdAt": created,
-        }
+def test_a_workflow_without_a_success_since_its_last_failure_is_listed(monkeypatch):
+    def run(name, day, event="push"):
+        ids = {"workflowName": name, "workflowDatabaseId": name, "databaseId": day, "event": event}
+        return ids | {"createdAt": f"2027-01-{day}T00:00:00Z"}
 
-    runs = [run("a", "skipped"), run("a", "failure"), run("b", "success"), run("b", "failure")]
-    assert brief.failed_runs(runs) == ['! "a" run 9, 2027-01-20']
+    runs = {
+        "failure": [run("a", 17), run("b", 18), run("a", 12), run("fork", 19, "pull_request")],
+        "timed_out": [run("c", 11)],
+        "success": [run("a", 19, "pull_request"), run("a", 15), run("b", 19)],
+    }
 
+    def gh(*args):
+        found = runs.get(args[args.index("--status") + 1], [])
+        one = args[args.index("--workflow") + 1] if "--workflow" in args else None
+        return [r for r in found if one in (None, r["workflowName"])]
 
-def test_the_run_of_a_pull_request_says_nothing_of_main():
-    fork = {"workflowName": "ci", "conclusion": "failure", "event": "pull_request"}
-    push = {"workflowName": "ci", "conclusion": "success", "event": "push"}
-    assert brief.failed_runs([fork, push]) == brief.failed_runs([fork]) == []
+    monkeypatch.setattr(brief, "gh", gh)
+    assert brief.failed_runs(TODAY) == ['! "a" run 17, 2027-01-17', '! "c" run 11, 2027-01-11']
 
 
 def test_the_pins_of_our_workflows_are_found_and_compared(monkeypatch):
