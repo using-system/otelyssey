@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "otelyssey-guide",
+  "version": "1.0.0",
+  "description": "Reads your project, its languages, OpenTelemetry SDK, Collector configuration and backend, then recommends the two or three plugins of the otelyssey marketplace that fit, with the reason for each and the install command for your agent.",
+  "author": {
+    "name": "using-system",
+    "url": "https://github.com/using-system"
+  },
+  "homepage": "https://github.com/using-system/otelyssey/tree/main/plugins/otelyssey-guide",
+  "repository": "https://github.com/using-system/otelyssey",
+  "license": "MIT",
+  "keywords": [
+    "opentelemetry",
+    "otel",
+    "observability",
+    "instrumentation",
+    "collector",
+    "marketplace",
+    "recommendation"
+  ]
+}
