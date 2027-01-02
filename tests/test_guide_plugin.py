@@ -46,7 +46,9 @@ def test_the_plugin_is_one_skill_and_nothing_that_runs():
 
 
 def test_the_skill_is_loadable():
-    head = re.match(r"---\nname: (.+)\ndescription: (.+)\n---\n", SKILL.read_text())
+    head = re.match(
+        r"---\nname: (.+)\ndescription: (.+)\n(disallowed-tools: .+\n)---\n", SKILL.read_text()
+    )
     assert head and head[1] == SKILL.parent.name
     assert len(head[2]) <= 1024  # what the hosts keep of a description
 
@@ -69,47 +71,102 @@ def test_the_fallback_lists_every_plugin(tmp_path):
     assert [json.loads(line)["name"] for line in lines] == [p["name"] for p in catalogue["plugins"]]
 
 
-CONFIGURATION = """\
-receivers:
-  otlp:
+@pytest.mark.skipif(shutil.which("jq") is None, reason="needs jq")
+def test_the_site_filters_read_its_catalogue(tmp_path):
+    review = {"of_listed_version": True, "best_for": "b", "score_without": 3, "score_with": 7}
+    plugin = {
+        "name": "one",
+        "categories": ["backend"],
+        "needs": [],
+        "hooks": "none",
+        "hooks_detail": "No hooks",
+        "publisher_text": {"author": "a", "description": "d", "keywords": []},
+        "skill_list": [{"name": "s", "description": "d", "compatibility": "Python"}],
+        "install": {"codex": {"label": "Codex CLI", "steps": []}},
+        "review": review,
+    }
+    (tmp_path / "api.json").write_text(json.dumps({"plugins": [plugin]}))
+    listing, steps = (c.split(" | ", 1)[1] for c in COMMANDS if c.startswith(f"curl -fsSL {SITE}"))
+    out = json.loads(run(f"{listing} < api.json", tmp_path))
+    assert (out["author"], out["review"]["score_with"]) == ("a", 7)
+    steps = steps.replace("<name>", "one").replace("<agent>", "codex")
+    kept = json.loads(run(f"{steps} < api.json", tmp_path))
+    assert kept["install"]["label"] == "Codex CLI" and kept["review"] == review
+    assert kept["skill_list"] == plugin["skill_list"]
+
+
+CONFIGURATION = {
+    "collector.yaml": """\
 exporters:
   otlp/a:
     endpoint: tempo:4317
     headers:
       authorization: "Basic hidden"
+      token: >-
+        glc_hidden==
   otlp/b:
     endpoint: "https://hidden@host.example/v1"
   otlp/c:
     endpoint: https://user:hidden@host.example:4317
   otlp/d:
-    endpoint: "https://otlp.vendor.example/v1/hidden"
+    endpoint: 'https://otlp.vendor.example/v1/hidden'
     headers: {x-team: hidden}
-    api_key: hidden
+  otlp/e:
+    endpoint: hidden
+    tls:
+      key_pem: |
+        -----BEGIN PRIVATE KEY-----
+        hidden=
 service:
   pipelines:
-    traces:
-      receivers: [otlp]
-      exporters: [otlp/a, otlp/b]
+    traces: {receivers: [otlp], exporters: [otlp/a, otlp/b]}
+""",
+    "deploy/compose.yml": """\
 services:
   tempo:
     image: grafana/tempo:2.6.1
     environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=https://api.backend.example/hidden
       - OTEL_EXPORTER_OTLP_HEADERS=x-team=hidden
-"""
+""",
+    "k8s.yaml": """\
+env:
+  - name: BACKEND
+    value: https://tenant.cloud.example
+  - name: JWT
+    value: hidden.hidden.hidden
+""",
+    "Chart.yaml": "repository: https://bot:hidden@charts.example\n",
+    "application.properties": """\
+otel.exporter.otlp.headers=api-key=hidden
+management.otlp.tracing.endpoint=https://spring.example/v1
+""",
+    ".env.yaml": "endpoint: hidden.example:4317\n",
+}
 
 
-def test_the_configuration_search_prints_no_value(tmp_path):
-    (tmp_path / "collector.yaml").write_text(CONFIGURATION)
-    out = run(command("grep ").replace("<file>", "collector.yaml"), tmp_path)
-    assert "hidden" not in out
+def test_the_configuration_search_prints_no_secret(tmp_path):
+    subprocess.run(["git", "init", "-q", tmp_path], check=True)
+    for name, text in CONFIGURATION.items():
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(text)
+    out = run(command("git grep -noE"), tmp_path)
+    assert "hidden" not in out and "user" not in out and "bot" not in out
     for seen in (
         "endpoint: tempo:4317",
         "https://otlp.vendor.example/",
         "exporters: [otlp/a, otlp/b]",
         "image: grafana/tempo:2.6.1",
-        "OTEL_EXPORTER_OTLP_HEADERS=",
+        "ENDPOINT=https://api.backend.example/",
+        "value: https://tenant.cloud.example",
+        "endpoint=https://spring.example/",
     ):
         assert seen in out
+
+
+def test_no_command_takes_a_file_name():
+    # the project's author chose it: in a shell it could be a command of its own
+    assert not [c for c in COMMANDS if "<file" in c]
 
 
 def test_the_telemetry_search_prints_names_and_leaves_env_files_closed(tmp_path):
@@ -120,7 +177,7 @@ def test_the_telemetry_search_prints_names_and_leaves_env_files_closed(tmp_path)
         'import "@opentelemetry/sdk-node";\nconst HONEYCOMB_API_KEY = "hidden";\n'
     )
     (tmp_path / "app" / "app.csproj").write_text('<X Include="OpenTelemetry.Api" />\n')
-    out = run(command("git grep "), tmp_path)
+    out = run(command("git grep -IohE"), tmp_path)
     assert "hidden" not in out and "OTEL_ONLY_IN_ENV" not in out
     for seen in ("@opentelemetry/sdk-node", "HONEYCOMB_API_KEY", "OpenTelemetry.Api"):
         assert seen in out
