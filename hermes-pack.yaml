@@ -50,6 +50,9 @@ plugins:
   - repo: BastiDood/skills
     subdir: "plugins/observability"
     ref: "a7a73ba335947e9318fe34a736bafd49f2eb3243"
+  - repo: ririnto/sinon
+    subdir: "plugins/observability-assets"
+    ref: "8272254c6311700b7e3e4d9fdccb86e49c92b6e8"
   - repo: evrentan/observe-lens
     ref: "888ba18bf68f85247218d347e705b74fea29a636"
   - repo: using-system/oddyssey

@@ -693,6 +693,25 @@
       "homepage": "https://github.com/BastiDood/skills#observability"
     },
     {
+      "name": "observability-assets",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ririnto/sinon.git",
+        "path": "plugins/observability-assets",
+        "ref": "main",
+        "sha": "8272254c6311700b7e3e4d9fdccb86e49c92b6e8"
+      },
+      "strict": true,
+      "description": "Prometheus and Grafana plugin with practical skills for alert-rule design, recording-rule support, promtool validation, dashboard JSON authoring, and Grafana mixin workflows for version-controlled observability assets.",
+      "version": "2027.1.1-1",
+      "category": "backend",
+      "keywords": [],
+      "license": "MIT",
+      "author": {
+        "name": "ririnto"
+      }
+    },
+    {
       "name": "observe-lens",
       "source": {
         "source": "url",
