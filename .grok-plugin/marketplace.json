@@ -402,6 +402,34 @@
       "homepage": "https://www.honeybadger.io"
     },
     {
+      "name": "impact-sdk-setup",
+      "description": "Connect your app to Impact AI with Codex. Set up supported model and tool tracing, preserve existing telemetry, and verify your first Trace.",
+      "version": "0.1.0-rc.7",
+      "keywords": [
+        "telemetry",
+        "opentelemetry",
+        "sdk",
+        "instrumentation"
+      ],
+      "author": {
+        "name": "Impact AI",
+        "url": "https://impact.ai"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Impact-AI/foundry-agents.git",
+        "path": "./plugins/impact-sdk-setup",
+        "ref": "v0.1.0",
+        "sha": "6f38fd2dabcda48dafb135d221aef34e12944d4b"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Instrumentation",
+      "homepage": "https://docs.impact.ai/quickstart"
+    },
+    {
       "name": "langwatch",
       "description": "Records which repository and branch each coding-agent session worked in, and teaches the agent to read its own traces back from LangWatch.",
       "version": "1.4.0",
