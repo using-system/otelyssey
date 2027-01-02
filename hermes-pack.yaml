@@ -48,6 +48,8 @@ plugins:
   - repo: SigNoz/agent-skills
     subdir: "plugins/signoz"
     ref: "b906e72a754c987167f3d5d2f0b1928617816c7e"
+  - repo: GoogleCloudPlatform/sre-plugin
+    ref: "1af0c19efd6854e3d818633b1d42830c4a6455bf"
   - repo: amiable-dev/skills-telemetry
     ref: "c33a407d7ce6d3e686718ccc5a5df5f269f0b9d5"
   - repo: SumoLogic/sumologic-ai-plugins

@@ -558,6 +558,25 @@
       "homepage": "https://signoz.io"
     },
     {
+      "name": "sre",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/GoogleCloudPlatform/sre-plugin.git",
+        "ref": "0.1.25",
+        "sha": "1af0c19efd6854e3d818633b1d42830c4a6455bf"
+      },
+      "strict": true,
+      "description": "🐉 SRE plugin for AI agents: incident investigation, SLO management, cloud monitoring, and log auditing.",
+      "version": "0.1.25",
+      "category": "backend",
+      "keywords": [],
+      "license": "Apache-2.0",
+      "author": {
+        "name": "Google Cloud Platform"
+      },
+      "homepage": "https://github.com/GoogleCloudPlatform/sre-plugin#readme"
+    },
+    {
       "name": "stdtel",
       "source": {
         "source": "url",
