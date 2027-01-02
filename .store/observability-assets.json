@@ -1,0 +1,29 @@
+{
+  "name": "observability-assets",
+  "description": "Prometheus and Grafana plugin with practical skills for alert-rule design, recording-rule support, promtool validation, dashboard JSON authoring, and Grafana mixin workflows for version-controlled observability assets.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "ririnto/sinon",
+  "path": "plugins/observability-assets",
+  "ref": "main",
+  "sha": "8272254c6311700b7e3e4d9fdccb86e49c92b6e8",
+  "version": "2027.1.1-1",
+  "author": {
+    "name": "ririnto"
+  },
+  "license": "MIT",
+  "homepage": "",
+  "keywords": [],
+  "skills": true,
+  "mcp": {},
+  "hooks": null,
+  "submitted_in": 313,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T18:34:14Z"
+  }
+}
