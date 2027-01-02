@@ -29,7 +29,8 @@ VS Code, Kiro, OpenClaw and Mistral Vibe.
 
 Install the guide, [otelyssey-guide](marketplace/otelyssey-guide/README.md),
 then ask your agent *"Which observability plugins fit this project?"*. It
-reads your project and names the two or three that fit, or none.
+reads your project and names the plugins that fit, two or three at most, or
+none.
 
 ## Submit a plugin
 

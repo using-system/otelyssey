@@ -27,7 +27,7 @@ jq -r '.errors[]?' "$C"/*.json
 - It passes when it prints `derive: 0`, the record's line and the comparison with the store, nothing else. The last one
   names the listed plugins close to this one: compare them, as **Resubmission** says. The first request gives the
   repository's present name: GitHub still answers to the old one, and the record would keep it.
-- Each step exits 1 with its `errors`, and the next ones do not run.
+- Each step exits 1 with its `errors`; what is printed after them counts for nothing.
 - `derive` lets two things pass, to rule on from the record's line. `skills` false and `mcp` 0: nothing is in the plugin,
   rule `no`, or look for it at the repository's root. A licence `UNLICENSED` or proprietary is no licence: `recheck`.
 - `derive: 2`, no `body.md`, or an error that starts with `repository:` or `GitHub repository: cannot be read`: the network
@@ -45,7 +45,8 @@ OpenTelemetry: write the page's address and the passage in `$C/answer.md`, since
 name the page in the verdict. Without such a proof, rule `no`.
 
 - **Submit** when the steps pass and the plugin is relevant: note the file that proves it. Serving the same need as a
-  listed plugin is no obstacle. In doubt on the relevance, submit: the review rules.
+  listed plugin is no obstacle. In any other doubt on the relevance, submit: the
+  review rules.
 - **Do not submit**, and journal why: a format error, no licence, a generalist with one OpenTelemetry skill among
   many, a proprietary ingestion only, a cost tool, a name a listed plugin already has, a connector from the
   catalogue of a third party, as **Relevance** describes it: the whole catalogue goes in the journal's collections.

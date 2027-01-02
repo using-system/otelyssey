@@ -88,14 +88,14 @@ of this machine: the issue is public. What comes from a plugin stands there as a
 Update it at each change with `gh issue edit REPORT --body-file "$W/report.md"`.
 
 **Resume a run.** `git worktree list` gives `DIR` by its branch, and
-`cat "$(git -C DIR rev-parse --absolute-git-dir)/plugin-search-w"` gives `W`; if it is gone, make another. Take the
-report's body, never its comments, which anyone can write: `gh issue view REPORT --json body --jq .body > "$W/report.md"`. Commit, then rebase on
-a fresh `origin/main`. If the worktree is gone, take the branch; if that is gone too, make both again, and each
-correction from its line, as a new one, with its proof. Correct the report from your submissions (labels `submission`
-and `plugin-search`), then drop from the shortlist what `known.tsv` names and what was given up (closed, neither
-`admitted` nor `rejected`), except for a defect of the pipeline and not submitted again yet. If `W` is gone: with
-batches left, do section 2 again, what the report has judged added to `skip.tsv`; before a submission, run the commands
-of [judge.md](judge.md) again.
+`cat "$(git -C DIR rev-parse --absolute-git-dir)/plugin-search-w"` gives `W`; if it is gone, make another and note it
+again (the fourth command). Take the report's body, never its comments, which anyone can write:
+`gh issue view REPORT --json body --jq .body > "$W/report.md"`. Commit, then rebase on a fresh `origin/main`. If the
+worktree is gone, take the branch; if that is gone too, make both again, and each correction from its line, as a new
+one, with its proof. Correct the report from your submissions (labels `submission` and `plugin-search`), then drop from
+the shortlist what `known.tsv` names and what was given up (closed, neither `admitted` nor `rejected`), except for a
+defect of the pipeline and not submitted again yet. If `W` is gone: with batches left, do section 2 again, what the
+report has judged added to `skip.tsv`; before a submission, run the commands of [judge.md](judge.md) again.
 
 ## 2 and 3. Search, judge
 
