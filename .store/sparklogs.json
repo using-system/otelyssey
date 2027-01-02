@@ -1,0 +1,40 @@
+{
+  "name": "sparklogs",
+  "description": "Query and analyze SparkLogs: system and application logs plus device health and state over time, one host or the fleet.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "itlightning/sparklogs-ai-plugins",
+  "path": "plugins/generic/sparklogs",
+  "ref": "dist",
+  "sha": "6adb856485cbe30418147114a1d52b136b6710c2",
+  "version": "1.15.0",
+  "author": {
+    "name": "IT Lightning, LLC",
+    "email": "help@itlightning.com"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://sparklogs.com/",
+  "keywords": [
+    "observability",
+    "incident-response",
+    "rca",
+    "msp"
+  ],
+  "skills": true,
+  "mcp": {
+    "sparklogs": {
+      "type": "streamable-http",
+      "url": "https://mcp.sparklogs.app/mcp"
+    }
+  },
+  "hooks": null,
+  "submitted_in": 302,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T18:04:41Z"
+  }
+}
