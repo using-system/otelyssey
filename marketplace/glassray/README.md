@@ -11,7 +11,6 @@ Set up tracing, investigate traces, create and calibrate Glassray evaluators, te
 - MCP setup: access to `app.glassray.ai`, which may ask you to sign in
 - Keywords: none
 - Homepage: <https://glassray.ai>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T16:20:03Z)
 
 ## Install
 

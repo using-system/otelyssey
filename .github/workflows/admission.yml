@@ -67,7 +67,7 @@ jobs:
           stated=$(jq -r '[.[][] | select((.body | startswith("<!-- otelyssey-intake -->")) and .user.login == "otelyssey-bot[bot]")] | last | .updated_at' work/comments.json)
           run=$(grep -oE "gh-aw-agentic-workflow:.* run: https://github\.com/${GITHUB_REPOSITORY}/actions/runs/[0-9]+" work/ruling.md | tail -1 | grep -oE '[0-9]+$') || { echo "::error::the ruling on #${ISSUE} does not name its run"; exit 1; }
           began=$(GH_TOKEN="$RUNS_TOKEN" gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run}" --jq .created_at) || { echo "::error::the review's run ${run} cannot be read"; exit 1; }
-          record=$(python3 -m scripts.admission --comment-file work/comment.md --ruling-file work/ruling.md --stated "$stated" --began "$began" --issue "$ISSUE" --root work) || { echo "::error::no record: ${record:-see above}"; exit 1; }
+          record=$(GH_TOKEN="$RUNS_TOKEN" python3 -m scripts.admission --comment-file work/comment.md --ruling-file work/ruling.md --stated "$stated" --began "$began" --issue "$ISSUE" --root work) || { echo "::error::no record: ${record:-see above}"; exit 1; }
           cp "$record" "$RUNNER_TEMP/record.json"
           python3 - <<'PY'
           import json, os
@@ -112,6 +112,20 @@ jobs:
         run: |
           out=$(python3 -m scripts.validate --repository "$REPOSITORY" --ref "$SHA" --path "$PLUGIN_PATH" --name "$NAME" --version "$VERSION" --workdir work/validate) || { printf '%s\n' "$out"; echo "::error::$NAME does not validate at $SHA"; exit 1; }
           printf '%s\n' "$out"
+      - name: What its skills say, for its page
+        # from the checkout just validated; what fails here is left to the nightly
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts import skills, store
+          file = Path(os.environ["RUNNER_TEMP"], "record.json")
+          record = json.loads(file.read_text())
+          record["skill_list"] = skills.read(Path("work/validate/checkout"), record["path"])
+          assert not store.validate_record(record)
+          file.write_text(store.canonical(record))
+          PY
       - name: Clean the workspace
         # the plugin checkout sits next to no token-bearing step and never reaches git add -A
         run: rm -rf work

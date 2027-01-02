@@ -5,6 +5,7 @@ facts. The candidate block is an HTML comment for this script, read through the 
 agents can see it and never rule on it.
 The one value the review contributes is the categories, an ordered list from an enum read from
 that line.
+The repository's counts come from the GitHub API, when it answers: never a reason to refuse.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from scripts import report, store
+from scripts import report, stats, store
 
 BLOCK_END = " -->"
 # the documented shape, tolerant of CRLF: the facts the intake states (report.facts), then the
@@ -122,10 +123,16 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"the ruling is not on this record, {report.facts(record)}")
         if record.get("hooks") and not hooks_accepted(ruling, record["sha"]):
             raise ValueError("the ruling does not accept the plugin's hooks")
-        path = store.write_record(Path(args.root), record)
+        root = Path(args.root)
+        path = store.write_record(root, record)
     except (KeyError, ValueError) as error:
         print(error)
         return 1
+    try:
+        counts = stats.counts(stats.fetch_raw(record["repository"], stats.token_from_env()))
+        store.write_record(root, {**record, "stats": {**record["stats"], **counts}})
+    except Exception as error:
+        print(f"{record['repository']}: counts left to the nightly ({error})", file=sys.stderr)
     print(path)
     return 0
 

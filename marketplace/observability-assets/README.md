@@ -8,7 +8,6 @@ Prometheus and Grafana plugin with practical skills for alert-rule design, recor
 - Author: ririnto
 - License: MIT
 - Keywords: none
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T18:34:14Z)
 
 ## Install
 

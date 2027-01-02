@@ -779,3 +779,12 @@ def test_a_page_names_ten_skills_at_most():
 def test_nothing_is_said_of_skills_not_read_or_absent():
     plain = {k: v for k, v in records()["oddyssey"].items() if k != "skill_list"}
     assert build.skills_line(plain) == build.skills_line(with_skills()) == ""
+
+
+def test_the_page_shows_no_count_when_all_are_zero():
+    record = records()["oddyssey"]
+    stats = {**record["stats"], "stars": 0, "forks": 0, "watchers": 0}
+    page = build.plugin_page({**record, "stats": stats})
+    assert "Stars" not in page and "refreshed" not in page and "\n\n## Install" in page
+    page = build.plugin_page({**record, "stats": {**stats, "forks": 2}})
+    assert "\n- Stars 0, forks 2, watchers 0 (refreshed " in page

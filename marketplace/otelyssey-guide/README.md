@@ -9,7 +9,6 @@ Reads your project, its languages, OpenTelemetry SDK, Collector configuration an
 - License: MIT
 - Keywords: `opentelemetry`, `otel`, `observability`, `instrumentation`, `collector`, `marketplace`, `recommendation`
 - Homepage: <https://github.com/using-system/otelyssey/tree/main/plugins/otelyssey-guide>
-- Stars 0, forks 0, watchers 0 (refreshed 2027-01-02T18:24:12Z)
 
 ## Install
 

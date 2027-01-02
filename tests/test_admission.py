@@ -3,8 +3,18 @@ from pathlib import Path
 
 import pytest
 
-from scripts import admission, report, store
+from scripts import admission, report, stats, store
 from tests.test_report import CANDIDATE, DERIVED, RECORD, SMOKE, VALIDATION
+
+RAW = {"stargazers_count": 193, "forks_count": 1, "subscribers_count": 4}
+
+
+@pytest.fixture(autouse=True)
+def asked(monkeypatch) -> list[str]:
+    """The repositories whose counts were asked; no test goes to the network."""
+    asked: list[str] = []
+    monkeypatch.setattr(stats, "fetch_raw", lambda name, token: asked.append(name) or RAW)
+    return asked
 
 
 def intake_comment() -> str:
@@ -148,7 +158,7 @@ def main_args(
     ]
 
 
-def test_main_writes_the_canonical_record_and_prints_its_path(tmp_path: Path, capsys):
+def test_main_writes_the_canonical_record_and_prints_its_path(tmp_path: Path, capsys, asked):
     code = admission.main(
         main_args(tmp_path, "7", ruling=RULING.replace("`backend`", "`observability`, `backend`"))
     )
@@ -160,7 +170,26 @@ def test_main_writes_the_canonical_record_and_prints_its_path(tmp_path: Path, ca
     # the ruled categories, end to end
     assert record["categories"] == ["observability", "backend"]
     assert store.DATE_RE.match(record["admitted_at"])
-    assert store.STAMP_RE.match(record["stats"]["refreshed_at"])
+    assert store.STAMP_RE.match(record["stats"].pop("refreshed_at"))
+    assert record["stats"] == {"stars": 193, "forks": 1, "watchers": 4}
+    assert asked == ["contoso/my-otel-plugin"]
+
+
+@pytest.mark.parametrize("raw", [OSError("no answer"), {}, {**RAW, "forks_count": -1}, []])
+def test_counts_that_cannot_be_read_never_stop_an_admission(tmp_path, capsys, monkeypatch, raw):
+    def fetch_raw(name, token):
+        if isinstance(raw, Exception):
+            raise raw
+        return raw
+
+    monkeypatch.setattr(stats, "fetch_raw", fetch_raw)
+    assert admission.main(main_args(tmp_path, "7")) == 0
+    path = tmp_path / ".store" / "my-otel-plugin.json"
+    out, err = capsys.readouterr()
+    assert out.strip() == str(path) and "left to the nightly" in err
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert [record["stats"][key] for key in stats.COUNTS] == [0, 0, 0]
+    assert store.validate_record(record) == []
 
 
 def test_main_fails_the_check_on_a_wrong_issue(tmp_path: Path, capsys):
@@ -230,11 +259,11 @@ def test_a_block_that_is_not_a_json_object_is_refused():
         admission.candidate_from_comment(f"{report.CANDIDATE_MARK}[1] -->")
 
 
-def test_main_fails_the_check_on_a_candidate_the_store_refuses(tmp_path: Path, capsys):
+def test_main_fails_the_check_on_a_candidate_the_store_refuses(tmp_path: Path, capsys, asked):
     body = intake_comment().replace('"license": "Apache-2.0"', '"license": ""')
     code = admission.main(main_args(tmp_path, "7", comment=body))
     assert code == 1
-    assert "license" in capsys.readouterr().out
+    assert "license" in capsys.readouterr().out and asked == []
     assert not (tmp_path / ".store").exists()
 
 

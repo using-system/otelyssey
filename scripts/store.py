@@ -58,7 +58,7 @@ FIELDS = (
 # codex: present only when Codex does not read the release's schema: the last release it reads,
 # which its catalog pins, or null when the store never had one
 # hooks: absent until the pipeline looked for them in the release, null when it has none
-# skill_list: absent until the pipeline read them, which is never at the admission
+# skill_list: absent until the pipeline read them, at the admission or the night after
 OPTIONAL = ("codex", "skill_list", "hooks")
 # how many of each, and how long: past it, what runs by itself is too much to show
 HOOK_LIMITS = {"locations": (100, 300), "events": (100, 64)}

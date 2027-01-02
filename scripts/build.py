@@ -320,6 +320,17 @@ def skills_line(record: dict) -> str:
     return f"- Skills: {', '.join(names)}\n" if names else ""
 
 
+def stats_line(record: dict) -> str:
+    """Nothing when every count is zero: an admission the API did not answer leaves them so."""
+    stats = record["stats"]
+    if not any(stats[key] for key in ("stars", "forks", "watchers")):
+        return ""
+    return (
+        f"- Stars {stats['stars']}, forks {stats['forks']}, watchers {stats['watchers']}"
+        f" (refreshed {stats['refreshed_at']})\n"
+    )
+
+
 def plugin_page(record: dict) -> str:
     """The urls (homepage, author url) passed the store's https rule; the free text is escaped;
     what stands in a code span (path, ref, keywords) carries no backtick, the store refuses it."""
@@ -329,8 +340,7 @@ def plugin_page(record: dict) -> str:
     author = record["author"]
     author_name = text(author["name"])
     author_text = f"[{author_name}]({author['url']})" if author.get("url") else author_name
-    homepage = f"\n- Homepage: <{record['homepage']}>" if record["homepage"] else ""
-    stats = record["stats"]
+    homepage = f"- Homepage: <{record['homepage']}>\n" if record["homepage"] else ""
     codex, on_codex = record.get("codex", {}), ""
     if codex is None:
         on_codex = ", not on Codex"
@@ -355,9 +365,9 @@ def plugin_page(record: dict) -> str:
         f"- License: {text(record['license'])}\n"
         f"{skills_line(record)}"
         f"{setup_line(record)}"
-        f"- Keywords: {keywords}{homepage}\n"
-        f"- Stars {stats['stars']}, forks {stats['forks']}, watchers {stats['watchers']}"
-        f" (refreshed {stats['refreshed_at']})\n\n"
+        f"- Keywords: {keywords}\n"
+        f"{homepage}"
+        f"{stats_line(record)}\n"
         "## Install\n\n"
         "Claude Code:\n\n"
         "```text\n"

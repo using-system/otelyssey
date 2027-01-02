@@ -164,8 +164,8 @@ is followed inside the repository's checkout only. What cannot be read is
 empty, never an error: a submission does not fail on it.
 
 It is not in the intake's comment, whose size GitHub limits and which the
-review reads: the record of an admitted plugin gets it the next night. The
-agentic workflows read the store without it.
+review reads: the admission reads it from the checkout it validates, or,
+when that fails, the nightly does. The agentic workflows read the store without it.
 
 ### Hooks
 
@@ -279,7 +279,7 @@ idempotently:
   address to set, and the environment variables the user may have to
   set: only what the record knows, and of the plugin's text only a bare
   program name, a host and a variable's name, #255), keywords,
-  statistics, the install lines for Claude Code, Copilot CLI, Codex CLI,
+  statistics (unless they are all zero), the install lines for Claude Code, Copilot CLI, Codex CLI,
   Grok Build, APM, VS Code, Hermes Agent, OpenClaw,
   Mistral Vibe, OpenCode (when the plugin has a skill or an MCP server
   OpenCode reads: stdio a `local` command, streamable-http a `remote`
@@ -364,7 +364,7 @@ cannot be told from the path: the ref is one segment (or GitHub's
    a license or an author from neither is an error the contributor
    fixes in `plugin.json`, a `needs-changes`. The comment says which
    fields the repository filled. `skills`, `mcp` and `hooks` come from
-   the validation; `skill_list` waits for the nightly (see Skills). When
+   the validation; `skill_list` is read at the admission (see Skills). When
    these rules change, `scripts/resync.py` reads the derived fields of the
    admitted records again, each at its sha, the same way: the nightly run
    by hand with its `resync` input.
@@ -461,7 +461,10 @@ definition; no shell execution of plugin content).
 
 `admission.yml` reads the intake comment through the REST API, writes
 `.store/<name>.json` from its candidate block plus the ruling's
-categories, `admitted_at` and zero `stats` (`scripts/admission.py`),
+categories, `admitted_at` and the repository's counts from the GitHub API
+(`scripts/admission.py`; zeros, which no page shows, when it does not
+answer: that never stops an admission, nor does a `skill_list` that
+cannot be read, #314),
 refuses a record the review's latest ruling is not on (the ruling's
 first line copies the name, the version, the repository, the path and
 the sha the intake states, then gives the categories, so an issue edited
@@ -520,7 +523,7 @@ admission one.
    night, which is followed the next.
    Rulings that cannot be read hold every release with hooks and touch no
    issue.
-   A record without `skill_list` (every one just admitted) or `hooks`
+   A record without `skill_list` (its admission could not read it) or `hooks`
    (one from before it existed) then gets it, read at the
    commit it is on, under the same limit; when that fails, the log says why and the next night tries again.
 3. `build.py`, then one commit by the workflow's bot on `main`,
