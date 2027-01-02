@@ -30,7 +30,7 @@ tools:
     min-integrity: none
   web-fetch:
 network:
-  allowed: [defaults, github, agent-plugins.org]
+  allowed: [defaults, github, agent-plugins.org, opentelemetry.io]
 safe-outputs:
   threat-detection:
     engine:
