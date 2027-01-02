@@ -70,6 +70,10 @@ AVATAR_SIZE = 20
 # substitutes {env:NAME} in the rest of its configuration
 OPENCODE_HOME = ".opencode-plugins"
 ENV_REF_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+# what a page prints of a server: a bare program name, and a host that every url parser reads
+# alike (no user, no backslash, ASCII)
+PROGRAM_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*\Z")
+HOST_RE = re.compile(r"^https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)(?::[0-9]+)?(?:[/?#]|\Z)")
 
 
 def source_of(record: dict) -> dict:
@@ -241,6 +245,34 @@ def text(value: str) -> str:
     return " ".join(value.split()).translate(MARKDOWN_ESCAPES)
 
 
+def setup_line(record: dict) -> str:
+    """What the record knows that the MCP servers need, one line, nothing without a server. The
+    values are the plugin's: only a bare program name, a host and a variable's name are printed,
+    the rest gets generic words. What the record does not tell, the line says with "may"."""
+    needs = []
+    for server in record["mcp"].values():
+        if server["type"] == "stdio":
+            command = server["command"]
+            if PROGRAM_RE.match(command):
+                needs.append(f"`{command}` on your machine")
+            elif command.startswith(("./", "${PLUGIN_ROOT}/")) and ".." not in command:
+                needs.append("a program of the plugin, which may need others")
+            else:
+                needs.append("a program on your machine")
+        elif not (match := HOST_RE.match(server["url"])):
+            needs.append("access to a remote server, which may ask you to sign in")
+        elif "." in (host := match[1].lower()) or host == "localhost" or host[0].isdigit():
+            needs.append(f"access to `{host}`, which may ask you to sign in")
+        else:
+            # mcp.json cannot hold an address each user sets: a placeholder, https://not-setup/mcp
+            needs.append("the address to connect to, which you set")
+    # ${NAME:-default} too, which Claude Code expands
+    names = re.findall(r"\$\{([A-Za-z_][A-Za-z0-9_]*)", json.dumps(record["mcp"]))
+    if names := [f"`{n}`" for n in dict.fromkeys(names) if n not in ("PLUGIN_ROOT", "PLUGIN_DATA")]:
+        needs.append(f"environment variables you may have to set: {', '.join(names)}")
+    return f"- MCP setup: {'; '.join(dict.fromkeys(needs))}\n" if needs else ""
+
+
 def plugin_page(record: dict) -> str:
     """The urls (homepage, author url) passed the store's https rule; the free text is escaped;
     what stands in a code span (path, ref, keywords) carries no backtick, the store refuses it."""
@@ -273,6 +305,7 @@ def plugin_page(record: dict) -> str:
         f"{on_codex}\n"
         f"- Author: {author_text}\n"
         f"- License: {text(record['license'])}\n"
+        f"{setup_line(record)}"
         f"- Keywords: {keywords}{homepage}\n"
         f"- Stars {stats['stars']}, forks {stats['forks']}, watchers {stats['watchers']}"
         f" (refreshed {stats['refreshed_at']})\n\n"

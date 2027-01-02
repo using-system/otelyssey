@@ -7,6 +7,7 @@ OpenTelemetry on Kubernetes — collector provisioning, workload auto-instrument
 - Version: 0.2.1 (`main`, commit `b293ef8cf679`)
 - Author: TalkOps
 - License: Apache-2.0
+- MCP setup: `uvx` on your machine
 - Keywords: none
 - Homepage: <https://github.com/talkops/talkops-mcp>
 - Stars 4, forks 4, watchers 1 (refreshed 2027-01-02T15:58:16Z)

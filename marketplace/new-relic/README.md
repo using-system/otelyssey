@@ -7,6 +7,7 @@ Use New Relic directly in GitHub Copilot through the hosted New Relic MCP server
 - Version: 0.3.0 (`v0.3.0`, commit `20232c0f125f`)
 - Author: [New Relic](https://newrelic.com)
 - License: Apache-2.0
+- MCP setup: access to `mcp.newrelic.com`, which may ask you to sign in
 - Keywords: `new-relic`, `observability`, `monitoring`, `apm`, `nrql`, `logs`, `traces`, `alerts`, `incidents`, `kubernetes`, `kafka`, `finops`, `mcp`
 - Homepage: <https://docs.newrelic.com/docs/agentic-ai/mcp/overview/>
 - Stars 1, forks 1, watchers 1 (refreshed 2027-01-02T15:58:16Z)

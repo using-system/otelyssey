@@ -7,6 +7,7 @@ CLI toolbox for Observability-Driven Development (ODD): coding agents observe lo
 - Version: 1.13.3 (`v1.13.3`, commit `bad606e2031e`)
 - Author: [using-system](https://github.com/using-system)
 - License: MIT
+- MCP setup: `uvx` on your machine
 - Keywords: `claude-code`, `claude-code-plugin`, `claude-skills`, `mcp`, `ai-agents`, `observability`, `opentelemetry`, `developer-tools`
 - Homepage: <https://github.com/using-system/oddyssey#readme>
 - Stars 10, forks 2, watchers 0 (refreshed 2026-12-22T10:20:59Z)
