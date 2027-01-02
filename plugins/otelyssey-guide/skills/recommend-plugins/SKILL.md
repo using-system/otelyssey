@@ -1,7 +1,7 @@
 ---
 name: recommend-plugins
 description: Recommend the observability plugins that fit the project at hand, from the otelyssey marketplace, and install the ones the user picks. Use when the user asks which plugin, skill or MCP server to add for OpenTelemetry, tracing, metrics, logs, the Collector, monitoring or an observability backend, or how their agent could help more with this project's telemetry.
-disallowed-tools: Read(**/.env*) Read(**/*.env) Read(**/*.yaml) Read(**/*.yml) Read(**/*.properties) Read(**/*.tfvars) Read(**/*.pem) Read(**/*.key) Read(**/*.conf) Read(**/*.ini) Bash(claude plugin install *) Bash(claude plugin i *) Bash(claude plugin marketplace *) Bash(claude mcp add*)
+disallowed-tools: Read(**/.env*) Read(**/*.env) Read(**/*.yaml) Read(**/*.yml) Read(**/*.properties) Read(**/*.tfvars) Read(**/*.pem) Read(**/*.key) Read(**/*.conf) Read(**/*.ini) Bash(claude plugin install *) Bash(claude plugin i *) Bash(claude plugin marketplace *) Bash(claude plugins install *) Bash(claude plugins i *) Bash(claude plugins marketplace *) Bash(claude mcp add*)
 ---
 
 # Recommend the plugins that fit this project

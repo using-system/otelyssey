@@ -50,6 +50,9 @@ def test_the_skill_is_loadable():
         r"---\nname: (.+)\ndescription: (.+)\n(disallowed-tools: .+\n)---\n", SKILL.read_text()
     )
     assert head and head[1] == SKILL.parent.name
+    for spelling in ("plugin", "plugins"):  # Claude Code takes both
+        for verb in ("install", "i", "marketplace"):
+            assert f"Bash(claude {spelling} {verb} *)" in head[3]
     assert len(head[2]) <= 1024  # what the hosts keep of a description
 
 
