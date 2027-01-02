@@ -292,7 +292,7 @@ cannot be told from the path: the ref is one segment (or GitHub's
    Grok Build (`grok plugin marketplace add`, `grok plugin install
    <name> --trust`, reading `.grok-plugin/marketplace.json` with a
    local source), each under an isolated HOME (and CODEX_HOME); the
-   install must exit 0 and list the plugin. Codex is skipped for a
+   install must exit 0 and list it as installed. Codex is skipped for a
    schema it does not read (1.1.0), a plugin its catalog then gives at
    an earlier release or not at all. No plugin code is executed
    beyond the host's install.

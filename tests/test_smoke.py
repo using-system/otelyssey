@@ -3,9 +3,51 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from scripts import smoke, validate
 
 PLUGIN = Path(__file__).parent / "fixtures" / "plugins" / "valid"
+
+# what each host's `plugin list` prints once `otel-skills` is installed from a marketplace that
+# also holds `otel` (Codex 0.180.0, Copilot CLI 1.0.129, Claude Code 2.1.352, Grok Build 1.0.122)
+LISTS = {
+    "codex": """Marketplace `otelyssey-intake`
+/work/market/.agents/plugins/marketplace.json
+
+PLUGIN                        STATUS              VERSION  SOURCE
+otel@otelyssey-intake         not installed                /work/market/otel
+otel-skills@otelyssey-intake  installed, enabled  1.0.0    /work/market/otel-skills
+""",
+    "copilot": """Built-in plugins:
+  • computer-use (v0.1.102) [disabled]
+Live Plugins (loaded from a local marketplace directory, never copied):
+  • otel-skills@otelyssey-intake (v1.0.0) (enabled)
+      from /work/market
+  • otel@otelyssey-intake (v1.0.0) (disabled)
+      from /work/market
+""",
+    "claude": """Installed plugins:
+
+  ❯ otel-skills@otelyssey-intake
+    Version: 1.0.0
+    Read from: /work/market/otel-skills
+    Scope: user
+    Status: ✔ enabled
+
+Built-in plugins:
+
+  ❯ cc-plugin-telemetry@builtin
+    Status: ✔ enabled
+
+""",
+    "grok": "  otel-skills-c7b84f0d: otel-skills [local: /work/market/otel-skills] (market)\n",
+}
+
+
+def hosts_list(args: list[str], home: Path) -> tuple[int, str]:
+    """A host where every command succeeds and `my-otel-plugin` is installed."""
+    return 0, LISTS[args[0]].replace("otel-skills", "my-otel-plugin")
 
 
 def test_ephemeral_marketplace_points_at_a_copy(tmp_path: Path):
@@ -55,7 +97,7 @@ def test_smoke_twice_on_one_workdir_is_clean(tmp_path: Path, monkeypatch):
     stale.parent.mkdir(parents=True, exist_ok=True)
     stale.write_text("from a previous run\n")
     monkeypatch.setattr(smoke.shutil, "which", lambda host: "/bin/true")
-    monkeypatch.setattr(smoke, "_run", lambda args, home: (0, "my-otel-plugin"))
+    monkeypatch.setattr(smoke, "_run", hosts_list)
     third = smoke.smoke("my-otel-plugin", PLUGIN, tmp_path)
     assert all(r["status"] == "pass" for r in third.values())
     assert not stale.exists()
@@ -68,7 +110,7 @@ def test_smoke_resolves_a_relative_workdir(tmp_path: Path, monkeypatch):
 
     def fake_run(args: list[str], home: Path) -> tuple[int, str]:
         calls.append((args, home))
-        return 0, "my-otel-plugin"
+        return hosts_list(args, home)
 
     monkeypatch.setattr(smoke, "_run", fake_run)
     smoke.smoke("my-otel-plugin", PLUGIN, Path("relative-work"))
@@ -114,7 +156,7 @@ def test_codex_adds_under_its_own_home(tmp_path: Path, monkeypatch):
     def fake_run(args: list[str], home: Path) -> tuple[int, str]:
         calls.append(args)
         assert (home / ".codex").is_dir()
-        return 0, "my-otel-plugin"
+        return hosts_list(args, home)
 
     monkeypatch.setattr(smoke, "_run", fake_run)
     market = smoke.ephemeral_marketplace(tmp_path, "my-otel-plugin", PLUGIN)
@@ -160,7 +202,7 @@ def test_codex_is_skipped_for_a_manifest_it_does_not_read(tmp_path: Path, monkey
     manifest["$schema"] = validate.SCHEMA_1_1_URL
     (src / "plugin.json").write_text(json.dumps(manifest))
     monkeypatch.setattr(smoke.shutil, "which", lambda host: "/bin/true")
-    monkeypatch.setattr(smoke, "_run", lambda args, home: (0, "my-otel-plugin"))
+    monkeypatch.setattr(smoke, "_run", hosts_list)
     result = smoke.smoke("my-otel-plugin", src, tmp_path / "wd")
     assert {h: r["status"] for h, r in result.items()} == {
         "copilot": "pass",
@@ -168,3 +210,19 @@ def test_codex_is_skipped_for_a_manifest_it_does_not_read(tmp_path: Path, monkey
         "codex": "skipped",
         "grok": "pass",
     }
+
+
+@pytest.mark.parametrize("host", smoke.HOSTS)
+def test_an_install_passes_only_when_the_list_shows_it_installed(host: str, tmp_path, monkeypatch):
+    monkeypatch.setattr(smoke.shutil, "which", lambda host: "/bin/true")
+    monkeypatch.setattr(smoke, "_run", lambda args, home: (0, LISTS[args[0]]))
+
+    def status(name: str) -> str:
+        return smoke.install(host, tmp_path, name, tmp_path / "home")[0]
+
+    assert status("otel-skills") == "pass"
+    # listed by Codex and Copilot CLI without being installed, and the start of another's name
+    assert status("otel") == "fail"
+    # the end of another's name, and words the lists print around the plugins
+    for name in ("skills", "telemetry", "market", "installed", "enabled", "otelyssey-intake"):
+        assert status(name) == "fail", name

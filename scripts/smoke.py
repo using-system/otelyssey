@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,14 @@ from scripts import validate
 
 HOSTS = ("copilot", "claude", "codex", "grok")
 MARKETPLACE = "otelyssey-intake"
+# the line of `plugin list` that shows a plugin installed: Codex (`not installed`) and Copilot CLI
+# (`(disabled)`) also list the marketplace's other plugins
+INSTALLED = {
+    "copilot": r"^\W*{name}@{marketplace} .*\(enabled\)$",
+    "claude": r"^\W*{name}@{marketplace}$",
+    "codex": r"^{name}@{marketplace} +installed\b",
+    "grok": r"^ *\S+: {name} \[",
+}
 
 
 def install_args(host: str, name: str) -> list[str]:
@@ -25,6 +34,12 @@ def install_args(host: str, name: str) -> list[str]:
     if host == "grok":
         return [host, "plugin", "install", name, "--trust"]
     return [host, "plugin", "install", f"{name}@{MARKETPLACE}"]
+
+
+def installed(host: str, name: str, listed: str) -> bool:
+    """Whether the host's `plugin list` shows this plugin, by its whole name, as installed."""
+    line = INSTALLED[host].format(name=re.escape(name), marketplace=MARKETPLACE)
+    return re.search(line, listed, re.MULTILINE) is not None
 
 
 def ephemeral_marketplace(workdir: Path, name: str, plugin_dir: Path) -> Path:
@@ -99,8 +114,8 @@ def install(host: str, marketplace_dir: Path, name: str, home: Path) -> tuple[st
     if code != 0:
         return "fail", f"plugin {args[2]} exited {code}\n{out}"
     code, listed = _run([host, "plugin", "list"], home)
-    if code != 0 or name not in listed:
-        return "fail", f"plugin list does not carry {name}\n{listed}"
+    if code != 0 or not installed(host, name, listed):
+        return "fail", f"plugin list does not show {name} installed\n{listed}"
     return "pass", f"{host}: installed and listed {name}"
 
 
