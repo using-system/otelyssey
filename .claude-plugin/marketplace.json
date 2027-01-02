@@ -306,6 +306,40 @@
       }
     },
     {
+      "name": "honeybadger",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/honeybadger-io/skills.git",
+        "ref": "v0.5.0",
+        "sha": "b53e91320667550fa2ce8656429d93967ccb4509"
+      },
+      "strict": true,
+      "description": "Set up Honeybadger, debug errors, investigate incidents from logs, build dashboards, create alarms, monitor cron jobs, and decide what to log, with live account access via the Honeybadger MCP server.",
+      "version": "0.5.0",
+      "category": "backend",
+      "keywords": [
+        "error-tracking",
+        "debugging",
+        "monitoring",
+        "observability",
+        "logging",
+        "alarms",
+        "honeybadger"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Honeybadger Industries LLC",
+        "url": "https://www.honeybadger.io"
+      },
+      "homepage": "https://www.honeybadger.io",
+      "mcpServers": {
+        "honeybadger": {
+          "type": "streamable-http",
+          "url": "https://mcp.honeybadger.io/mcp"
+        }
+      }
+    },
+    {
       "name": "langwatch",
       "source": {
         "source": "url",
