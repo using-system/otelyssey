@@ -86,6 +86,9 @@ plugins:
   - repo: talkops-ai/talkops-mcp
     subdir: "src/tempo-mcp-server"
     ref: "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
+  - repo: InteractionLabs/traversal-plugins
+    subdir: "plugins/codex"
+    ref: "9980649e14f351943c2d0639e7faec43e455d752"
   - repo: TrogonStack/agentskills
     subdir: "plugins/trogonstack-datadog"
     ref: "8a6be53417e3f6b472e0919fa922a4514810c29a"

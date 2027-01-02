@@ -991,6 +991,32 @@
       "homepage": "https://talkops.ai/docs/category/integrations--mcp-servers"
     },
     {
+      "name": "traversal",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/InteractionLabs/traversal-plugins.git",
+        "path": "plugins/codex",
+        "ref": "v0.1.2",
+        "sha": "9980649e14f351943c2d0639e7faec43e455d752"
+      },
+      "strict": true,
+      "description": "Investigate production incidents with Traversal's AI root cause analysis from Codex.",
+      "version": "0.1.0",
+      "category": "backend",
+      "keywords": [
+        "incident-response",
+        "root-cause-analysis",
+        "observability",
+        "sre"
+      ],
+      "license": "Apache-2.0",
+      "author": {
+        "name": "Traversal",
+        "email": "support@traversal.com"
+      },
+      "homepage": "https://docs.traversal.com/using-traversal/mcp"
+    },
+    {
       "name": "trogonstack-datadog",
       "source": {
         "source": "url",

@@ -1011,6 +1011,34 @@
       "homepage": "https://talkops.ai/docs/category/integrations--mcp-servers"
     },
     {
+      "name": "traversal",
+      "description": "Investigate production incidents with Traversal's AI root cause analysis from Codex.",
+      "version": "0.1.0",
+      "keywords": [
+        "incident-response",
+        "root-cause-analysis",
+        "observability",
+        "sre"
+      ],
+      "author": {
+        "name": "Traversal",
+        "email": "support@traversal.com"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/InteractionLabs/traversal-plugins.git",
+        "path": "./plugins/codex",
+        "ref": "v0.1.2",
+        "sha": "9980649e14f351943c2d0639e7faec43e455d752"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://docs.traversal.com/using-traversal/mcp"
+    },
+    {
       "name": "trogonstack-datadog",
       "description": "Datadog observability skills for designing, redesigning, and auditing dashboards with proper widget selection, layout patterns, template variables, and operational readiness validation using the pup CLI, and for checking metrics against Datadog's no-cost metrics before creating custom ones",
       "version": "0.5.0",
