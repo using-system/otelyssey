@@ -100,7 +100,9 @@ def render(
         else:
             for host, r in smoke.items():
                 lines.append(f"**Install on {host}**: {r['status']}")
-                if r["status"] != "pass":
+                if r["status"] == "skipped":
+                    lines[-1] += f" ({r['output']})"
+                elif r["status"] != "pass":
                     lines += ["", "```text", r["output"].strip(), "```", ""]
             statuses = {r["status"] for r in smoke.values()}
             if "fail" in statuses:

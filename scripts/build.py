@@ -99,8 +99,18 @@ def codex_source_of(record: dict) -> dict:
     return {"source": "url", "url": url, "ref": record["ref"], "sha": record["sha"]}
 
 
+def codex_records(records: dict[str, dict]) -> dict[str, dict]:
+    """The records as Codex can install them: the release its `codex` pin names, when the
+    current one declares a schema it does not read; left out when there is none."""
+    return {
+        name: {**record, **record.get("codex", {})}
+        for name, record in records.items()
+        if record.get("codex", {}) is not None
+    }
+
+
 def codex_marketplace_json(records: dict[str, dict]) -> dict:
-    """The catalog `codex plugin marketplace add` reads at .agents/plugins/marketplace.json."""
+    """The catalog in Codex's shape, which Grok Build reads too."""
     plugins = []
     for name in sorted(records):
         record = records[name]
@@ -207,12 +217,25 @@ def plugin_page(record: dict) -> str:
     author_text = f"[{author_name}]({author['url']})" if author.get("url") else author_name
     homepage = f"\n- Homepage: <{record['homepage']}>" if record["homepage"] else ""
     stats = record["stats"]
+    codex, on_codex = record.get("codex", {}), ""
+    if codex is None:
+        on_codex = ", not on Codex"
+    elif codex:
+        on_codex = f", {text(codex['version'])} on Codex"
+    codex_lines = (
+        "Codex CLI:\n\n"
+        "```text\n"
+        f"codex plugin marketplace add {MARKETPLACE_REPO}\n"
+        f"codex plugin add {record['name']}@{MARKETPLACE_NAME}\n"
+        "```\n\n"
+    )
     return (
         f"# {record['name']}\n\n"
         f"{text(record['description'])}\n\n"
         f"- Repository: [{record['repository']}]({repo_url}), the plugin at {where} it\n"
         f"- Categories: {', '.join(f'`{c}`' for c in record['categories'])}\n"
-        f"- Version: {text(record['version'])} (`{record['ref']}`, commit `{record['sha'][:12]}`)\n"
+        f"- Version: {text(record['version'])} (`{record['ref']}`, commit `{record['sha'][:12]}`)"
+        f"{on_codex}\n"
         f"- Author: {author_text}\n"
         f"- License: {text(record['license'])}\n"
         f"- Keywords: {keywords}{homepage}\n"
@@ -228,13 +251,7 @@ def plugin_page(record: dict) -> str:
         "```text\n"
         f"copilot plugin marketplace add {MARKETPLACE_REPO}\n"
         f"copilot plugin install {record['name']}@{MARKETPLACE_NAME}\n"
-        "```\n\n"
-        "Codex CLI:\n\n"
-        "```text\n"
-        f"codex plugin marketplace add {MARKETPLACE_REPO}\n"
-        f"codex plugin add {record['name']}@{MARKETPLACE_NAME}\n"
-        "```\n\n"
-        "Grok Build:\n\n"
+        "```\n\n" + ("" if codex is None else codex_lines) + "Grok Build:\n\n"
         "```text\n"
         f"grok plugin marketplace add {MARKETPLACE_REPO}\n"
         f"grok plugin install {record['name']} --trust\n"
@@ -427,16 +444,17 @@ def build(root: Path, check: bool) -> list[str]:
     records = store.load_store(root)
     readme = (root / "README.md").read_text(encoding="utf-8")
     manifest = render_json(marketplace_json(records))
-    codex = render_json(codex_marketplace_json(records))
+    codex = render_json(codex_marketplace_json(codex_records(records)))
+    grok = render_json(codex_marketplace_json(records))
     wanted = {
         # Copilot CLI looks at the root first, Claude Code and VS Code in .claude-plugin/:
-        # one content, twice; Codex reads its own catalog, with git-backed sources, and
-        # Grok Build reads the same content at its own place (the github form gives it
-        # nothing, verified on 1.0.34)
+        # one content, twice; Codex reads its own catalog, with git-backed sources and the
+        # releases it can read, and Grok Build the same shape at its own place (the github
+        # form gives it nothing, verified on 1.0.34)
         "marketplace.json": manifest,
         ".claude-plugin/marketplace.json": manifest,
         ".agents/plugins/marketplace.json": codex,
-        ".grok-plugin/marketplace.json": codex,
+        ".grok-plugin/marketplace.json": grok,
         "README.md": splice(readme, readme_list(records)),
     }
     if records:

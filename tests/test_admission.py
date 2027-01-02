@@ -96,7 +96,7 @@ def test_the_record_adds_the_admission_date_and_zero_stats():
     record = admission.admitted(
         candidate, 7, "2026-09-19", "2026-09-19T17:00:00Z", ["observability", "backend"]
     )
-    assert list(record) == list(store.FIELDS)
+    assert list(record) == [f for f in store.FIELDS if f not in store.OPTIONAL]
     # the ruled categories: the derived record carries none
     assert "categories" not in RECORD
     assert record["categories"] == ["observability", "backend"]

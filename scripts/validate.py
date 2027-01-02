@@ -1,4 +1,4 @@
-"""Validate a plugin at a commit: the manifest against the Agent Plugins schema, the layout."""
+"""Validate a plugin at a commit: the manifest against its Agent Plugins schema, the layout."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from pathlib import Path
 from scripts import gitrepo, store
 
 SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+SCHEMA_1_1_URL = "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json"
 # The 1.0.0 schema as published on 2026-09-19: $schema and name required, no other root key
 # (additionalProperties false), name's pattern, the optional string fields, author's three
 # string sub-fields, keywords a list of strings, extensions an object of objects.
@@ -27,11 +28,29 @@ ROOT_KEYS = {
     "keywords",
     "extensions",
 }
-OPTIONAL_STRINGS = ("version", "description", "homepage", "repository", "license")
+# 1.1.0, as published on 2027-01-02, adds three strings and nothing else to the manifest
+STRINGS_1_1 = ("displayName", "privacyPolicyUrl", "termsOfServiceUrl")
+SCHEMA_KEYS = {SCHEMA_URL: ROOT_KEYS, SCHEMA_1_1_URL: ROOT_KEYS | set(STRINGS_1_1)}
+# Codex refuses a manifest of these (verified on 0.155.1 and 0.180.0, openai/codex#68670)
+CODEX_UNREAD = (SCHEMA_1_1_URL,)
+OPTIONAL_STRINGS = ("version", "description", "homepage", "repository", "license", *STRINGS_1_1)
 AUTHOR_KEYS = {"name", "email", "url"}
-KNOWN_ENTRIES = {"plugin.json", "skills", "mcp.json", "README.md", "LICENSE", "CHANGELOG.md"}
+KNOWN_ENTRIES = {
+    "plugin.json",
+    "skills",
+    "mcp.json",
+    "assets",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+}
 NAMESPACE_RE = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")  # a reverse-domain extension directory
 VERSION_RE = re.compile(r"^[^\s`]+$")
+
+
+def codex_reads(manifest: dict) -> bool:
+    """Whether Codex reads the schema the manifest declares."""
+    return manifest.get("$schema") not in CODEX_UNREAD
 
 
 def check_manifest(
@@ -59,11 +78,15 @@ def check_manifest(
         return {}, [f"plugin.json: not JSON ({error})"]
     if not isinstance(manifest, dict):
         return {}, ["plugin.json: not an object"]
-    unknown = sorted(set(manifest) - ROOT_KEYS)
+    schema = manifest.get("$schema")
+    known = isinstance(schema, str) and schema in SCHEMA_KEYS
+    unknown = sorted(
+        set(manifest) - (SCHEMA_KEYS[schema] if known else set().union(*SCHEMA_KEYS.values()))
+    )
     if unknown:
         errors.append(f"plugin.json: unknown keys {', '.join(unknown)} (schema)")
-    if manifest.get("$schema") != SCHEMA_URL:
-        errors.append(f"plugin.json: $schema must be {SCHEMA_URL} (schema)")
+    if not known:
+        errors.append(f"plugin.json: $schema must be {' or '.join(SCHEMA_KEYS)} (schema)")
     name = manifest.get("name")
     if not isinstance(name, str) or not 1 <= len(name) <= 64 or not store.NAME_RE.match(name):
         errors.append("plugin.json: name does not match the Agent Plugins pattern (schema)")
@@ -108,7 +131,7 @@ def check_layout(plugin_dir: Path) -> list[str]:
     """Notes: the directories the format does not define, and a `skills/` entry without
     SKILL.md, which is not a skill and which a client skips rather than refuses the plugin for.
 
-    Known: plugin.json, skills/, mcp.json, README, LICENSE, CHANGELOG, dotfiles, and a
+    Known: plugin.json, skills/, mcp.json, assets/, README, LICENSE, CHANGELOG, dotfiles, and a
     reverse-domain directory (an extension namespace, `com.example.tool`). A plain file next
     to plugin.json is never a note: the format tolerates any file, and a plugin at its
     repository's root sits next to all of the repository's files.
@@ -131,6 +154,16 @@ def check_layout(plugin_dir: Path) -> list[str]:
             if skill.is_dir() and not (skill / "SKILL.md").is_file():
                 notes.append(f"skills/{skill.name!r}: not a skill, no SKILL.md")
     return notes
+
+
+def check_hooks(plugin_dir: Path) -> list[str]:
+    """A hooks.json at the plugin's root, which 1.1.0 makes a component: commands a client runs
+    on its own during a session. Nothing in the intake, the review or the pages shows them yet
+    (#190), so they are refused. Whatever the schema declared, Copilot CLI loads the file
+    without reading it; whatever the case, a Mac opens Hooks.json as hooks.json."""
+    if any(entry.name.casefold() == "hooks.json" for entry in plugin_dir.iterdir()):
+        return ["hooks.json: the marketplace does not take a plugin with portable hooks yet"]
+    return []
 
 
 def check_components(plugin_dir: Path) -> tuple[bool, dict, list[str]]:
@@ -206,7 +239,7 @@ def validate(
     result["manifest"] = manifest
     result["skills"] = skills
     result["mcp"] = mcp
-    result["errors"] = errors + mcp_errors
+    result["errors"] = errors + mcp_errors + check_hooks(plugin_dir)
     result["notes"] = check_layout(plugin_dir)
     return result
 

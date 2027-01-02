@@ -166,3 +166,58 @@ def test_mcp_json_is_not_json_or_a_link(tmp_path: Path):
     (tmp_path / "mcp.json").unlink()
     (tmp_path / "mcp.json").symlink_to(tmp_path / "elsewhere.json")
     assert validate.check_components(tmp_path)[2] == ["mcp.json: a symbolic link, not a file"]
+
+
+def plugin_1_1(tmp_path: Path, **keys) -> Path:
+    manifest = json.loads((PLUGINS / "valid" / "plugin.json").read_text())
+    manifest = {**manifest, "$schema": validate.SCHEMA_1_1_URL, **keys}
+    (tmp_path / "plugin.json").write_text(json.dumps(manifest))
+    return tmp_path
+
+
+def test_a_1_1_manifest_has_its_own_keys(tmp_path: Path):
+    keys = {
+        "displayName": "My plugin",
+        "privacyPolicyUrl": "https://contoso.example/privacy",
+        "termsOfServiceUrl": "https://contoso.example/terms",
+    }
+    _, errors = validate.check_manifest(plugin_1_1(tmp_path, **keys), "my-otel-plugin", "1.2.0")
+    assert errors == []
+    _, errors = validate.check_manifest(plugin_1_1(tmp_path, displayName=1, icon="x"), "", "")
+    assert errors == [
+        "plugin.json: unknown keys icon (schema)",
+        "plugin.json: displayName must be a string (schema)",
+    ]
+
+
+@pytest.mark.parametrize("schema", [None, ["x"], "https://agent-plugins.org/schemas/9.0.0/x"])
+def test_another_schema_is_refused_naming_the_two(tmp_path: Path, schema):
+    _, errors = validate.check_manifest(plugin_1_1(tmp_path, **{"$schema": schema}), "", "")
+    assert len(errors) == 1
+    assert validate.SCHEMA_URL in errors[0] and validate.SCHEMA_1_1_URL in errors[0]
+
+
+@pytest.mark.parametrize("name", ["hooks.json", "Hooks.json", "hoo\u212as.json"])
+def test_portable_hooks_are_refused(tmp_path: Path, name):
+    # a Mac opens the three as hooks.json; the last one carries a Kelvin sign
+    assert validate.check_hooks(tmp_path) == []
+    (tmp_path / name).symlink_to("nowhere")
+    [error] = validate.check_hooks(tmp_path)
+    assert error.startswith("hooks.json: ")
+
+
+@pytest.mark.parametrize("schema", list(validate.SCHEMA_KEYS))
+def test_validate_reports_the_hooks_whatever_the_schema(tmp_path: Path, monkeypatch, schema):
+    def clone_at(repository, sha, checkout):
+        checkout.mkdir(parents=True)
+        (plugin_1_1(checkout, **{"$schema": schema}) / "hooks.json").write_text("{}")
+
+    monkeypatch.setattr(validate.gitrepo, "resolve", lambda repository, ref: "a" * 40)
+    monkeypatch.setattr(validate.gitrepo, "clone_at", clone_at)
+    result = validate.validate("contoso/x", "main", "", "", "", tmp_path)
+    assert [e.split(":")[0] for e in result["errors"]] == ["hooks.json"]
+
+
+def test_the_assets_directory_is_an_entry_of_the_format(tmp_path: Path):
+    (plugin_1_1(tmp_path) / "assets").mkdir()
+    assert validate.check_layout(tmp_path) == []

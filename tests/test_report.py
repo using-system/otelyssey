@@ -49,7 +49,7 @@ def test_green_report_carries_the_derived_record_in_store_order():
     block = body.split(report.CANDIDATE_MARK, 1)[1].split(" -->", 1)[0]
     candidate = json.loads(block)
     assert list(candidate) == [
-        f for f in store.FIELDS if f not in ("categories", "admitted_at", "stats")
+        f for f in store.FIELDS if f not in ("categories", "admitted_at", "stats", *store.OPTIONAL)
     ]
     assert candidate == RECORD
     assert "**Plugin at `v1.2.0`**: pass (commit `" + "1" * 40 + "`)" in body
@@ -189,3 +189,10 @@ def test_every_list_item_of_the_comment_stays_on_one_line():
     assert not any(line.startswith("Ruling:") for line in body.splitlines())
     body, _ = report.render({}, [forged], None, None, None)
     assert not any(line.startswith("Ruling:") for line in body.splitlines())
+
+
+def test_a_skipped_host_does_not_hold_the_submission():
+    smoke = {**SMOKE, "codex": {"status": "skipped", "output": "not read yet"}}
+    body, verdict = report.render(CANDIDATE, [], VALIDATION, DERIVED, smoke)
+    assert verdict == "format-ok"
+    assert "**Install on codex**: skipped (not read yet)\n" in body

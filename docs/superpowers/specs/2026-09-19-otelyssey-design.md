@@ -6,13 +6,13 @@ Date: 2026-09-19. Status: approved design, before the implementation plan.
 
 A marketplace of agent plugins whose subject is OpenTelemetry, in the
 [Agent Plugins](https://agent-plugins.org/) format (`plugin.json` at
-schema 1.0.0), readable by Claude Code and GitHub Copilot CLI today
+schema 1.0.0 or 1.1.0), readable by Claude Code and GitHub Copilot CLI today
 (Copilot CLI looks for `marketplace.json` at the repository root first,
 Claude Code and VS Code read `.claude-plugin/marketplace.json`: the
 generator writes the same content at both places), Codex CLI
 (`.agents/plugins/marketplace.json`, the same generator, with the
 git-backed sources Codex accepts), Grok Build
-(`.grok-plugin/marketplace.json`, Codex's content again: it reads that
+(`.grok-plugin/marketplace.json`, the shape of Codex's: it reads that
 place only, verified on 1.0.34), APM (`apm marketplace add`, the
 Claude Code schema, an Agent Plugins package for its `copilot` target),
 Kiro (a plugin at its repository's root, imported by url), Hermes Agent
@@ -82,7 +82,7 @@ store.
 marketplace.json                     generated: the marketplace Copilot CLI reads first
 .claude-plugin/marketplace.json      generated: the same content, the one Claude Code reads
 .agents/plugins/marketplace.json     generated: Codex's catalog, url and git-subdir sources at the sha
-.grok-plugin/marketplace.json        generated: the same content, the one Grok Build reads
+.grok-plugin/marketplace.json        generated: the same shape, the one Grok Build reads
 hermes-pack.yaml                     generated: Hermes Agent's pack, every plugin pinned at its sha
 marketplace/<plugin>/README.md       generated: the plugin's page
 README.md                            intro, then the generated plugin list
@@ -111,6 +111,7 @@ tests/                               pytest on recorded fixtures
 | `ref` | the admitted tag |
 | `sha` | the 40-hex commit the tag resolved to when admitted or last followed |
 | `version` | `plugin.json`'s version at that sha |
+| `codex` | optional, present when Codex does not read the schema of that release (1.1.0, openai/codex#68670): the `ref`, `sha` and `version` of the last release it reads, or null when the store never had one |
 | `author`, `license`, `homepage`, `keywords` | from `plugin.json` at that sha, the repository's metadata filling the gaps (its owner, its license, its homepage, its topics); a license from neither is a `needs-changes`, an author from neither too; keywords may be empty |
 | `skills` | whether the plugin has a skill (`skills/<x>/SKILL.md`) at that sha |
 | `mcp` | the servers of the plugin's `mcp.json` at that sha, the keys of the Agent Plugins MCP schema only; no backtick, no control character, no `{env:` or `{file:` (OpenCode would substitute them) in any value; empty without `mcp.json` |
@@ -119,9 +120,9 @@ tests/                               pytest on recorded fixtures
 | `stats` | `stars`, `forks`, `watchers`, `refreshed_at` |
 
 The record is written by the pipeline only: the admission pull request
-creates it, the nightly workflow updates `ref`, `sha`, `version`, the
-fields derived from the manifest, and `stats`. A human edits it only
-to withdraw a plugin (delete the file).
+creates it, the nightly workflow updates `ref`, `sha`, `version`,
+`codex`, the fields derived from the manifest, and `stats`. A human
+edits it only to withdraw a plugin (delete the file).
 
 ### Generated artifacts
 
@@ -133,9 +134,11 @@ idempotently:
   https://github.com/<repository>.git, "path": ./<path> when set,
   "ref", "sha"}`, the default policy, the principal category's title, and
   `description`, `version`, `keywords`, `author`, `homepage` as the
-  manifest fields Codex lists before the install;
-- `.grok-plugin/marketplace.json`, the same content: Grok Build reads
-  that place only, and only the `url` and `git-subdir` sources (a copy
+  manifest fields Codex lists before the install; `ref`, `sha` and
+  `version` are the record's `codex` ones when it has them, and a
+  record whose `codex` is null has no entry (#185);
+- `.grok-plugin/marketplace.json`, the same shape, every record at its
+  current release: Grok Build reads that place only, and only the `url` and `git-subdir` sources (a copy
   of the Claude Code manifest lists nothing, verified on 1.0.34);
 - `hermes-pack.yaml`, Hermes Agent's plugin pack (`hermes plugins pack
   install <url>` installs every entry after a review screen): one entry
@@ -220,7 +223,7 @@ cannot be told from the path: the ref is one segment (or GitHub's
 2. `scripts/validate.py` resolves the ref to a sha, clones the
    repository at that sha (shallow, no credentials), checks that
    `<path>/plugin.json` exists and validates against the Agent Plugins
-   1.0.0 schema (fetched once, cached under `tests/fixtures/`), and
+   schema it declares, 1.0.0 or 1.1.0 (#185), and
    that it carries a `name` and a `version` (the record's, read from
    `plugin.json`). A `skills/<x>/`
    without `SKILL.md` (not a skill; a client skips it, #63) and the
@@ -233,8 +236,11 @@ cannot be told from the path: the ref is one segment (or GitHub's
    missing at the root is an error, named as the legacy layout when
    `.claude-plugin/plugin.json` exists. An `mcp.json` that is not JSON,
    a symbolic link, or whose servers are not of the Agent Plugins MCP
-   schema's shape is an error too, a `needs-changes` (at the nightly, a
-   release that stays on the previous one).
+   schema's shape is an error too, and so is a `hooks.json` at the
+   plugin's root, whatever the schema and the case (commands a client
+   runs on its own, which neither the review nor the pages show yet,
+   #190), a `needs-changes` (at the nightly, a release that stays on
+   the previous one).
 3. `scripts/derive.py` builds the record: the manifest first
    (`name`, `version`, `description`, `license`, `homepage`, `author`,
    `keywords`), the repository's GitHub metadata next (its description,
@@ -256,7 +262,9 @@ cannot be told from the path: the ref is one segment (or GitHub's
    Grok Build (`grok plugin marketplace add`, `grok plugin install
    <name> --trust`, reading `.grok-plugin/marketplace.json` with a
    local source), each under an isolated HOME (and CODEX_HOME); the
-   install must exit 0 and list the plugin. No plugin code is executed
+   install must exit 0 and list the plugin. Codex is skipped for a
+   schema it does not read (1.1.0), a plugin its catalog then gives at
+   an earlier release or not at all. No plugin code is executed
    beyond the host's install.
 5. The workflow comments one result on the issue: each check with pass
    or the exact reason, and sets `format-ok` or `needs-changes`. A

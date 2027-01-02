@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from scripts import derive, store
+from scripts import derive, store, validate
 
 CANDIDATE = {
     "repository": "contoso/my-otel-plugin",
@@ -69,7 +69,7 @@ def test_the_manifest_is_the_source_of_every_field():
     }
     # the store's order, without the fields the admission adds
     assert list(record) == [
-        f for f in store.FIELDS if f not in ("categories", "admitted_at", "stats")
+        f for f in store.FIELDS if f not in ("categories", "admitted_at", "stats", *store.OPTIONAL)
     ]
     assert (
         store.validate_record(
@@ -238,7 +238,7 @@ def test_resync_rewrites_the_derived_fields_and_keeps_what_is_pinned_or_decided(
         "stats",
     ):
         assert updated[field] == record[field]
-    assert list(updated) == list(store.FIELDS)
+    assert list(updated) == [f for f in store.FIELDS if f not in store.OPTIONAL]
     assert store.validate_record(updated) == []
 
 
@@ -299,3 +299,10 @@ def test_resync_reads_the_skills_and_the_servers_again():
     checked = {**validation(MANIFEST), "skills": True, "mcp": servers}
     updated, kept = derive.resync(record, checked, derive.metadata(RAW))
     assert kept == [] and updated["skills"] is True and updated["mcp"] == servers
+
+
+def test_a_manifest_codex_does_not_read_gives_a_record_without_codex():
+    manifest = {**MANIFEST, "$schema": validate.SCHEMA_1_1_URL}
+    record, errors, _ = derive.derive(CANDIDATE, validation(manifest), derive.metadata(RAW))
+    assert errors == []
+    assert record["codex"] is None

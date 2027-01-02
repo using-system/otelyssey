@@ -171,3 +171,34 @@ def test_mcp_servers_the_store_refuses(mcp, fragment):
 
 def test_skills_is_a_boolean():
     assert "skills: not a boolean" in store.validate_record({**RECORD, "skills": "yes"})
+
+
+PIN = {"ref": "v1.12.0", "sha": "1" * 40, "version": "1.12.0"}
+
+
+def test_the_codex_pin_is_optional():
+    assert store.validate_record({**RECORD, "codex": None}) == []
+    assert store.validate_record({**RECORD, "codex": PIN}) == []
+    assert "codex" not in store.canonical(RECORD)
+    # the canonical order, whatever the order given
+    shuffled = {**RECORD, "codex": dict(reversed(PIN.items()))}
+    assert list(json.loads(store.canonical(shuffled))["codex"]) == ["ref", "sha", "version"]
+    assert json.loads(store.canonical({**RECORD, "codex": None}))["codex"] is None
+
+
+@pytest.mark.parametrize(
+    "pin,fragment",
+    [
+        ("v1.12.0", "codex: "),
+        ({"ref": "v1.12.0"}, "codex: "),
+        ({**PIN, "path": "x"}, "codex: "),
+        ({**PIN, "ref": "v`"}, "codex.ref"),
+        ({**PIN, "ref": "v1\n"}, "codex.ref: control character"),
+        ({**PIN, "sha": "main"}, "codex.sha"),
+        ({**PIN, "version": ""}, "codex.version"),
+        ({**PIN, "version": "1\nx"}, "codex.version: control character"),
+    ],
+)
+def test_a_broken_codex_pin_is_named(pin, fragment):
+    errors = store.validate_record({**RECORD, "codex": pin})
+    assert len(errors) == 1 and errors[0].startswith(fragment)

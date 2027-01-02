@@ -20,7 +20,7 @@ def _install_errors(result: dict[str, dict]) -> list[str]:
     """One line per host whose install did not pass, ending with its output's last line."""
     errors = []
     for host, r in result.items():
-        if r["status"] != "pass":
+        if r["status"] not in ("pass", "skipped"):
             last = (r["output"].strip().splitlines() or [""])[-1]
             errors.append(f"install on {host}: {r['status']}: {last}")
     return errors
@@ -39,6 +39,8 @@ def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[s
     A re-pin reads the derived fields again from the new manifest, the repository's
     metadata filling the gaps as the intake does; a field neither gives keeps its value, and
     the record's values stand in for the repository's when its API cannot be read.
+    A release whose schema Codex does not read leaves Codex on the record's previous one,
+    until a release it reads.
     """
     result: dict[str, dict] = {}
     for name, record in store.load_store(root).items():
@@ -75,6 +77,10 @@ def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[s
                 result[name] = {"status": "failed", "ref": ref, "errors": errors}
                 continue
         repinned = {**record, "ref": ref, "sha": sha, "version": version}
+        if validate.codex_reads(check["manifest"]):
+            repinned.pop("codex", None)
+        else:
+            repinned.setdefault("codex", {key: record[key] for key in store.PIN})
         try:
             meta = derive.fetch_metadata(record["repository"], stats.token_from_env())
         except (OSError, http.client.HTTPException, ValueError):
