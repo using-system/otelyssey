@@ -62,8 +62,8 @@ def render(
         return "\n".join(lines) + "\n", "needs-changes"
     lines.append("**Form**: pass")
     ref = candidate.get("ref", "")
-    # the review reads through a sanitizer that drops HTML comments and escapes quotes: the
-    # facts it rules on stand here in backticks, the full sha below, never in the block only
+    # the review rules on the visible text, never on the block: the facts it rules on stand
+    # here in backticks, the full sha below
     if validation and not validation["errors"]:
         plugin = {**validation["manifest"], "sha": validation["sha"]}
         plugin |= {key: candidate[key] for key in ("repository", "path")}

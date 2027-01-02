@@ -302,11 +302,10 @@ cannot be told from the path: the ref is one segment (or GitHub's
 6. On `format-ok` the derived record is attached to the issue as a
    hidden comment block (`<!-- otelyssey-candidate ... -->`), the input
    of the admission workflow, which reads it through the REST API. The
-   agent never sees it: the GitHub MCP server strips HTML comments and
-   escapes quotes in every body it returns (settled by the first run,
-   #5), so the comment also states in backticks what the review rules
-   on - name, version, repository, path, ref, full sha - and the agent
-   never re-derives what the gates established.
+   agent can see it and never rules on it: the comment also states in
+   backticks what the review rules on - name, version, repository,
+   path, ref, full sha - and the agent never re-derives what the gates
+   established.
 
 ### review (gh-aw, engine copilot, on `format-ok` labelled)
 
@@ -344,7 +343,8 @@ redirects to a site that lists no vendor, #212). The agent:
   labelling `admissible`; or **rejects** with `rejected` and the
   reason, closing the issue. The agent writes no file and opens no
   pull request: the agents rule, the scripts write (settled by the
-  first run, #5: the record cannot cross the MCP sanitizer exactly).
+  first run, #5: a record would not cross the output sanitizer
+  exactly).
   The categories are the one value it contributes to the record, on the
   ruling's first line, an enum the admission reads and bounds.
 

@@ -253,19 +253,19 @@ app's slug; a renamed app is a change in those files.
 The review judges a submission and labels it `admissible` or `rejected`;
 `admission.yml` writes the store record, opens the admission pull
 request, merges it once `ci` passes, rebuilds and closes the issue. The
-agents never write a file: the GitHub MCP server they read through
-strips HTML comments and escapes quotes, so the intake's hidden
-candidate block never reaches them and a visible JSON would reach them
-corrupted. The intake comment states in backticks what the review rules
-on (name, version, repository, path, ref, sha); the hidden block is for
-`admission.yml`, which reads the comment through the REST API, intact.
-The admissible ruling's first line names the plugin, its version,
-repository, path and sha, copied from the intake comment, then its
-categories, in backticks, and `scripts/admission.py` admits no record
-that differs from the latest ruling: an issue edited since the review
-began is not admitted (its checks start again, once by themselves), and
-the label `admissible` alone, set by hand, admits nothing. The
-categories are the one value the review contributes to a record: an
+agents never write a file: what an agent posts goes through gh-aw's
+sanitizer, which rewrites mentions and some addresses, so a record would
+not cross it exactly. The intake comment states in backticks what the
+review rules on (name, version, repository, path, ref, sha); the hidden
+block is for `admission.yml`, which reads the comment through the REST
+API. The agents can see that block, like any HTML comment, and never
+rule on it. The admissible ruling's first line names the plugin, its
+version, repository, path and sha, copied from the intake comment, then
+its categories, in backticks, and `scripts/admission.py` admits no
+record that differs from the latest ruling: an issue edited since the
+review began is not admitted (its checks start again, once by
+themselves), and the label `admissible` alone, set by hand, admits
+nothing. The categories are the one value the review contributes to a record: an
 ordered list, the principal first, from the store's four
 (`instrumentation`, `collector`, `backend`, `observability`), read from
 that line by `scripts/admission.py`, refused outside it.
@@ -292,8 +292,8 @@ admission), `admission` (on the admission pull request),
 `release-follow` (a nightly failure), `duplicate-review` (the weekly
 audit). gh-aw adds `agentic-workflows` on
 its own `[aw] Detection Runs` issue, where its threat-detection job
-reports every run it concluded with a warning or a failure, a failed or
-timed-out agent run among them; it manages that issue itself.
+reports every run it concluded with a warning or a failure; it manages
+that issue itself.
 
 ## No plugin execution
 

@@ -58,8 +58,8 @@ def test_green_report_carries_the_derived_record_in_store_order():
 
 
 def test_green_report_states_the_facts_the_review_reads_in_backticks():
-    # the review reads through a sanitizer that drops HTML comments and escapes quotes:
-    # the facts it rules on stand in the text, in backticks, the full sha included
+    # the review rules on the visible text, never on the block: the facts it rules on stand
+    # there, in backticks, the full sha included
     body, _ = report.render(CANDIDATE, [], VALIDATION, DERIVED, SMOKE)
     sha = "1" * 40
     plugin = "**Plugin**: `my-otel-plugin` `1.2.0` of `contoso/my-otel-plugin` path "
