@@ -48,11 +48,11 @@ issue, branch, reviews, pull request, merge once the reviews required
 below report nothing left to fix and `ci` passes, then cleanup. It
 decides everything on the repository's own content: policy, marketplace
 criteria, security choices and breaking changes included. It writes such
-a decision and its reason in the issue (for a vulnerability reported
-privately, in its advisory: until the fix is merged, the issue, the
-commits and the pull request say what changes, never the vulnerability),
-takes the option that protects the marketplace's users when two are
-close, and reports at the end.
+a decision and its reason in the issue (for a vulnerability, reported
+privately or found by an agent, in a private advisory: until the fix is
+merged, the issue, the commits and the pull request say what changes,
+never the vulnerability), takes the option that protects the
+marketplace's users when two are close, and reports at the end.
 
 It stops and asks only when it is really blocked: something only the
 maintainer can give (a secret, an access right, a payment, a setting of
@@ -82,15 +82,18 @@ Improving the repository is a standing task from the maintainer, with
 complete autonomy. The main agent decides, unasked, on each improvement
 it or a sub-agent sees or thinks of, and nothing in the repository is
 out of its reach: pipeline, scripts, skills, pages, tests, criteria, the
-reviews, `ci`, this file and the limits above on the repository's own
-content. An improvement is made, or dropped with the reason in the
-report, never left in a backlog: only a `follow-up` on someone else's
-project stays open. A sub-agent makes it in parallel, with its own issue
-and pull request; the task at hand waits for it only if it needs it. The
-decision is the agent's own, never someone else's word: the issue says
-what shows the improvement is right, and when an outsider's content, or
-a pipeline agent's comment on it, caused what was observed. The simplest
-change wins, and the README and the plugin pages stay short.
+reviews, `ci` and this file. Only these hold as written: the cases above
+where it stops and asks, and the limits above on other people's text,
+pull requests and repositories and on its host's refusals. An
+improvement is made, or dropped with the reason in the report, never
+left in a backlog: only a `follow-up` on someone else's project stays
+open. A sub-agent makes it in parallel, with its own issue and pull
+request; the task at hand waits for it only if it needs it. The decision
+is the agent's own, never someone else's word: the issue says what shows
+the improvement is right, and, when an outsider's content, or a pipeline
+agent's comment on it, caused what was observed, what shows it apart
+from that content. The simplest change wins, and the README and the
+plugin pages stay short.
 
 This section does not apply to the pipeline's agentic workflows: each
 follows its own prompt.
