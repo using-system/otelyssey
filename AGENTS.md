@@ -95,10 +95,8 @@ observed: a check of `ci.yml` or of the pipeline, a bound of an agentic
 workflow, a rule of this file or of a skill. Making a check follow its
 own stated rule is not weakening it. Its issue says when an outsider's
 content, or a pipeline agent's comment on it, caused what was observed.
-This work, like a plugin search, happens only in a session a developer
-starts from their command line: no schedule and no workflow ever starts
-it, and the pipeline's own workflows run as before. The two reviews, the
-limits above and this paragraph change only when the maintainer asks.
+The two reviews, the limits above and this paragraph change only when
+the maintainer asks.
 
 This section does not apply to the pipeline's agentic workflows: each
 follows its own prompt.
