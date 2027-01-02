@@ -108,7 +108,8 @@ jobs:
                           print(f"::warning::could not close #{issue['number']}: {last_line(closed.stderr)}")
                   continue
               if r["status"] == "failed":
-                  title = f"release-follow: {name} at {r['ref']} does not validate"
+                  ref = re.sub(r"[^A-Za-z0-9._@+/-]", "?", r["ref"])[:100]  # a title has a limit
+                  title = f"release-follow: {name} at {ref} does not validate"
                   errors = r["errors"] + ([r["stats_error"]] if "stats_error" in r else [])
                   opening = "The nightly follow of releases found this release and could not re-pin it:"
                   closing = "The marketplace keeps the previous release until one validates."

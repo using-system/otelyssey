@@ -89,6 +89,21 @@ def test_the_nightly_opens_an_issue_once(tmp_path: Path):
     assert created == ["release-follow: new at main does not validate"]
 
 
+def test_the_title_of_a_long_ref_is_opened_once_and_closed(tmp_path: Path):
+    ref = "é" + "b" * 239
+    failed = {"otel": {"status": "failed", "ref": ref, "errors": ["no"]}}
+    calls = report(tmp_path, failed, {}, "")
+    title = next(call[call.index("--title") + 1] for call in calls if "--title" in call)
+    assert title == f"release-follow: otel at ?{'b' * 99} does not validate"
+    opened = issue_line(1, "otelyssey-bot[bot]", title)
+    (tmp_path / "calls").unlink()
+    assert not [call for call in report(tmp_path, failed, {}, opened) if call[0] == "issue"]
+    (tmp_path / "calls").unlink()
+    followed = {"otel": {"status": "updated", "ref": "v1", "errors": []}}
+    calls = report(tmp_path, followed, {}, opened)
+    assert [call[:3] for call in calls if call[0] == "issue"] == [["issue", "close", "1"]]
+
+
 def test_the_nightly_says_when_it_cannot_list_its_issues(tmp_path: Path, capfd):
     releases = {
         "bad": {"status": "failed", "ref": "main", "errors": ["no"]},
