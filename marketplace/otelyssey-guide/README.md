@@ -4,7 +4,7 @@ Reads your project, its languages, OpenTelemetry SDK, Collector configuration an
 
 - Repository: [using-system/otelyssey](https://github.com/using-system/otelyssey), the plugin at `plugins/otelyssey-guide` in it
 - Categories: `observability`
-- Version: 1.0.0 (`main`, commit `6db51694d379`)
+- Version: 1.0.1 (`main`, commit `73862aa6be9a`)
 - Author: [using-system](https://github.com/using-system)
 - License: MIT
 - Skills: `recommend-plugins`
@@ -59,28 +59,28 @@ Hermes Agent:
 
 ```text
 hermes plugins pack install https://raw.githubusercontent.com/using-system/otelyssey/main/hermes-pack.yaml
-hermes plugins install using-system/otelyssey/plugins/otelyssey-guide --ref 6db51694d379dde92d24e9f558d938e9ef86b1ee
+hermes plugins install using-system/otelyssey/plugins/otelyssey-guide --ref 73862aa6be9a43396d0f2e2e8b2d97f0e50e900f
 hermes plugins enable otelyssey-guide
 ```
 
 OpenClaw:
 
 ```text
-git clone https://github.com/using-system/otelyssey && git -C otelyssey checkout 6db51694d379dde92d24e9f558d938e9ef86b1ee
+git clone https://github.com/using-system/otelyssey && git -C otelyssey checkout 73862aa6be9a43396d0f2e2e8b2d97f0e50e900f
 openclaw plugins install ./otelyssey/plugins/otelyssey-guide --force --accept-capabilities
 ```
 
 Mistral Vibe:
 
 ```text
-git clone https://github.com/using-system/otelyssey && git -C otelyssey checkout 6db51694d379dde92d24e9f558d938e9ef86b1ee
+git clone https://github.com/using-system/otelyssey && git -C otelyssey checkout 73862aa6be9a43396d0f2e2e8b2d97f0e50e900f
 mkdir -p ~/.vibe/plugins/otelyssey-guide && cp -r ./otelyssey/plugins/otelyssey-guide/. ~/.vibe/plugins/otelyssey-guide
 ```
 
 OpenCode:
 
 ```text
-git clone https://github.com/using-system/otelyssey ~/.opencode-plugins/otelyssey-guide && git -C ~/.opencode-plugins/otelyssey-guide checkout 6db51694d379dde92d24e9f558d938e9ef86b1ee
+git clone https://github.com/using-system/otelyssey ~/.opencode-plugins/otelyssey-guide && git -C ~/.opencode-plugins/otelyssey-guide checkout 73862aa6be9a43396d0f2e2e8b2d97f0e50e900f
 ```
 
 Then merge into `~/.config/opencode/opencode.json`:

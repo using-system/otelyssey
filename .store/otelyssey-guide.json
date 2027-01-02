@@ -7,8 +7,8 @@
   "repository": "using-system/otelyssey",
   "path": "plugins/otelyssey-guide",
   "ref": "main",
-  "sha": "6db51694d379dde92d24e9f558d938e9ef86b1ee",
-  "version": "1.0.0",
+  "sha": "73862aa6be9a43396d0f2e2e8b2d97f0e50e900f",
+  "version": "1.0.1",
   "author": {
     "name": "using-system",
     "url": "https://github.com/using-system"

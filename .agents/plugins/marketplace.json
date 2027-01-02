@@ -917,7 +917,7 @@
     {
       "name": "otelyssey-guide",
       "description": "Reads your project, its languages, OpenTelemetry SDK, Collector configuration and backend, then recommends the two or three plugins of the otelyssey marketplace that fit, with the reason for each and the install command for your agent.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "keywords": [
         "opentelemetry",
         "otel",
@@ -936,7 +936,7 @@
         "url": "https://github.com/using-system/otelyssey.git",
         "path": "./plugins/otelyssey-guide",
         "ref": "main",
-        "sha": "6db51694d379dde92d24e9f558d938e9ef86b1ee"
+        "sha": "73862aa6be9a43396d0f2e2e8b2d97f0e50e900f"
       },
       "policy": {
         "installation": "AVAILABLE",
