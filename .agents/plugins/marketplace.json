@@ -392,6 +392,40 @@
       "homepage": "https://oneuptime.com/docs/ai/mcp-server"
     },
     {
+      "name": "opentelemetry",
+      "description": "OpenTelemetry on Kubernetes — collector provisioning, workload auto-instrumentation, eBPF/OBI zero-code telemetry, OTTL processing, tail sampling, spanmetrics/servicegraph connectors, pipeline diagnostics, and security auditing.",
+      "version": "0.2.1",
+      "keywords": [
+        "ai-agents",
+        "argocd",
+        "argoproj",
+        "devops-ai",
+        "helm",
+        "mcp-server",
+        "mcp-servers",
+        "talkops",
+        "terraform",
+        "traefik",
+        "traefik-ingress"
+      ],
+      "author": {
+        "name": "TalkOps"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/talkops-ai/talkops-mcp.git",
+        "path": "./src/opentelemetry-mcp-server",
+        "ref": "main",
+        "sha": "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Collector",
+      "homepage": "https://github.com/talkops/talkops-mcp"
+    },
+    {
       "name": "opentelemetry-agent-skills",
       "description": "Vendor-neutral OpenTelemetry skills for AI coding agents, grounded in upstream sources: SDK setup per language, the Collector and OCB, OTTL, declarative configuration, semantic conventions, upgrades and migrations.",
       "version": "1.1.0",

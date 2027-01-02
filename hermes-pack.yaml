@@ -31,6 +31,9 @@ plugins:
     ref: "bad606e2031e644dc72b38d17c8282c5f0b292a0"
   - repo: OneUptime/oneuptime-agent-plugin
     ref: "c470c5f254e00111628deafdf67fe133a029e1cd"
+  - repo: talkops-ai/talkops-mcp
+    subdir: "src/opentelemetry-mcp-server"
+    ref: "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5"
   - repo: ollygarden/opentelemetry-agent-skills
     ref: "7629532a1735e960018220734069a149d6840516"
   - repo: rknightion/otel-instrumentation-skills
