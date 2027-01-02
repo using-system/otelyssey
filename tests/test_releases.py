@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -467,3 +468,60 @@ def test_the_codex_pin_holds_until_a_release_codex_reads(tmp_path: Path, monkeyp
     assert follow_to(root, monkeypatch, releases.validate.SCHEMA_1_1_URL)["codex"] == pin
     path.write_text(json.dumps(before))
     assert "codex" not in follow_to(root, monkeypatch, releases.validate.SCHEMA_URL)
+
+
+def two_plugins(tmp_path: Path, monkeypatch, first) -> dict[str, dict]:
+    """The follow of a store of two, both with a new release: `first` stands for the
+    validation of the first one, the second one validates."""
+    root = store_with(tmp_path)
+    record = json.loads((root / ".store" / "oddyssey.json").read_text())
+    (root / ".store" / "first.json").write_text(json.dumps({**record, "name": "first"}))
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+
+    def validate(repository, ref, path, name, version, workdir):
+        return first() if name == "first" else PASSING
+
+    monkeypatch.setattr(releases.validate, "validate", validate)
+    result = releases.follow(root, tmp_path / "work")
+    assert json.loads((root / ".store" / "first.json").read_text())["ref"] == "v1.13.0"
+    assert json.loads((root / ".store" / "oddyssey.json").read_text())["ref"] == "v1.14.0"
+    assert (result["first"]["status"], result["first"]["ref"]) == ("failed", "v1.14.0")
+    assert result["oddyssey"]["status"] == "updated"
+    return result
+
+
+@pytest.mark.parametrize("error", [RecursionError("too deep"), UnicodeError("bytes"), KeyError()])
+def test_an_error_on_one_plugin_is_its_own_failure(tmp_path: Path, monkeypatch, error):
+    def first():
+        raise error
+
+    result = two_plugins(tmp_path, monkeypatch, first)
+    assert result["first"]["errors"][0].startswith(f"follow: {type(error).__name__}")
+
+
+def test_an_error_before_the_release_is_known_names_the_records_ref(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+
+    def failing(repository):
+        raise UnicodeError("bytes")
+
+    monkeypatch.setattr(releases.gitrepo, "list_tags", failing)
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert (result["status"], result["ref"]) == ("failed", "v1.13.0")
+
+
+def test_a_slow_plugin_is_its_own_failure(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(releases, "PLUGIN_SECONDS", 1)
+    started = time.monotonic()
+    result = two_plugins(tmp_path, monkeypatch, lambda: time.sleep(10))
+    assert time.monotonic() - started < 5
+    assert result["first"]["errors"] == ["follow: TooSlow: not done after 1 s"]
+
+
+def test_the_errors_reported_are_bounded_printable_lines(tmp_path: Path, monkeypatch):
+    errors = ["plugin.json: unknown keys a\x00b\ud800c\nd", "x" * 200_000] + ["y"] * 10_000
+    failing = {**PASSING, "errors": errors}
+    reported = two_plugins(tmp_path, monkeypatch, lambda: failing)["first"]["errors"]
+    assert reported[0] == "plugin.json: unknown keys a b c d"
+    assert all(e.isprintable() for e in reported)
+    assert len("\n".join(reported)) < 20_000

@@ -11,6 +11,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-26.04
+    timeout-minutes: 45 # a run takes one or two; the app's token, which pushes, lives an hour
     steps:
       - name: App token
         id: app-token

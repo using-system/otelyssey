@@ -44,6 +44,13 @@ def test_resolve_takes_a_full_sha_as_itself(monkeypatch):
     assert gitrepo.resolve("contoso/plugin", "b" * 40) == "b" * 40
 
 
+def test_a_sha_with_a_trailing_newline_is_not_a_sha(monkeypatch):
+    monkeypatch.setattr(gitrepo, "list_tags", lambda repository: {})
+    monkeypatch.setattr(gitrepo, "_git", lambda args, **kw: "")
+    with pytest.raises(LookupError):
+        gitrepo.resolve("contoso/plugin", "b" * 40 + "\n")
+
+
 def test_resolve_a_tag_by_name(monkeypatch):
     monkeypatch.setattr(gitrepo, "list_tags", lambda repository: {"v1.0.0": "c" * 40})
     assert gitrepo.resolve("contoso/plugin", "v1.0.0") == "c" * 40

@@ -60,6 +60,7 @@ def test_valid_record_has_no_errors():
         ("repository", "using-system/oddyssey\n", "repository"),
         ("repository", "not-a-repo", "repository"),
         ("sha", "abc", "sha"),
+        ("sha", "0" * 40 + "\n", "sha"),
         ("stats", {"stars": 1}, "stats"),
         ("homepage", "javascript:alert(1)", "homepage"),
         ("homepage", "https://contoso.example/a b", "homepage"),
@@ -119,6 +120,13 @@ def test_write_and_load_round_trip(tmp_path: Path):
     assert path == tmp_path / ".store" / "oddyssey.json"
     assert json.loads(path.read_text()) == RECORD
     assert store.load_store(tmp_path) == {"oddyssey": RECORD}
+
+
+def test_a_write_that_fails_keeps_the_record(tmp_path: Path):
+    path = store.write_record(tmp_path, RECORD)
+    with pytest.raises(ValueError):
+        store.write_record(tmp_path, {**RECORD, "description": "\ud800"})
+    assert json.loads(path.read_text()) == RECORD
 
 
 def test_write_is_canonical(tmp_path: Path):

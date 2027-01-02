@@ -170,6 +170,19 @@ def test_mcp_json_is_not_json_or_a_link(tmp_path: Path):
     assert validate.check_components(tmp_path)[2] == ["mcp.json: a symbolic link, not a file"]
 
 
+@pytest.mark.parametrize(
+    "file, check",
+    [
+        ("plugin.json", lambda plugin_dir: validate.check_manifest(plugin_dir, "", "")),
+        ("mcp.json", lambda plugin_dir: validate.check_components(plugin_dir)[1:]),
+    ],
+)
+def test_a_document_the_parser_gives_up_on_is_a_failed_check(tmp_path: Path, file, check):
+    (tmp_path / file).write_text("[" * 200_000)
+    document, errors = check(tmp_path)
+    assert document == {} and errors[0].startswith(f"{file}: not JSON")
+
+
 def plugin_1_1(tmp_path: Path, **keys) -> Path:
     manifest = json.loads((PLUGINS / "valid" / "plugin.json").read_text())
     manifest = {**manifest, "$schema": validate.SCHEMA_1_1_URL, **keys}

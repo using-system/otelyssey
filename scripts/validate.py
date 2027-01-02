@@ -73,7 +73,7 @@ def check_manifest(
         return {}, errors
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         return {}, [f"plugin.json: not JSON ({error})"]
     if not isinstance(manifest, dict):
         return {}, ["plugin.json: not an object"]
@@ -178,7 +178,7 @@ def check_components(plugin_dir: Path) -> tuple[bool, dict, list[str]]:
         return has_skills, {}, []
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         return has_skills, {}, [f"mcp.json: not JSON ({error})"]
     servers = document.get("mcpServers") if isinstance(document, dict) else None
     if not isinstance(servers, dict):

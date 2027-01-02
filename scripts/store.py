@@ -11,7 +11,7 @@ from pathlib import Path
 CATEGORIES = ("instrumentation", "collector", "backend", "observability")
 NAME_RE = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
 REPO_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+\Z")
-SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 URL_RE = re.compile(r"^https://[^\s()<>\[\]]+$")  # no whitespace, no markdown link character
@@ -242,7 +242,8 @@ def write_record(root: Path, record: dict) -> Path:
     directory = root / ".store"
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{record['name']}.json"
-    path.write_text(canonical(record), encoding="utf-8")
+    # encoded before the file is opened: a value that cannot be leaves the record as it was
+    path.write_bytes(canonical(record).encode("utf-8"))
     return path
 
 

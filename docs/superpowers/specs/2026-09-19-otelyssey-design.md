@@ -376,7 +376,9 @@ listens to every pull request event to find the admission one.
    repository's, never holds a release back); on failure, an issue is
    opened for the contributor (not repeated while one is open for the
    same plugin and ref; once closed, a new failure opens a new one,
-   #184) and the record stays.
+   #184) and the record stays. Any error on one plugin, or more than
+   five minutes spent on it, is that plugin's failure: the others are
+   followed all the same (#225).
 3. `build.py`, then one commit by the workflow's bot on `main`,
    `chore(store): nightly refresh`, only when something changed. The
    checkout persists no credential: the plugins are cloned and
