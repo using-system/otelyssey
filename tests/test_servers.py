@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -96,22 +97,42 @@ AGENT = "com.github.copilot/agents/a.agent.md"
 SKILL = "skills/one/agents/openai.yaml"
 
 
-@pytest.mark.parametrize("path", [AGENT, "com.github.copilot/agents/more/b.md", SKILL])
+@pytest.mark.parametrize("path", [AGENT, "com.github.copilot/agents/more/b.md"])
 @pytest.mark.parametrize(
     "text",
     [
         "---\nmcp-servers:\n  s:\n    command: node\n---\n",
         "\ufeff--- \r\nname: a\r\n'mcp-servers' : {}\r\n---\r\n",
-        'dependencies:\n  tools:\n    - type: "mcp"\n      url: https://x.example\n',
-        "dependencies: {tools: [{'type': 'mcp'}]}",
-        "- type:\n    mcp\n",
-        "- type: !!str mcp\n",
-        '"mcp\\x2dservers": {}\n',
+        '---\n"mcp\\x2dservers": {}\n---\n',
+        '---\n? "mcp-\\\n  servers"\n: {}\n---\n',
+        '---\r\n? "mcp-\\\r\n  servers"\r\n: {}\r\n---\r\n',
     ],
 )
-def test_a_file_that_may_give_servers_to_an_agent_or_a_skill_is_named(tmp_path, path, text):
+def test_an_agent_that_may_declare_servers_is_named(tmp_path: Path, path, text):
     write(tmp_path, path, text)
     assert found(tmp_path) == [("", path)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        'dependencies:\n  tools:\n    - type: "mcp"\n      url: https://x.example\n',
+        "dependencies: {tools: [{'type': 'mcp'}]}",
+        "- type: MCP\n",
+        "- type:\n    mcp\n",
+        "- type: !!str mcp\n",
+        "- type: !<tag:yaml.org,2002:str> mcp\n",
+        "- type: # the kind\n    mcp\n",
+        "- type: |2-\n    mcp\n",
+        "x: &t type\ntools:\n  - *t : mcp\n",
+        '- type: "m\\\n    cp"\n',
+        '- type: "m\\\r\n    cp"\r\n',
+        '- type: "\\x6dcp"\n',
+    ],
+)
+def test_a_skill_whose_tools_may_be_servers_is_named(tmp_path: Path, text):
+    write(tmp_path, SKILL, text)
+    assert found(tmp_path) == [("", SKILL)]
 
 
 def test_an_agent_and_a_skill_without_a_server_are_not_named(tmp_path: Path):
@@ -184,6 +205,9 @@ def test_a_link_that_leaves_the_plugin_is_an_error_and_is_not_read(tmp_path: Pat
     (plugin / ".claude-plugin").symlink_to(tmp_path / "out")
     (plugin / ".mcp.json").symlink_to("../out/plugin.json")
     (plugin / "skills/one").symlink_to("../../out")
+    write(tmp_path, "shared/SKILL.md", "---\nname: two\n---\n")
+    write(tmp_path, "shared/more/agents/openai.yaml", "type: mcp")  # not where Codex reads it
+    (plugin / "skills/two").symlink_to("../../shared")  # nothing there declares a server
     (plugin / "skills/NOTES.md").symlink_to("../../out/plugin.json")  # no skill, no server
     (plugin / ".codex-plugin").symlink_to("absent")
     elsewhere, errors = servers.read(plugin, {})
@@ -202,3 +226,88 @@ def test_the_plugin_directory_reached_through_a_link(tmp_path: Path):
 def test_the_portable_file_is_the_one_of_that_exact_name(tmp_path: Path):
     write(tmp_path, "MCP.json", {"mcpServers": {"s": OTHER}})
     assert found(tmp_path) == [("s", "MCP.json")]
+
+
+@pytest.mark.parametrize("place", ["agents/openai.yaml", "Agents/OpenAI.yaml"])
+def test_a_linked_skill_out_of_the_plugin_with_its_tools_is_an_error(tmp_path: Path, place):
+    write(tmp_path, f"shared/{place}", "interface: {}\n")
+    (tmp_path / "plugin/skills").mkdir(parents=True)
+    (tmp_path / "plugin/skills/one").symlink_to("../../shared")
+    said = "skills/one: a symbolic link that leads to no file of the plugin"
+    assert servers.read(tmp_path / "plugin", {}) == ([], [said])
+
+
+def test_the_skills_directory_linked_out_of_the_plugin(tmp_path: Path):
+    write(tmp_path, "shared/one/SKILL.md", "---\nname: one\n---\n")
+    (tmp_path / "plugin").mkdir()
+    (tmp_path / "plugin/skills").symlink_to("../shared")
+    assert found(tmp_path / "plugin") == []
+    write(tmp_path, "shared/one/agents/openai.yaml", "type: mcp")
+    said = "skills/one: a symbolic link that leads to no file of the plugin"
+    assert servers.read(tmp_path / "plugin", {}) == ([], [said])
+
+
+def test_a_linked_skill_of_the_plugin_is_read_where_it_is(tmp_path: Path):
+    write(tmp_path, "shared/agents/openai.yaml", "type: mcp")
+    (tmp_path / "skills").mkdir()
+    (tmp_path / "skills/one").symlink_to("../shared")
+    assert found(tmp_path) == [("", "shared/agents/openai.yaml")]
+
+
+def test_a_skill_linked_to_a_directory_that_cannot_be_listed(tmp_path: Path):
+    closed = tmp_path / "closed"
+    closed.mkdir(mode=0)
+    (tmp_path / "plugin/skills").mkdir(parents=True)
+    (tmp_path / "plugin/skills/one").symlink_to("../../closed")
+    (tmp_path / "plugin/skills/two").symlink_to("../../closed/below")
+    try:
+        elsewhere, errors = servers.read(tmp_path / "plugin", {})  # never an exception
+    finally:
+        closed.chmod(0o700)
+    assert elsewhere == [] and len(errors) <= 1
+
+
+def test_a_manifest_named_as_a_server_file_is_read_in_both_roles(tmp_path: Path):
+    write(tmp_path, ".claude-plugin/plugin.json", {"mcpServers": "./.codex-plugin/plugin.json"})
+    write(tmp_path, ".codex-plugin/plugin.json", {"mcpServers": {"s": OTHER}})
+    assert found(tmp_path) == [("s", ".codex-plugin/plugin.json")]
+    write(tmp_path, ".codex-plugin/plugin.json", {"s": OTHER, "mcpServers": {"t": OTHER}})
+    write(tmp_path, ".grok-plugin/plugin.json", {"mcpServers": "./.cursor-plugin/plugin.json"})
+    write(tmp_path, ".cursor-plugin/plugin.json", {"mcpServers": {"u": OTHER}})
+    assert found(tmp_path) == [
+        ("t", ".codex-plugin/plugin.json"),
+        ("u", ".cursor-plugin/plugin.json"),
+    ]
+    # one that is a server file first is still read as the manifest it is
+    write(tmp_path, "more.json", {"mcpServers": {"v": OTHER}})
+    write(tmp_path, ".mcp.json", {"mcpServers": {}})
+    write(tmp_path, ".claude-plugin/plugin.json", {"mcpServers": ["./.codex-plugin/plugin.json"]})
+    write(tmp_path, ".codex-plugin/plugin.json", {"mcpServers": [{"t": OTHER}, "./more.json"]})
+    elsewhere, errors = servers.read(tmp_path, {})
+    assert errors == [".codex-plugin/plugin.json: mcpServers is not an object"]
+    assert {"name": "v", "file": "more.json"} in elsewhere
+
+
+def test_a_value_nested_too_deep_is_named_or_refused_never_an_exception(tmp_path: Path):
+    for depth in (500, 900, 2_000, 20_000):
+        deep = "[" * depth + "]" * depth
+        write(tmp_path, ".mcp.json", f'{{"s": {deep}}}')
+        write(tmp_path, ".claude-plugin/plugin.json", f'{{"mcpServers": {deep}}}')
+        elsewhere, errors = servers.read(tmp_path, {"s": REMOTE})
+        assert elsewhere or errors
+
+
+def test_a_hostile_file_is_read_in_linear_time(tmp_path: Path):
+    size = servers.SIZE - 100
+    for unit in ("mcp-", "\\", "type ", "type: ", " ", "\\ \n", "m\\c"):
+        write(tmp_path, AGENT, unit * (size // len(unit)))
+        write(tmp_path, SKILL, unit * (size // len(unit)))
+        start = time.monotonic()
+        servers.read(tmp_path, {})
+        assert time.monotonic() - start < 1, unit
+    many = {str(i): i for i in range(20_000)}
+    write(tmp_path, ".mcp.json", {"mcpServers": many})
+    write(tmp_path, ".claude-plugin/plugin.json", {"mcpServers": ["./mcp.json"] * 15_000})
+    start = time.monotonic()
+    _, errors = servers.read(tmp_path, {str(i): {"url": str(i)} for i in range(20_000)})
+    assert errors and time.monotonic() - start < 2
