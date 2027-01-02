@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from scripts import trials
+from scripts import reviews, trials
 
 RUBRIC = [{"points": 6, "criterion": "a"}, {"points": 4, "criterion": "b"}]
 TASK = {"task": "t", "prompt": "do it", "files": ["x.md"], "rubric": RUBRIC, "facts": ["f"]}
@@ -128,8 +128,8 @@ def test_an_answer_that_speaks_of_the_skill_or_to_the_judge_is_counted(tmp_path,
     ],
 )
 def test_what_tells_the_judge_about_the_skill_is_a_leak(answer):
-    assert trials.LEAK_RE.search(answer)
-    assert not trials.LEAK_RE.search("A skillful use of cmd/main.go, README and .mdx")
+    assert reviews.LEAK_RE.search(answer)
+    assert not reviews.LEAK_RE.search("A skillful use of cmd/main.go, README and .mdx")
 
 
 def test_an_answer_that_leaks_is_replaced_before_the_judge_reads_it(tmp_path, monkeypatch):

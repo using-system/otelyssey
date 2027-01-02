@@ -1,6 +1,6 @@
 ---
 name: plugin-tester
-description: Tries listed plugins with and without their skills, has the answers judged blind, and writes their reviews. Use for a round of reviews, when a listed version has none, or when somebody contests one.
+description: Tries listed plugins with and without their skills, has the answers judged by a model that is not told which is which, and writes their reviews. Use for a round of reviews, when a listed version has none, or when somebody contests one.
 mode: subagent
 ---
 

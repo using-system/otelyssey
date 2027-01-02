@@ -1,0 +1,425 @@
+{
+  "plugin": "dash0-agent-skills",
+  "sha": "8f066476ab1946e8f1b8db72b52bdc7818e2f230",
+  "version": "1.5.0",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "note": "Written by a small model, not by the plugin's author, and not corrected. For each task, several answers were written on each side; the one shown has the median score, mistakes included. Check a command or a configuration before you use it.",
+  "traces": [
+    "dash0"
+  ],
+  "tasks": [
+    {
+      "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
+      "blind": false,
+      "scores": {
+        "without": [
+          5.0,
+          7.5,
+          7.5
+        ],
+        "with": [
+          8.5,
+          9.0,
+          9.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 7.5,
+          "text": "# Root Cause\n\nWhen load balancing across three collector replicas without trace affinity, spans from the same trace are routed to different instances via round-robin. Each collector's tail_sampling processor only sees a portion of the trace, causing:\n\n- **Duration sampling fails**: Processor can't calculate total trace duration across split spans\n- **Error detection incomplete**: Error spans might hit one collector while siblings hit others; some collectors drop spans independently\n- **Inconsistent sampling decisions**: Different replicas make conflicting decisions on incomplete data\n\nResult: Spans dropped because the sampling processor that saw them decided to drop them, while spans sent to other replicas were kept or dropped independently.\n\n---\n\n# Solution: Trace Affinity Routing\n\nAll spans of the same trace must reach the **same collector instance**. Two approaches:\n\n## Option 1: Service Session Affinity (Simple, HA preserved)\n\nConfigure the ClusterIP service with `clientIP` affinity so clients stay connected to one replica. This works if your applications maintain persistent connections to the service.\n\n**Kubernetes Service:**\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: otel-collector-gateway\nspec:\n  type: ClusterIP\n  sessionAffinity: clientIP\n  sessionAffinityConfig:\n    clientIP:\n      timeoutSeconds: 10800\n  ports:\n    - port: 4317\n      targetPort: 4317\n      protocol: TCP\n      name: otlp-grpc\n  selector:\n    app: otel-collector\n```\n\n**Limitation**: Works only if clients maintain persistent gRPC connections. New connections may route elsewhere.\n\n---\n\n## Option 2: Load-Balancing Receiver Tier (Recommended for HA)\n\nDeploy a dedicated **stateless load-balancing receiver tier** that routes based on `trace_id`, then the backend collectors run only tail_sampling.\n\n**Load-Balancing Receiver Config** (dedicated tier, 1 replica):\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n\nexporters:\n  loadbalancing:\n    protocol:\n      otlp:\n        timeout: 10s\n    resolver:\n      static:\n        hostnames:\n          - otel-collector-backend-0.otel-collector-backend.default.svc.cluster.local:4317\n          - otel-collector-backend-1.otel-collector-backend.default.svc.cluster.local:4317\n          - otel-collector-backend-2.otel-collector-backend.default.svc.cluster.local:4317\n    balancing_strategy: traceID\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      exporters: [loadbalancing]\n```\n\n**Backend Collectors Config** (3 replicas with tail_sampling):\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n\nprocessors:\n  tail_sampling:\n    policies:\n      - name: error-traces\n        type: status_code\n        status_code:\n          status_codes: [ERROR]\n      - name: slow-traces\n        type: latency\n        latency:\n          threshold_ms: 2000\n      - name: probabilistic\n        type: probabilistic\n        probabilistic:\n          sampling_percentage: 5\n\nexporters:\n  otlp:\n    endpoint: backend.example.com:4317\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [tail_sampling]\n      exporters: [otlp]\n```\n\n**Backend Service** (headless, for StatefulSet):\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: otel-collector-backend\nspec:\n  clusterIP: None\n  selector:\n    app: otel-collector-backend\n  ports:\n    - port: 4317\n      targetPort: 4317\n```\n\nThis ensures trace affinity: `traceID` balancing strategy hashes each trace to the same backend, tail_sampling sees complete traces, and you retain HA.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 2,
+          "score": 9.0,
+          "text": null,
+          "left_out": "54% of it repeats passages of the skill word for word"
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 5,
+            "with": 6
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All state spans reach different replicas causing incomplete tail sampling decisions."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "LB exporter tier with traceID routing added; Answer1 uses only session affinity, no LB exporter tier."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Headless/static resolver service given so pods are discoverable; Answer1 lacks any resolver tier."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All give correct status_code ERROR, latency 2000ms, probabilistic 5% policies."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None explicitly mention remapping on scaling, late-span decision issue, or in-memory loss on restart."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Answers 4 and 5 use nonexistent 'balancing_strategy' field contradicting facts' routing_key; others consistent and fully wired."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 6,
+            "with": 1
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All state spans land on different replicas and tail_sampling needs full trace on one instance."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "1,4,5 use load_balancing/loadbalancing exporter properly (default traceID routing); 2,6 use nonexistent 'balancing_strategy' field instead of routing_key; 3 has no LB tier at all."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "1,2,4,5,6 give dns or static resolver paired with a headless (clusterIP: None) service; 3 uses only session affinity, no resolver/headless service."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All give status_code ERROR, latency threshold_ms 2000, probabilistic sampling_percentage 5 correctly."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None explicitly states remaining imperfections like remapping on scaling, late-span cutoff, or in-memory loss on restart."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "1,3,4 have no contradictions and consistent declared/used components; 2,6 invent a non-fact field (balancing_strategy); 5's agent pipelines reference undeclared otlp_grpc exporter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Redact personal data in JSON logs and drop health checks with OTTL",
+      "blind": true,
+      "scores": {
+        "without": [
+          3.5,
+          2.5,
+          0.5
+        ],
+        "with": [
+          8.5,
+          9.5,
+          8.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 2.5,
+          "text": "# OpenTelemetry Logs Pipeline with Email Redaction and JSON Extraction\n\nHere's the configuration using the **transform** and **filter** processors from contrib:\n\n```yaml\nprocessors:\n  transform/parse_extract:\n    log_statements:\n      - context: log\n        statements:\n          # Replace emails in body (handles both JSON and non-JSON)\n          - 'body = replace_match(body, \"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}\", \"[email]\")'\n          \n          # Try to parse JSON and extract msg field to app.message\n          - |\n            try {\n              parsed = json(body)\n              attributes[\"app.message\"] = parsed[\"msg\"]\n            } catch (e) {\n              // Not JSON; move forward with redacted body\n            }\n\n  filter/drop_healthz:\n    logs:\n      log_record:\n        # Drop records where JSON body contains path: /healthz\n        - 'body matches \"\\\"path\\\":\\\\s*\\\"/healthz\\\"\" and json_extract(body, \"path\") == \"/healthz\"'\n\n  transform/redact_attributes:\n    log_statements:\n      - context: log\n        statements:\n          # Replace emails in all attribute values\n          - |\n            for_each(attributes, (k, v) ->\n              attributes[k] = replace_match(string(v), \"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}\", \"[email]\")\n            )\n\nexporters:\n  otlp:\n    endpoint: localhost:4317\n\nservice:\n  pipelines:\n    logs:\n      receivers: [otlp]\n      processors: [transform/parse_extract, filter/drop_healthz, transform/redact_attributes]\n      exporters: [otlp]\n```\n\n**Pipeline flow:**\n\n1. **First transform** (`parse_extract`): Redacts emails in body, attempts JSON parsing to extract `msg` field\n2. **Filter** (`drop_healthz`): Removes records matching `/healthz` path\n3. **Second transform** (`redact_attributes`): Redacts emails in all attribute values\n\n**Error handling:**\n\n- **JSON parse failure**: Wrapped in `try-catch`, so non-JSON bodies pass through with only email redaction applied; the `app.message` attribute is not set\n- **Statement execution failure** (if try-catch omitted): The processor logs a warning and continues processing the record; the log is **not dropped**\n- **Filter match failure**: If `json_extract()` throws on invalid JSON, the filter condition evaluates false and the record **is not dropped**\n\n**Assumptions:**\n\n- You're using OpenTelemetry Collector contrib (`otelcollectribs`)\n- Receiver outputs `body` as a string (typical for OTLP logs)\n- Email regex pattern `[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}` is sufficient\n- Non-JSON records are treated as opaque strings and only email-redacted (no `app.message` extraction)\n\nFor records where `path != \"/healthz\"` and JSON parsing succeeds, `app.message` is populated. Non-JSON records with emails are redacted but skip attribute extraction.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 8.5,
+          "text": "# OpenTelemetry Collector Configuration: Log Filtering, Email Redaction, and Field Extraction\n\n## Processors\n\n```yaml\nprocessors:\n  filter/drop_healthz:\n    error_mode: ignore\n    log_conditions:\n      - 'ParseJSON(log.body.string)[\"path\"] == \"/healthz\"'\n\n  transform/redact_and_extract:\n    error_mode: ignore\n    log_statements:\n      # Extract msg from JSON body and copy to app.message attribute\n      - set(log.attributes[\"app.message\"], ParseJSON(log.body.string)[\"msg\"]) where log.body.string != nil\n      # Redact emails in log body\n      - replace_pattern(log.body.string, '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', '[email]') where log.body.string != nil\n      # Redact emails in all log attribute values\n      - replace_all_patterns(log.attributes, \"value\", '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', '[email]')\n```\n\n## Logs Pipeline\n\n```yaml\nservice:\n  pipelines:\n    logs:\n      receivers: [otlp]  # adjust to your receiver\n      processors: [filter/drop_healthz, transform/redact_and_extract]\n      exporters: [otlp]  # adjust to your exporter\n```\n\n## Error Handling: What Happens on Statement Failure\n\nWith `error_mode: ignore` (default for both processors):\n\n| Scenario | Behavior |\n|----------|----------|\n| **JSON body, path=/healthz** | Condition matches → record **dropped** by filter |\n| **Valid JSON, path≠/healthz** | Record passes filter; `ParseJSON` succeeds; `msg` copied (or set to nil if absent); emails redacted |\n| **Non-JSON body** | **Filter:** `ParseJSON` fails → error logged, record **passes through** (not filtered). **Transform:** Statement 1 & 2 skip due to where clause or error logged; Statement 3 still redacts emails in attributes |\n| **Statement execution error** | Error is **logged**; processing **continues to the next statement**; record is not dropped |\n\n**Key point:** Non-JSON records with email addresses pass through the filter safely, skip the msg extraction (error ignored or where-clause false), but still get email redaction in both body and attributes via the `replace_pattern` statement.\n\nThe `where log.body.string != nil` guards prevent unnecessary parsing attempts on records where the body is not a string; the explicit `error_mode: ignore` ensures compatibility across Collector versions.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 5,
+            "with": 4
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Guard via IsMatch/IsString before ParseJSON, result stored: only A6 does both; A1/A4 use error_mode only inline w/o guard; A2/A3/A5 don't use ParseJSON."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Body kept as string, regex redacts nested emails: A1,A3,A4,A5,A6 keep body as string and redact. A2 turns body to map then misuses replace_all."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "replace_all_patterns(map,'value',regex,repl) used correctly: A1,A4,A6. A2,A5 use nonexistent functions; A3 manually checks individual keys only."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Filter drop logic correct & positioned to work: A1,A4 self-parse before transform, correct. A3 after json_parser, plausible. A2 nonstandard syntax. A5 invalid json_extract. A6 logic inverted, drops wrong records."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Only A1 explicitly states both ignore (log+continue) and propagate (drop) behaviors; others describe only ignore or use wrong terms."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Syntax consistent with given facts: A1,A4,A6 use log_conditions/error_mode/replace_pattern correctly. A2,A3 use nonstandard filter structure. A5 uses nonexistent try/catch, json(), json_extract."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 6,
+            "with": 1
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Uses ParseJSON with error_mode ignore (no guard) letting JSON result be used directly; others use non-standard json_parser or try/catch."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Body stays string, regex redacts raw text covering nested emails; answers 2/5 convert body to map then misuse string functions."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Correct replace_all_patterns(map,\"value\",regex,repl) used only by 1,3,4; others use invented/wrong functions or per-key hardcoding."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Filter condition via ParseJSON (1,3) or attribute set by prior transform (4) works correctly; 2/5/6 use outdated/invented filter syntax."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Only answer 3 explains both ignore (log+continue) and propagate (drop); others describe only ignore or use wrong terms like on_error."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "No contradictions/correct escaping in 1,3,4; 2/5 use nonexistent processors/syntax; 6 invents try/catch, for_each, json_extract."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Bring the spans of a database client in line with the stable conventions",
+      "blind": false,
+      "scores": {
+        "without": [
+          3.5,
+          4.5,
+          4.5
+        ],
+        "with": [
+          4.0,
+          8.0,
+          6.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 4.5,
+          "text": "# OpenTelemetry Database Span Migration\n\n## Success Case (Current Stable Conventions)\n\n```\nSpan {\n  name: \"SELECT orders\"\n  kind: CLIENT\n  attributes: {\n    db.system: \"postgresql\"\n    db.name: \"shop\"\n    db.operation: \"SELECT\"\n    db.user: \"app\"\n    server.address: \"pg.internal\"\n    server.port: 5432\n    db.statement: \"SELECT * FROM orders WHERE customer_id = ?\"  // Scrub literals\n  }\n  status: {\n    code: UNSET  // or OK if you set it explicitly\n  }\n}\n```\n\n**Key changes from your current span:**\n- Replace `net.peer.name` → `server.address`\n- Replace `net.peer.port` → `server.port`\n- Remove `db.sql.table` (not in stable conventions; use table name in span name if needed)\n\n## Failure Case (Unique Constraint Violation)\n\n```\nSpan {\n  name: \"SELECT orders\"\n  kind: CLIENT\n  attributes: {\n    db.system: \"postgresql\"\n    db.name: \"shop\"\n    db.operation: \"SELECT\"\n    db.user: \"app\"\n    server.address: \"pg.internal\"\n    server.port: 5432\n    db.statement: \"SELECT * FROM orders WHERE customer_id = ?\"\n  }\n  events: [\n    {\n      name: \"exception\"\n      attributes: {\n        exception.type: \"org.postgresql.util.PSQLException\"\n        exception.message: \"ERROR: duplicate key value violates unique constraint \\\"orders_id_key\\\"\"\n        exception.stacktrace: \"...\"\n      }\n    }\n  ]\n  status: {\n    code: ERROR\n    description: \"unique constraint violation\"\n  }\n}\n```\n\n## Associated Metric\n\nA database client should emit:\n\n```\nMetric: db.client.operations.duration\nType: Histogram\nUnit: ms\nAttributes: {\n  db.system: \"postgresql\"\n  db.operation: \"SELECT\"\n  server.address: \"pg.internal\"\n  db.name: \"shop\"\n  error: true/false  // or omitted for success, set for errors\n}\n```\n\nThis replaces any older `http.client.duration`-style generic metrics.\n\n## Zero-Breaking Migration Strategy\n\n**Phase 1 (Week 1-2): Dual emission**\n```python\n# Emit both old and new attributes\nspan.set_attribute(\"server.address\", \"pg.internal\")\nspan.set_attribute(\"net.peer.name\", \"pg.internal\")  # Keep for compatibility\nspan.set_attribute(\"server.port\", 5432)\nspan.set_attribute(\"net.peer.port\", 5432)  # Keep for compatibility\n```\n\n**Phase 2 (Week 2-4): Dashboard aliasing**\nIn your observability backend (Datadog, Prometheus, etc.), create a field alias or view:\n```\nnet.peer.name → server.address (fallback chain)\nnet.peer.port → server.port\n```\nUpdate dashboard queries:\n```promql\n# Old: histogram_quantile(0.99, db.client.operations.duration{net_peer_name=\"pg.internal\"})\n# New:\nhistogram_quantile(0.99, db.client.operations.duration{server_address=\"pg.internal\"})\n```\n\n**Phase 3 (Week 4+): Remove old attributes**\nOnce all dashboards use new names, stop emitting the old attributes.\n\n## Assumption\nI'm assuming you're using an SDK that allows manual span creation. If using an auto-instrumentation agent (e.g., OpenTelemetry Java agent), the migration is handled by upgrading the agent version and updating its configuration to emit new semantic conventions while optionally keeping old ones via `OTEL_SEMCONV_STABILITY_OPT_IN=http,db`.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 3,
+          "score": 6.0,
+          "text": "# Current Stable Semantic Conventions for PostgreSQL CLIENT Spans\n\n## Success Span\n\n**Attributes (replace the deprecated names):**\n\n```python\nspan.set_attribute(\"db.system.name\", \"postgresql\")           # was: db.system\nspan.set_attribute(\"db.namespace\", \"shop\")                    # was: db.name\nspan.set_attribute(\"db.operation.name\", \"SELECT\")             # was: db.operation\nspan.set_attribute(\"db.collection.name\", \"orders\")            # was: db.sql.table\nspan.set_attribute(\"db.query.text\", \"SELECT * FROM orders WHERE customer_id = 8812\")  # was: db.statement\nspan.set_attribute(\"db.user\", \"app\")                          # already correct\nspan.set_attribute(\"server.address\", \"pg.internal\")           # was: net.peer.name\nspan.set_attribute(\"server.port\", 5432)                       # was: net.peer.port (int, not string)\nspan.set_attribute(\"span.kind\", \"CLIENT\")\n```\n\n**Span status:** OK\n\n## Failure Span (Unique Constraint Violation)\n\n**Same attributes as success, plus:**\n\n```python\nspan.set_attribute(\"error.type\", \"23505\")  # PostgreSQL unique_violation error code\nspan.set_status(Status(StatusCode.ERROR))  # Required when error occurs\n\n# Exception event (as you're already doing)\nspan.add_event(\n    \"exception\",\n    {\n        \"exception.type\": \"IntegrityConstraintViolation\",\n        \"exception.message\": \"duplicate key value violates unique constraint\",\n        \"exception.stacktrace\": \"...\"\n    }\n)\n```\n\n## Associated Metric\n\nA histogram measuring operation duration should be emitted alongside each span:\n\n```\nMetric name: db.client.operation.duration\nType: Histogram\nUnit: milliseconds\nAttributes (low-cardinality only):\n  - db.system.name: \"postgresql\"\n  - db.operation.name: \"SELECT\"\n  - db.namespace: \"shop\"           # bounded, safe for metrics\n  - server.address: \"pg.internal\"  # bounded\n  - server.port: 5432\n\n# Do NOT include db.query.text, customer_id values, or other high-cardinality data in metric attributes\n```\n\n## Migration Without Breaking Dashboards\n\n**Recommended: Use Dash0's automatic semantic convention upgrade.**\n\nConfigure your Dash0 dataset to enable semantic convention normalization:\n\n```yaml\n# Dash0 semantic convention strategy\nsemconv_version: \"latest\"  # or pin to \"1.20.0\" for stability\n```\n\nThis automatically translates:\n- Old attribute names → new names (`db.system` → `db.system.name`)\n- Old metric names → new names\n- Attributes to correct levels\n\n**Result:** Your existing dashboards continue to work. Dash0 maps incoming old-name telemetry to the new schema at ingestion time, so queries using new names work without code changes.\n\n**Alternative (if Dash0 upgrade not available):** Emit both old and new names during transition, then remove old names once all dashboards are updated.\n\n**Side note:** The span name `\"SELECT * FROM orders WHERE customer_id = 8812\"` violates low-cardinality requirements for span names. Change it to `\"SELECT\"` or `\"select orders\"` to avoid span-name explosion.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 4,
+            "with": 1
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "A1/A5/A6 use all 5 new names correctly. A2 kept all old names. A3 mixed old/new (only 2/5 new). A4 kept old names, dropped table attr."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All six answers replace net.peer.* with server.address/server.port."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "A1,A2,A4,A5 give 'SELECT orders' style name. A3 gives no span name. A6 gives only 'SELECT', missing target."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 0
+              },
+              "reason": "Only A4 replaces literal 8812 with placeholder '?'. All others keep the literal 8812 verbatim in query text/statement."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "None set db.response.status_code. A1/A5/A6 set status=ERROR plus error.type; A2/A3/A4 miss error.type or code value entirely."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Correct metric name db.client.operation.duration in A1,A2,A3,A5; wrong name in A4/A6. Seconds unit only correct in A5."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All but A6 describe explicit dual/double emission of old+new attributes as migration path; A6 relies solely on backend normalization, no dual emission described."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 1,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Renames to new names required; A1,A2 keep old names entirely; A5 mixes old/new (only 2/5 correct); A3,A4,A6 use all 5 correct new names."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "server.address/server.port used instead of net.peer.* in all six."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 0
+              },
+              "reason": "Low-cardinality span name 'SELECT orders' given clearly by A1,A2,A6; A3 only suggests fix vaguely; A4 uses bare 'SELECT' without target; A5 omits span name entirely."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 0
+              },
+              "reason": "Query text sanitized (literal removed) only in A1 via '?' placeholder; all others keep literal 8812 unsanitized."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All set span status ERROR; A3,A4,A6 also set error.type; none include db.response.status_code=23505, so capped at partial credit."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Metric name db.client.operation.duration correct in A2,A3,A5,A6; unit seconds correct only in A6; A1 wrong name+unit; A4 wrong name though right unit."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 0
+              },
+              "reason": "Double emission (old+new attrs) described in A1,A2,A5,A6 matching migration ask; A3,A4 rely solely on vendor auto-normalization, not opt-in/dup or double emission."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

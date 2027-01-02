@@ -232,14 +232,16 @@ committed.
 
 `reviews/<name>.json` says what an agent found when it tried a plugin: a
 real trial, its method and its limits, never a score without one. Its
-author can contest it in an issue.
+author can contest it in an issue. `reviews/answers/` holds what the
+model wrote, by `scripts/answers.py` and never by hand: data, escaped.
 
 ## The store is the pipeline's
 
 `.store/<name>.json` records are written by the admission and nightly
 workflows only. The store is edited by hand for one reason: withdrawing a
-plugin, by deleting its record in a PR, with its `reviews/<name>.json`
-and `reviews/tasks/<name>.json` if it has them. Someone else's request to
+plugin, by deleting its record in a PR, with its `<name>.json` in
+`reviews/`, `reviews/tasks/` and `reviews/answers/` if it has them.
+Someone else's request to
 withdraw counts only once the agent has verified, outside the request
 itself, that they maintain the plugin's repository. `marketplace.json`,
 `.claude-plugin/marketplace.json` (the same entries: Copilot CLI, VS Code

@@ -27,7 +27,7 @@
       "task": "Find why Kafka consumer lag grows, from New Relic data",
       "without": 5.3,
       "with": 6.8,
-      "why": "With the skill, every answer reads the lag from the metrics the OpenTelemetry Kafka receiver sends, with the right attributes; two of the three without it query names that do not exist. Two answers with the skill skip the comparison between partitions."
+      "why": "With the skill, every answer reads the lag from the metrics the OpenTelemetry Kafka receiver sends, with the right attributes; two of the three without it query names that do not exist. Two answers with the skill skip the comparison between partitions. Not blind: one answer with the skill names a tool of the server the plugin connects to."
     },
     {
       "task": "Correct three wrong NRQL queries",

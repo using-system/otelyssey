@@ -1,0 +1,291 @@
+{
+  "plugin": "trogonstack-otel",
+  "sha": "8a6be53417e3f6b472e0919fa922a4514810c29a",
+  "version": "0.2.0",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "note": "Written by a small model, not by the plugin's author, and not corrected. For each task, several answers were written on each side; the one shown has the median score, mistakes included. Check a command or a configuration before you use it.",
+  "traces": [],
+  "tasks": [
+    {
+      "task": "Review a list of proposed metrics before they ship",
+      "blind": true,
+      "scores": {
+        "without": [
+          4.5,
+          5.5,
+          6.0
+        ],
+        "with": [
+          8.0,
+          8.5,
+          8.5
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 5.5,
+          "text": "# OpenTelemetry Metrics Review & Corrections\n\n## 1) `payment_requests_total` → **`payment.requests`**\n- **Instrument:** Counter ✓ Correct\n- **Unit:** ~~\"requests\"~~ → **\"1\"** (dimensionless, per UCUM standard)\n- **Attributes:** `status` ✓; `customer_id` — **remove** (high cardinality risk)\n- **Reason:** \"total\" suffix is redundant for counters; \"requests\" isn't a valid UCUM unit; customer_id as attribute creates cardinality explosion; move to resource attributes if needed.\n\n## 2) `payment.latency_ms` → **`payment.latency`**\n- **Instrument:** ~~Gauge~~ → **Histogram** (captures distribution, not single point)\n- **Unit:** ~~\"ms\"~~ → **\"ms\"** ✓ (valid UCUM; remove from name)\n- **Attributes:** ~~`endpoint` (full URL)~~ → **`http.route`** or **`rpc.method`** (semantic convention, bounded cardinality)\n- **Reason:** Gauge shows instantaneous value; latency requires histogram for percentiles/distribution; full URLs are high-cardinality anti-pattern; use semantic conventions.\n\n## 3) `payments.active` → **`payment.active`**\n- **Instrument:** ~~Counter~~ → **UpDownCounter** (incremented and decremented)\n- **Unit:** \"1\" ✓ Correct\n- **Attributes:** Add context (e.g., `status`, `payment.type`)\n- **Reason:** Counters are monotonically increasing only; this metric requires bidirectional changes; use singular noun per convention.\n\n## 4) `payment.errors` → **Remove as separate metric**\n- **Corrected approach:** Use `payment.requests` counter with `status=\"failed\"` attribute\n- **Reason:** This is redundant; don't create separate counters for subsets of events. Let status attribute segment the data. Reduces metric cardinality and maintenance burden.\n\n## 5) `queue.memory.mb` → **`queue.memory`**\n- **Instrument:** Gauge ✓ Correct\n- **Unit:** ~~\"MB\"~~ → **\"By\"** (bytes per UCUM), or standardize on normalized unit\n- **Attributes:** Add **`queue.name`** or `queue.id` for identification\n- **Reason:** Don't embed units in metric names; \"MB\" is colloquial, not UCUM (use \"By\" for bytes); gauge is correct for memory snapshots.\n\n---\n\n**Summary:** Apply UCUM units, avoid high-cardinality attributes, use semantic conventions, consolidate redundant metrics, and match instruments to actual behavior (UpDownCounter for bidirectional, Histogram for distributions).",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 2,
+          "score": 8.5,
+          "text": "# OpenTelemetry Metric Review: Payment Service\n\n## Issues Found & Corrections\n\n| # | Current Name | Issues | **Corrected Name** | **Instrument** | **Unit** | **Attributes** | **Resource Attr** |\n|---|---|---|---|---|---|---|---|\n| 1 | `payment_requests_total` | Service name in metric name; `_total` suffix (confuses delta backends); \"requests\" as unit; `customer_id` is high-cardinality (user ID equivalent) | `transaction.count` | Counter | `{request}` or `1` | `transaction.status` (e.g., \"success\", \"failed\") | `service.name=payment` |\n| 2 | `payment.latency_ms` | Unit `ms` in name (belongs in metadata); Gauge wrong for latency (use Histogram for distribution); full URL attribute is high-cardinality trap | `payment.operation.duration` | **Histogram** | `s` (UCUM seconds) | `http.method`, `http.route` (NOT full URL) | `service.name=payment` |\n| 3 | `payments.active` | Pluralized name (UpDownCounter names must NOT be pluralized); wrongly typed as Counter | `payment.active` | **UpDownCounter** | `1` | Increment/decrement must use **same attribute values** | `service.name=payment` |\n| 4 | `payment.errors` | Anti-pattern: separate counter for failures | **Eliminate.** Use `transaction.count` with `transaction.status=\"failed\"` attribute on metric 1 instead. If separate metric required: `payment.transaction.failure.count` | Counter | `{error}` or `1` | `error.type` (if tracking error categories) | `service.name=payment` |\n| 5 | `queue.memory.mb` | Unit `mb` in name (metadata only); non-standard unit prefix; unclear queue scope | `queue.memory.usage` (or `messaging.queue.memory.usage` if this is a message queue) | Gauge | `By` (bytes, not `MiBy`) | `queue.name` | — |\n\n---\n\n## Key Violations Summary\n\n1. **Service name in metric names** → Move `payment`, `payment_service` to `service.name` resource attribute\n2. **Units in metric names** → Never use `_ms`, `_mb`, or `_total` in names; use the unit metadata field\n3. **High-cardinality attributes** → Remove `customer_id` from metric attributes (belongs in logs/spans if needed)\n4. **Wrong instrument type** → Gauge ≠ latency (use Histogram); Counter ≠ increment/decrement (use UpDownCounter)\n5. **Full URLs as attributes** → Cardinality explosion; use parsed `http.route` or `http.path_template` instead\n6. **Redundant counters** → Combine metric 1 + metric 4 into single `transaction.count` with status attribute\n\n---\n\n## Revised Instrumentation Example\n\n```python\n# Metric 1: Combined transaction counter with status\ntransaction_counter = meter.create_counter(\n    name=\"transaction.count\",\n    unit=\"{request}\",\n    description=\"Count of payment transactions\"\n)\ntransaction_counter.add(1, attributes={\"transaction.status\": \"success\"})\ntransaction_counter.add(1, attributes={\"transaction.status\": \"failed\"})\n\n# Metric 2: Histogram for operation duration\noperation_histogram = meter.create_histogram(\n    name=\"payment.operation.duration\",\n    unit=\"s\",\n    description=\"Payment operation latency\"\n)\noperation_histogram.record(0.250, attributes={\"http.method\": \"POST\", \"http.route\": \"/api/checkout\"})\n\n# Metric 3: UpDownCounter for active transactions\nactive_counter = meter.create_up_down_counter(\n    name=\"payment.active\",\n    unit=\"1\",\n    description=\"Active payment operations\"\n)\n# On start (attrs must match decrement):\nactive_counter.add(1, attributes={\"payment.type\": \"card\"})\n# On end (same attrs):\nactive_counter.add(-1, attributes={\"payment.type\": \"card\"})\n\n# Metric 5: Gauge for queue memory\nmemory_gauge = meter.create_gauge(\n    name=\"queue.memory.usage\",\n    unit=\"By\",\n    description=\"Memory used by payment queue\",\n    callbacks=[lambda obs: obs.observe(67108864, {\"queue.name\": \"payment_job_queue\"})]\n)\n```\n\n**Assumption:** Payment operations map to transaction semantics; if these are HTTP endpoints, use `http.server.*` patterns instead.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 6,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "C1: dotted name, no _total, unit {request}, customer_id removed"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "C2: Histogram, unit s, .duration name, route not full URL"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "C3: UpDownCounter correct but none use annotated unit like {payment}"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "C4: non-plural name or explicit increment=decrement attribute match"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "C5: merge into metric1, use error.type absent on success"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "C6: unit By, out of name, .usage-like name"
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 3,
+            "with": 5
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Dotted name, no _total, {request} unit, customer_id removed explicitly in 1,2,5; unit wrong in 3,4; 6 kept _total and unit 1."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Need .duration name, unit s, route not URL. 1,2,5 fully correct; 3,4,6 kept ms unit and no .duration suffix."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All correctly switch to UpDownCounter but none use annotated unit like {payment}; unit stays plain '1'."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Non-plural name satisfies rule; explicit attribute-matching stated in 1,2,5; others rely only on naming or omit consistency note; 6 kept plural name."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All eliminate second metric but vary in attribute naming (error.type vs status) and rarely state absence-on-success explicitly."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All use By unit and name out of unit, acceptable naming variants."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Rename the spans of a service and place their attributes",
+      "blind": true,
+      "scores": {
+        "without": [
+          4.0,
+          7.5,
+          4.0
+        ],
+        "with": [
+          7.0,
+          9.0,
+          8.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 1,
+          "score": 4.0,
+          "text": "# OpenTelemetry Span Guidelines\n\n## 1. HTTP Server: `GET /users/8812/orders?page=2`\n- **Correct span name**: `/users/{userId}/orders`\n- **Span kind**: `SERVER`\n- **Main attributes**: `http.method=GET`, `http.target=/users/8812/orders?page=2`, `http.status_code`, `http.url`, `http.scheme`, `http.server_name`\n- **What's wrong**: Span name includes the actual user ID (8812) instead of a placeholder. This causes cardinality explosion. Query parameters belong in attributes, not the span name.\n\n## 2. HTTP Client: `call-inventory-http://inventory:8080/v1/items/77`\n- **Correct span name**: `GET /v1/items/{itemId}` or `POST /v1/items` (method + template path)\n- **Span kind**: `CLIENT`\n- **Main attributes**: `http.method=GET`, `http.target=/v1/items/77`, `http.url=http://inventory:8080/v1/items/77`, `server.address=inventory`, `server.port=8080`, `http.status_code`\n- **What's wrong**: Arbitrary prefix \"call-inventory\" isn't standard. Full URL doesn't belong in span name. Actual item ID (77) creates high cardinality—use path templates like `{itemId}`.\n\n## 3. PostgreSQL: `INSERT INTO orders(id,total) VALUES (9,12.5)`\n- **Correct span name**: `INSERT` or `INSERT orders`\n- **Span kind**: `INTERNAL`\n- **Main attributes**: `db.system=postgresql`, `db.name`, `db.user`, `db.operation=INSERT`, `db.table=orders`, `server.address`, `server.port`\n- **What's wrong**: Full SQL statement with actual values in the span name is a security and cardinality risk. Keep only operation + table. The statement belongs in attributes if needed.\n\n## 4. Kafka Producer: `kafka`\n- **Correct span name**: `orders publish` or `orders send`\n- **Span kind**: `PRODUCER`\n- **Main attributes**: `messaging.system=kafka`, `messaging.destination_name=orders`, `messaging.operation=publish`, `messaging.message_id` (if available)\n- **What's wrong**: Too generic. Must include the topic name to distinguish between different producers.\n\n## 5. Kafka Consumer: `process message 5f2a`\n- **Correct span name**: `orders receive` or `orders process`\n- **Span kind**: `CONSUMER`\n- **Main attributes**: `messaging.system=kafka`, `messaging.destination_name=orders`, `messaging.operation=receive`, `messaging.message_id=5f2a`\n- **What's wrong**: Message ID (5f2a) in the span name creates cardinality explosion. Keep only topic + operation; put message ID in attributes.\n\n## 6. gRPC Client: `grpc call`\n- **Correct span name**: `/shop.v1.Payments/Charge`\n- **Span kind**: `CLIENT`\n- **Main attributes**: `rpc.system=grpc`, `rpc.service=shop.v1.Payments`, `rpc.method=Charge`, `rpc.grpc.status_code`, `server.address`, `server.port`\n- **What's wrong**: Too vague. Must use the fully-qualified RPC path: `/package.Service/Method`.\n\n## 7. Background Job: `cleanup-2027-01-02`\n- **Correct span name**: `cleanup`\n- **Span kind**: `INTERNAL`\n- **Main attributes**: Custom job metadata (e.g., `job.name=cleanup`, `job.type=scheduled`)\n- **What's wrong**: Including the date causes a new span name every day (cardinality explosion). The job name should be stable; execution date belongs in attributes or logs.\n\n**Core principle**: Span names must be **low-cardinality templates**, not high-cardinality instance data. Use `{placeholder}` for dynamic values; put actual values in attributes.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 3,
+          "score": 8.0,
+          "text": "# OpenTelemetry Span Naming Review\n\n## 1) HTTP Server: `GET /users/8812/orders?page=2`\n\n**What's wrong**: Raw path with specific user ID (8812) creates high cardinality; query params should not appear in span name.\n\n| Aspect | Value |\n|--------|-------|\n| **Right Span Name** | `GET /users/:id/orders` |\n| **Span Kind** | `SERVER` |\n| **Main Attributes** | `http.request.method=\"GET\"`, `http.route=\"/users/:id/orders\"`, `user.id=\"8812\"`, `http.response.status_code=200` |\n\n---\n\n## 2) HTTP Client: `call-inventory-http://inventory:8080/v1/items/77`\n\n**What's wrong**: Service name in span name; full URL with specific item ID (77); method unknown.\n\n| Aspect | Value |\n|--------|-------|\n| **Right Span Name** | `HTTP` (or `GET /v1/items/:id` if method/route can be inferred) |\n| **Span Kind** | `CLIENT` |\n| **Main Attributes** | `http.request.method=\"GET\"`, `server.address=\"inventory\"`, `server.port=8080`, `url.full=\"http://inventory:8080/v1/items/77\"`, `item.id=\"77\"`, `http.response.status_code=200` |\n\n---\n\n## 3) PostgreSQL: `INSERT INTO orders(id,total) VALUES (9,12.5)`\n\n**What's wrong**: Non-parameterized query with literal values; violates cardinality; specific data in name.\n\n| Aspect | Value |\n|--------|-------|\n| **Right Span Name** | `INSERT orders` |\n| **Span Kind** | `CLIENT` |\n| **Main Attributes** | `db.system=\"postgresql\"`, `db.operation.name=\"INSERT\"`, `db.collection.name=\"orders\"`, `db.statement=\"INSERT INTO orders(id,total) VALUES (?,?)\"` (sanitized), `server.address`, `server.port` |\n\n---\n\n## 4) Kafka Producer: `kafka`\n\n**What's wrong**: Too generic; missing operation and destination.\n\n| Aspect | Value |\n|--------|-------|\n| **Right Span Name** | `send orders` |\n| **Span Kind** | `PRODUCER` |\n| **Main Attributes** | `messaging.system=\"kafka\"`, `messaging.destination.name=\"orders\"`, `messaging.operation.name=\"send\"` |\n\n---\n\n## 5) Kafka Consumer: `process message 5f2a`\n\n**What's wrong**: Generic \"message\"; specific message ID (5f2a) in name creates high cardinality.\n\n| Aspect | Value |\n|--------|-------|\n| **Right Span Name** | `process orders` |\n| **Span Kind** | `CONSUMER` |\n| **Main Attributes** | `messaging.system=\"kafka\"`, `messaging.destination.name=\"orders\"`, `messaging.operation.name=\"process\"`, `messaging.message.id=\"5f2a\"` |\n\n---\n\n## 6) gRPC Client: `grpc call` for Charge method\n\n**What's wrong**: Generic \"grpc call\"; doesn't use actual service/method names.\n\n| Aspect | Value |\n|--------|-------|\n| **Right Span Name** | `shop.v1.Payments/Charge` |\n| **Span Kind** | `CLIENT` |\n| **Main Attributes** | `rpc.system=\"grpc\"`, `rpc.service=\"shop.v1.Payments\"`, `rpc.method=\"Charge\"`, `server.address`, `server.port`, `rpc.grpc.status_code=0` |\n\n---\n\n## 7) Background Job: `cleanup-2027-01-02`\n\n**What's wrong**: Timestamp (2027-01-02) in span name creates high cardinality; breaks low-cardinality principle.\n\n| Aspect | Value |\n|--------|-------|\n| **Right Span Name** | `cleanup` |\n| **Span Kind** | `INTERNAL` |\n| **Main Attributes** | `job.name=\"cleanup\"`, any job-specific ID or scheduler info in attributes, not the span name |",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 1,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Name must be GET + route template + http.route attribute. A1 lacks GET prefix and http.route; A4 lacks http.route attribute. Others include GET template, SERVER, http.route."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All used a template name instead of plain GET (fact says no low-cardinality template known), losing naming credit, but all correctly set CLIENT kind and address in url/server.address attributes."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Name INSERT orders correct in most; A1 and A4 wrongly set kind INTERNAL instead of CLIENT, losing the point. Others correctly CLIENT with statement moved to attribute."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Operation-then-destination order (send/publish orders) required; A2,A3,A6 get order right fully; A1,A4,A5 reverse order (orders send/publish) losing a point despite correct PRODUCER/attribute."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Need process/consume orders order plus messaging.message.id. A3,A6 fully correct; A2 right name but wrong attribute (offset not message.id); A1,A4,A5 wrong order or invalid operation (receive)."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All correctly use shop.v1.Payments/Charge (slash variants accepted) with CLIENT kind."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Need constant name, INTERNAL, and date value in an attribute. A5 and A6 include explicit date attribute (job.scheduled_time/job.execution.date); others only mention it abstractly without a concrete attribute."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 4,
+            "with": 1
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "GET prefix + route template + http.route attribute required; A4/A5 lack http.route attribute despite naming."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All invent a template though task says no route known; only A6 explicitly offers plain GET as fallback matching rubric."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Name+CLIENT+query text required; A4/A5 wrongly use INTERNAL kind, failing despite having query text attribute."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Correct order 'send orders' vs reversed 'orders send/publish' in several; attribute present in all."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Correct 'process orders' + messaging.message.id; others use wrong order, wrong operation term, or wrong attribute name (offset)."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All correctly identify CLIENT and the full method name, with or without leading slash."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Constant name+INTERNAL correct in all; only A2 and A6 explicitly place the date in an attribute."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

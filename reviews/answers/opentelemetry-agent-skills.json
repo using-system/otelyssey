@@ -1,0 +1,423 @@
+{
+  "plugin": "opentelemetry-agent-skills",
+  "sha": "7629532a1735e960018220734069a149d6840516",
+  "version": "1.1.0",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "note": "Written by a small model, not by the plugin's author, and not corrected. For each task, several answers were written on each side; the one shown has the median score, mistakes included. Check a command or a configuration before you use it.",
+  "traces": [],
+  "tasks": [
+    {
+      "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
+      "blind": true,
+      "scores": {
+        "without": [
+          5.0,
+          7.5,
+          7.5
+        ],
+        "with": [
+          8.5,
+          8.0,
+          9.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 7.5,
+          "text": "# Root Cause\n\nWhen load balancing across three collector replicas without trace affinity, spans from the same trace are routed to different instances via round-robin. Each collector's tail_sampling processor only sees a portion of the trace, causing:\n\n- **Duration sampling fails**: Processor can't calculate total trace duration across split spans\n- **Error detection incomplete**: Error spans might hit one collector while siblings hit others; some collectors drop spans independently\n- **Inconsistent sampling decisions**: Different replicas make conflicting decisions on incomplete data\n\nResult: Spans dropped because the sampling processor that saw them decided to drop them, while spans sent to other replicas were kept or dropped independently.\n\n---\n\n# Solution: Trace Affinity Routing\n\nAll spans of the same trace must reach the **same collector instance**. Two approaches:\n\n## Option 1: Service Session Affinity (Simple, HA preserved)\n\nConfigure the ClusterIP service with `clientIP` affinity so clients stay connected to one replica. This works if your applications maintain persistent connections to the service.\n\n**Kubernetes Service:**\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: otel-collector-gateway\nspec:\n  type: ClusterIP\n  sessionAffinity: clientIP\n  sessionAffinityConfig:\n    clientIP:\n      timeoutSeconds: 10800\n  ports:\n    - port: 4317\n      targetPort: 4317\n      protocol: TCP\n      name: otlp-grpc\n  selector:\n    app: otel-collector\n```\n\n**Limitation**: Works only if clients maintain persistent gRPC connections. New connections may route elsewhere.\n\n---\n\n## Option 2: Load-Balancing Receiver Tier (Recommended for HA)\n\nDeploy a dedicated **stateless load-balancing receiver tier** that routes based on `trace_id`, then the backend collectors run only tail_sampling.\n\n**Load-Balancing Receiver Config** (dedicated tier, 1 replica):\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n\nexporters:\n  loadbalancing:\n    protocol:\n      otlp:\n        timeout: 10s\n    resolver:\n      static:\n        hostnames:\n          - otel-collector-backend-0.otel-collector-backend.default.svc.cluster.local:4317\n          - otel-collector-backend-1.otel-collector-backend.default.svc.cluster.local:4317\n          - otel-collector-backend-2.otel-collector-backend.default.svc.cluster.local:4317\n    balancing_strategy: traceID\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      exporters: [loadbalancing]\n```\n\n**Backend Collectors Config** (3 replicas with tail_sampling):\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n\nprocessors:\n  tail_sampling:\n    policies:\n      - name: error-traces\n        type: status_code\n        status_code:\n          status_codes: [ERROR]\n      - name: slow-traces\n        type: latency\n        latency:\n          threshold_ms: 2000\n      - name: probabilistic\n        type: probabilistic\n        probabilistic:\n          sampling_percentage: 5\n\nexporters:\n  otlp:\n    endpoint: backend.example.com:4317\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [tail_sampling]\n      exporters: [otlp]\n```\n\n**Backend Service** (headless, for StatefulSet):\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: otel-collector-backend\nspec:\n  clusterIP: None\n  selector:\n    app: otel-collector-backend\n  ports:\n    - port: 4317\n      targetPort: 4317\n```\n\nThis ensures trace affinity: `traceID` balancing strategy hashes each trace to the same backend, tail_sampling sees complete traces, and you retain HA.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 8.5,
+          "text": "# Root Cause\n\n**tail_sampling is stateful**: it buffers all spans of a trace by `trace_id` and makes a single keep/drop decision after `decision_wait`. When spans of the same trace arrive on different Collector replicas (due to round-robin load balancing), each replica buffers incomplete trace fragments independently. Some replicas sample while others drop, and the sampling decision is never synchronized—so spans sampled by Replica A get merged with decision-dropped spans from Replica B, producing incomplete traces downstream.\n\n# Solution\n\nUse the **`load_balancing` exporter** to route all spans of the same trace to the same Collector instance via trace-ID consistent hashing. This ensures trace affinity before tail_sampling runs.\n\n## Recommended Architecture: 3-Tier Setup\n\n```\nApplications → Frontend Service (1–3 gateways, load-balance by round-robin)\n             ↓\n             Frontend Collectors: otlp receiver + load_balancing exporter (routes by traceID)\n             ↓\n             Backend Service (StatefulSet or Deployment of 3 Collectors)\n             ↓\n             Backend Collectors: otlp receiver + tail_sampling + downstream exporters\n```\n\n## Configuration\n\n### Frontend Collector (`frontend-config.yaml`)\n\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\n\nexporters:\n  load_balancing:\n    routing_key: traceID\n    protocol:\n      otlp:\n        tls:\n          insecure: true\n    resolver:\n      k8s:\n        service: otel-backend  # backend service name\n        ports: [4317]\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      exporters: [load_balancing]\n```\n\n### Backend Collector (`backend-config.yaml`)\n\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\n\nprocessors:\n  tail_sampling:\n    decision_wait: 10s\n    num_traces: 50000\n    policies:\n      - name: errors\n        type: status_code\n        status_code:\n          status_codes: [ERROR]\n      - name: slow\n        type: latency\n        latency:\n          threshold_ms: 2000\n      - name: baseline\n        type: probabilistic\n        probabilistic:\n          sampling_percentage: 5\n\nexporters:\n  otlp:\n    endpoint: downstream-backend:4317\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [tail_sampling]\n      exporters: [otlp]\n```\n\n## Kubernetes Services\n\n### Frontend Service (round-robin is fine here)\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: otel-frontend\nspec:\n  type: ClusterIP\n  selector:\n    app: otel-collector-frontend\n  ports:\n    - name: otlp-grpc\n      port: 4317\n      protocol: TCP\n    - name: otlp-http\n      port: 4318\n      protocol: TCP\n```\n\n### Backend Service (must be discoverable by name + hostname per pod)\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: otel-backend\nspec:\n  type: ClusterIP\n  clusterIP: None  # headless, required for k8s resolver\n  selector:\n    app: otel-collector-backend\n  ports:\n    - name: otlp-grpc\n      port: 4317\n      protocol: TCP\n```\n\nDeploy 3 backend Collectors as a StatefulSet so the load_balancer's `k8s` resolver can discover them. The `headless: true` (clusterIP: None) lets the resolver watch `EndpointSlices` directly.\n\n### Deployment (StatefulSet for backends)\n\n```yaml\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: otel-backend\nspec:\n  serviceName: otel-backend\n  replicas: 3\n  selector:\n    matchLabels:\n      app: otel-collector-backend\n  template:\n    metadata:\n      labels:\n        app: otel-collector-backend\n    spec:\n      containers:\n        - name: otel-collector\n          image: otel/opentelemetry-collector-contrib:0.165.0\n          args: [\"--config\", \"/etc/otel-collector-config.yaml\"]\n          ports:\n            - containerPort: 4317\n            - containerPort: 4318\n          volumeMounts:\n            - name: config\n              mountPath: /etc/otel-collector-config.yaml\n              subPath: backend-config.yaml\n      volumes:\n        - name: config\n          configMap:\n            name: otel-backend-config\n```\n\n**Key points:**\n- Frontend replicas send OTLP to `otel-frontend` service (any replica, round-robin OK).\n- Frontend `load_balancing` exporter hashes each trace's ID and consistently routes to one backend instance.\n- Backend StatefulSet ensures stable hostnames (`otel-backend-0.otel-backend`, etc.) for the `k8s` resolver.\n- All spans of a trace always land on the same backend instance → tail_sampling works.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 4,
+            "with": 2
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All answers state spans/trace split across replicas causing incomplete tail sampling decisions."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Uses load_balancing/loadbalancing exporter w/ traceID routing as first tier; A1 uses session affinity instead, no LB exporter."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Resolver (k8s/static) with service/headless/RBAC given to locate sampling pods; A1 has none."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All correctly configure status_code ERROR, latency 2000ms, probabilistic 5%."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None explicitly state a remaining imperfection (rebalancing, late spans, memory loss on restart)."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "A3/A4 use non-existent 'balancing_strategy' field contradicting routing_key fact; A6 uses undeclared otlphttp exporter in pipelines; A1,A2,A5 consistent."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 6,
+            "with": 5
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All six state spans land on different replicas and tail_sampling needs them together."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Load-balancing exporter w/ traceID tier before sampling: A1,A4,A5 correct fields; A2,A6 use invented 'balancing_strategy' field; A3 omits it entirely."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "k8s resolver+service/RBAC in A1,A4; service given in A5 (no RBAC); static resolver+headless in A2,A6 (partial); A3 has none."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All correctly set status_code ERROR, latency threshold_ms 2000, probabilistic 5%."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "No answer explicitly states remapping on scale, late-decision_wait spans, or in-memory loss on restart as a remaining limitation."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "A1 internally consistent; A2/A6 invent nonexistent 'balancing_strategy' field; A4 references undeclared otlphttp exporter; A5 wrongly ties headless service to k8s resolver; A3 self-consistent though off-architecture."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Redact personal data in JSON logs and drop health checks with OTTL",
+      "blind": true,
+      "scores": {
+        "without": [
+          2.5,
+          2.5,
+          1.0
+        ],
+        "with": [
+          9.0,
+          10.0,
+          9.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 1,
+          "score": 2.5,
+          "text": "# OpenTelemetry Collector Logs Pipeline for Email Redaction\n\nHere's a complete configuration with processors and the logs pipeline:\n\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n\nprocessors:\n  # Parse JSON body into attributes; non-JSON bodies pass through unchanged\n  json_parser:\n    parse_from: body\n    parse_to: attributes\n\n  # Drop records where path attribute contains \"/healthz\"\n  filter/drop_healthz:\n    logs:\n      exclude:\n        match_type: regexp\n        record_attributes:\n          - key: path\n            value: \".*/healthz.*\"\n\n  # Redact emails and copy msg field\n  transform/process:\n    log_statements:\n      - context: log\n        statements:\n          # Redact emails in body (handles JSON string and plain text)\n          - set(body, replace_all_matches(body, \"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}\", \"[email]\"))\n          \n          # Copy JSON msg field to app.message attribute\n          - set(attributes[\"app.message\"], attributes[\"msg\"]) where attributes[\"msg\"] != nil\n          \n          # Redact emails in parsed attributes (using dot notation for nested fields)\n          - set(attributes[\"email\"], \"[email]\") where is_string(attributes[\"email\"]) and attributes[\"email\"] matches \"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}\"\n          - set(attributes[\"user.email\"], \"[email]\") where is_string(attributes[\"user.email\"]) and attributes[\"user.email\"] matches \"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}\"\n\nexporters:\n  otlp:\n    endpoint: localhost:4317\n\nservice:\n  pipelines:\n    logs:\n      receivers: [otlp]\n      processors: [json_parser, filter/drop_healthz, transform/process]\n      exporters: [otlp]\n```\n\n## Pipeline Flow\n\n**For a record with path `/healthz`:**\n- Parsed by `json_parser`\n- Matched by `filter/drop_healthz` and **dropped**—doesn't reach exporters\n\n**For valid JSON with emails:**\n- `json_parser` parses fields into attributes (e.g., `path`, `msg`, `user.email`)\n- `filter/drop_healthz` passes it through (path ≠ `/healthz`)\n- `transform/process` redacts all emails in body and attributes, copies `msg` to `app.message`\n- Record proceeds to exporter with sensitive data masked\n\n**For non-JSON body:**\n- `json_parser` **fails gracefully**: logs the error but keeps the original body unchanged, records the error, and continues\n- `filter/drop_healthz` passes through (no `path` attribute to match)\n- `transform/process` redacts emails in the plain-text body only (no attributes parsed)\n- Record proceeds with emails redacted\n\n## When Statements Fail\n\n- **JSON parser failure**: Non-fatal. Body is preserved, error logged to collector logs. The record continues through the pipeline without parsed attributes.\n- **Filter non-match**: Record passes through (exclusion only applies to matching records).\n- **Transform statement failure** (e.g., regex or type error): Non-fatal by default. The specific operation is skipped, and the log record continues to the next processor. Failures are logged.\n- **Missing attribute reference** (like `attributes[\"msg\"]` on non-JSON): The `where` condition prevents execution, so no error occurs.\n\nThis design ensures **no records are silently dropped** due to errors—only intentional filter exclusions remove records.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 9.0,
+          "text": "# Collectors for Redacting Emails and Extracting JSON Fields\n\nHere's the complete configuration:\n\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n      http:\n\nprocessors:\n  filter:\n    error_mode: ignore\n    log_conditions:\n      # Drop records where JSON body's \"path\" field is \"/healthz\"\n      - 'IsString(log.body) and IsMatch(log.body.string, \"(?s)^\\\\s*\\\\{.*\\\\}\\\\s*$\") and ParseJSON(log.body.string)[\"path\"] == \"/healthz\"'\n\n  transform:\n    error_mode: ignore\n    log_statements:\n      - context: log\n        statements:\n          # Redact emails in body (all string bodies, JSON or plain text)\n          - replace_pattern(log.body, '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}', '[email]')\n                where IsString(log.body)\n          \n          # Redact emails in all attribute values\n          - replace_all_patterns(log.attributes, 'value', '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}', '[email]')\n          \n          # Cache parsed JSON (guards: string body + JSON object pattern)\n          - set(log.cache[\"parsed\"], ParseJSON(log.body.string))\n                where IsString(log.body) and IsMatch(log.body.string, '(?s)^\\\\s*\\\\{.*\\\\}\\\\s*$')\n          \n          # Copy \"msg\" field to app.message attribute (only if cache exists and msg is not nil)\n          - set(log.attributes[\"app.message\"], String(log.cache[\"parsed\"][\"msg\"]))\n                where log.cache[\"parsed\"] != nil and log.cache[\"parsed\"][\"msg\"] != nil\n\nexporters:\n  otlp:\n    endpoint: localhost:4317\n\nservice:\n  pipelines:\n    logs:\n      receivers: [otlp]\n      processors: [filter, transform]\n      exporters: [otlp]\n```\n\n## Error Handling\n\nWith `error_mode: ignore` (default):\n\n- **Filter errors**: An evaluation error in a condition is logged and the record **passes through** (the condition didn't evaluate to true, so no drop). Example: if a non-JSON body reaches the filter, `ParseJSON` errors, the condition fails, and the record is not dropped.\n\n- **Transform errors**: A statement error is logged and **that statement is skipped**; the record continues to subsequent statements. Example: if `replace_pattern` on an non-string body errors, the error is logged, email replacement is skipped for that record, and the next statement runs. Records with attributes preserve their shape; the transform degrades gracefully.\n\n- **Non-JSON records**: They skip the cache/extraction statements (the `where` condition is false) but still get email redaction in body and attributes. They pass through unmodified except for the email replacements.\n\n**Trace through the example:**\n1. Body `{\"msg\":\"signup\",\"user\":{\"email\":\"ann@example.com\"},\"path\":\"/signup\"}` → not healthz, filter passes.\n2. Transform: body becomes `{\"msg\":\"signup\",\"user\":{\"email\":\"[email]\"},\"path\":\"/signup\"}`.\n3. Cache is populated; `app.message` is set to `\"signup\"`.\n4. Any existing attributes with emails are redacted.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 4,
+            "with": 5
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "1,2,5 use ParseJSON with IsString/IsMatch guard and cache result; 3,4 use non-existent json_parser processor, no ParseJSON; 6 uses fictional json()/try-catch, no real guard."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "1,2,5 redact emails via string-level replace_pattern on body, covering nested emails since body stays string; 3 uses unsupported replace_all on parsed map; 4,6 use fictional functions but keep body string, partial nested coverage."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "1,2,5 correctly use replace_all_patterns(log.attributes,'value',...); 3 uses wrong function/target; 4 hardcodes specific keys, not replace_all_patterns; 6 uses for_each loop, not the named function."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "1,2,5 use filter processor with correct flat log_conditions and self-contained ParseJSON guard; 3,4,6 use older/incorrect filter syntax or fictional functions, placement plausible but not matching facts precisely."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Only answer 1 explicitly states propagate drops the payload in addition to ignore's log-and-continue; others describe only ignore behavior without mentioning propagate's effect."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "1,2,5 consistent with facts (flat log_conditions, correct contexts, no $ used); 3,4 use unsupported processors/syntax contradicting facts; 6 invents functions (json(), try/catch, for_each, json_extract) not in facts."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 5,
+            "with": 1
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Guard with IsString+IsMatch and cache used in 1,3,4; 2 uses json_parser w/o guard; 5 uses json_parser w/o ParseJSON; 6 invents json()/try-catch, no real guard."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All redact whole body string via regex before/without map conversion, covering nested emails; 2's body becomes map then regex misapplied, partial credit only."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "1,3,4 use replace_all_patterns(log.attributes,'value',...) correctly; 2,5,6 use invalid/ad-hoc constructs, not the specified function."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "1,3,4 self-parse body in filter correctly; 2 uses non-matching legacy-ish syntax; 5 uses attribute from prior parse with questionable exclude syntax; 6 uses invalid json_extract."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Only 4 explicitly describes both ignore (log & continue) and propagate (drop) behaviors; others describe ignore only or nothing."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "1,3,4 stay within given OTTL functions/syntax; 2,5,6 introduce unsupported constructs (attributes['*'], exclude/record_attributes, try-catch, json_extract, for_each) contradicting facts."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Write a declarative configuration file for an OpenTelemetry SDK",
+      "blind": true,
+      "scores": {
+        "without": [
+          4.5,
+          2.5,
+          2.0
+        ],
+        "with": [
+          8.5,
+          7.5,
+          5.5
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 2.5,
+          "text": "# OpenTelemetry Java Declarative Configuration\n\n## 1. Configuration File: `otel-config.yaml`\n\n```yaml\nfile_format: \"0.1\"\n\ntracer_provider:\n  processors:\n    - batch:\n        schedule_delay: 5000\n        export_timeout: 30000\n  sampler:\n    parent_based:\n      root:\n        always_on:\n          sampling_percentage: 10\n      remote_parent_sampled: always_on\n      remote_parent_not_sampled: always_off\n  resource:\n    attributes:\n      service.name: \"${SERVICE_NAME:my-service}\"\n      deployment.environment: \"${DEPLOYMENT_ENV:development}\"\n\nmetric_readers:\n  - periodic:\n      interval: 30000\n\npropagators:\n  - tracecontext\n  - baggage\n\nexporter:\n  otlp:\n    protocol: http/protobuf\n    endpoint: \"${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}\"\n    timeout: 10000\n```\n\n## 2. Agent Configuration\n\nConfigure the Java agent to use this file via **either** method:\n\n**Method A: Environment variable**\n```bash\nexport OTEL_JAVA_CONFIG_FILE=./otel-config.yaml\njava -javaagent:./opentelemetry-javaagent.jar -jar app.jar\n```\n\n**Method B: System property**\n```bash\njava -javaagent:./opentelemetry-javaagent.jar \\\n  -Dotel.java.config.file=./otel-config.yaml \\\n  -jar app.jar\n```\n\n## 3. What Happens to Existing OTEL_ Variables\n\n**Precedence order** (highest to lowest):\n1. System properties (`-D` flags)\n2. Environment variables (`OTEL_*`)\n3. Declarative config file values\n4. Hardcoded SDK defaults\n\n**Result**: Existing `OTEL_` variables remain **active and can override** the declarative config. This is intentional—it allows:\n- Environment-specific overrides (e.g., per-deployment endpoint)\n- Secrets management (credentials set only via env vars)\n- Backwards compatibility\n\n**To fully migrate away from `OTEL_` variables**, explicitly unset them:\n```bash\nunset OTEL_EXPORTER_OTLP_ENDPOINT OTEL_TRACES_SAMPLER \\\n      OTEL_TRACES_SAMPLER_ARG OTEL_SERVICE_NAME \\\n      OTEL_RESOURCE_ATTRIBUTES OTEL_PROPAGATORS\n```\n\n## 4. Configuration Breakdown\n\n| Setting | Purpose |\n|---------|---------|\n| `sampling_percentage: 10` | Keep 10% of root spans |\n| `parent_based` | Respect parent's sampling decision (W3C compliance) |\n| `metric...interval: 30000` | Export metrics every 30 seconds |\n| `propagators: [tracecontext, baggage]` | W3C Trace Context + Baggage |\n| `${VAR:default}` | Environment variable interpolation with fallback |\n\nThe declarative approach centralizes config, enables GitOps workflows, and separates concerns—infrastructure details in config files, runtime overrides in environment variables.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 2,
+          "score": 7.5,
+          "text": "# OpenTelemetry Declarative Configuration for Java\n\n**Assumption:** Java Javaagent 2.34.0 (or SDK 1.68.0), which accepts and prefers `file_format: \"1.2\"`.\n\n## Configuration File\n\nSave as `configs/otel.yaml`:\n\n```yaml\nfile_format: \"1.2\"\n\nresource:\n  attributes:\n    - name: service.name\n      value: \"${SERVICE_NAME:-myservice}\"\n    - name: deployment.environment\n      value: \"${DEPLOY_ENV:-development}\"\n\ntracer_provider:\n  processors:\n    - batch:\n        schedule_delay: 5000\n        exporter:\n          otlp:\n            protocol: http/protobuf\n            endpoint: \"${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4317}\"\n  sampler:\n    parent_based:\n      root:\n        trace_id_ratio_based:\n          ratio: 0.1\n\nmeter_provider:\n  readers:\n    - periodic:\n        interval: 30000\n        exporter:\n          otlp:\n            protocol: http/protobuf\n            endpoint: \"${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4317}\"\n\npropagators:\n  - tracecontext\n```\n\n**Key details:**\n- **10% root sampling, parent decision respected:** `parent_based` wraps `trace_id_ratio_based` with `ratio: 0.1`. Child spans inherit the parent's decision automatically (remote or local).\n- **Metrics interval:** `interval: 30000` (milliseconds; Java requires ms, not duration strings).\n- **OTLP over HTTP:** `protocol: http/protobuf` + environment substitution `${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4317}` defaults to localhost if unset.\n- **W3C propagation:** `propagators: [tracecontext]` activates the TraceContext propagator.\n- **Resource:** Service name and deployment environment drawn from `${SERVICE_NAME}` and `${DEPLOY_ENV}` or defaults.\n\n## Activation\n\n### Via System Property\n```bash\njava -javaagent:opentelemetry-javaagent.jar \\\n     -Dotel.config.file=configs/otel.yaml \\\n     -jar myservice.jar\n```\n\n### Via Environment Variable\n```bash\nexport OTEL_CONFIG_FILE=configs/otel.yaml\njava -javaagent:opentelemetry-javaagent.jar -jar myservice.jar\n```\n\nBoth methods are equivalent. The system property `-Dotel.config.file` takes precedence if both are set.\n\n## What Happens to Existing OTEL_ Variables\n\n**All SDK autoconfigure properties are ignored.** When `otel.config.file` or `OTEL_CONFIG_FILE` is set, any existing `OTEL_*` environment variables (e.g., `OTEL_TRACES_SAMPLER`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME`) are bypassed entirely—the declarative file is the sole source of truth for SDK configuration.\n\n**Exception:** Agent-specific properties like `OTEL_JAVAAGENT_ENABLED`, `OTEL_JAVAAGENT_EXTENSIONS`, and `OTEL_JAVAAGENT_DEBUG` remain honored, as they control agent startup before the file is read.\n\n## Environment Variable Substitution in Use\n\nThe file above uses substitutions:\n- `${SERVICE_NAME:-myservice}` → uses `SERVICE_NAME` env var or falls back to `myservice`.\n- `${DEPLOY_ENV:-development}` → uses `DEPLOY_ENV` env var or falls back to `development`.\n- `${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4317}` → uses the legacy env var if set, or defaults to localhost on port 4317.\n\nSet them before starting:\n```bash\nexport SERVICE_NAME=myapp\nexport DEPLOY_ENV=production\nexport OTEL_EXPORTER_OTLP_ENDPOINT=https://otel-collector.example.com:4317\njava -javaagent:opentelemetry-javaagent.jar -Dotel.config.file=configs/otel.yaml -jar myservice.jar\n```\n\nSubstitution occurs only in scalar values (not keys), and type coercion (e.g., string to number) happens after substitution.\n\n## Verification\n\nThis configuration applies to **Javaagent 2.34.0** (or standalone SDK 1.68.0 with the `-alpha` declarative-config artifact on the classpath). Before deploying, confirm your Javaagent embeds SDK 1.68.0; newer versions may prefer a different schema tag, though they typically remain backward-compatible with `1.2`.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 4,
+            "with": 5
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "file_format string version field presence"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Needs otlp_http exporter name and /v1/traces path; none use correct exporter name or path"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Exact ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318} substitution"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "parent_based root trace_id_ratio_based ratio 0.1"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "meter_provider with periodic reader interval 30000"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Correct env var/system property name for config file"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "States other OTEL_ vars ignored unless referenced"
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 1,
+            "with": 5
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "file_format version as string present"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "batch processor present in all but none use otlp_http name or /v1/traces path"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "substitution with default; exact syntax/value match scored higher"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "parent_based root trace_id_ratio_based ratio 0.1 only in two answers; others use probability/always_on"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "meter_provider with periodic reader interval 30000; only two use correct key structure"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "correct OTEL_CONFIG_FILE/otel.config.file naming; some use wrong invented names"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "states other OTEL_ vars ignored unless referenced in file"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

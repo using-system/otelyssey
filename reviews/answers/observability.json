@@ -1,0 +1,305 @@
+{
+  "plugin": "observability",
+  "sha": "a7a73ba335947e9318fe34a736bafd49f2eb3243",
+  "version": "0.3.0",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "note": "Written by a small model, not by the plugin's author, and not corrected. For each task, several answers were written on each side; the one shown has the median score, mistakes included. Check a command or a configuration before you use it.",
+  "traces": [],
+  "tasks": [
+    {
+      "task": "Review the error handling of an instrumented function",
+      "blind": true,
+      "scores": {
+        "without": [
+          4.0,
+          5.0,
+          1.0
+        ],
+        "with": [
+          7.5,
+          7.0,
+          8.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 1,
+          "score": 4.0,
+          "text": "# Corrected Version\n\n```python\ndef reserve(order):\n    with tracer.start_as_current_span(f\"reserve {order.id}\") as span:\n        span.set_attribute(\"order.id\", order.id)\n        span.set_attribute(\"order.sku\", order.sku)\n        span.set_attribute(\"order.quantity\", order.qty)\n        \n        try:\n            stock = repo.load(order.sku)\n        except CacheMiss as e:\n            span.add_event(\"cache_miss_recovered\")\n            stock = repo.load_from_db(order.sku)\n        \n        if stock < order.qty:\n            span.set_attribute(\"reservation.outcome\", \"out_of_stock\")\n            span.set_attribute(\"available_stock\", stock)\n            return None\n        \n        try:\n            result = repo.reserve(order)\n            return result\n        except Exception as e:\n            span.record_exception(e)\n            span.set_status(StatusCode.ERROR)\n            raise\n```\n\n## Key Changes\n\n1. **Out-of-stock handling**: Removed the misleading `logger.error()` and `StatusCode.OK`. Out-of-stock is a normal business outcome, not an error. Status defaults to `UNSET`, which is appropriate for handled business logic branches. Operators can query spans with `reservation.outcome=\"out_of_stock\"` to find and count refused orders.\n\n2. **Structured attributes**: Replaced `str(order)` with individual attributes (`order.id`, `order.sku`, `order.quantity`) for proper indexing and querying.\n\n3. **Cache miss**: Changed from setting `ERROR` status to adding a span event. This is recovered fallback behavior, not an error condition—no status change needed.\n\n4. **Exception handling**: Set `StatusCode.ERROR` *before* raising, ensuring the span status reflects failure even if exception propagates immediately.\n\n5. **Removed redundant logging**: Don't duplicate the same information in both logger and span. Attach logger output to the trace context instead—log instrumentation will correlate them automatically.\n\n**Assumption**: Using OpenTelemetry Python SDK with standard `tracer`, `StatusCode`, and context propagation.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 7.5,
+          "text": "# Corrected Function\n\n```python\nfrom opentelemetry.trace import StatusCode\nfrom opentelemetry.sdk.logs import SeverityNumber\n\ndef reserve(order):\n    # Use stable span name instead of high-cardinality format string\n    with tracer.start_as_current_span(\"order.reserve\") as span:\n        # Put operationally useful inputs on span, not the entire object\n        span.set_attribute(\"order.id\", order.id)\n        span.set_attribute(\"order.sku\", order.sku)\n        span.set_attribute(\"order.quantity\", order.qty)\n        \n        try:\n            stock = repo.load(order.sku)\n        except CacheMiss as e:\n            # Recovery: cache miss is expected; this is fallback handling\n            # Emit exception log with recovery action, NOT as an error status\n            logger.emit(\n                event_name=\"order.cache_miss\",\n                severity_number=SeverityNumber.DEBUG,\n                body=\"Cache lookup failed, loading from database\",\n                exception=e,\n                attributes={\n                    \"order.sku\": order.sku,\n                    \"com.acme.recovery.action\": \"load_from_db\",\n                },\n            )\n            stock = repo.load_from_db(order.sku)\n            # Span status remains unset: operation recovered successfully\n        \n        # Insufficient stock is a normal business outcome, not a failure\n        if stock < order.qty:\n            logger.emit(\n                event_name=\"order.reserve.insufficient_stock\",\n                severity_number=SeverityNumber.INFO,\n                body=\"Insufficient stock available\",\n                attributes={\n                    \"order.id\": order.id,\n                    \"order.sku\": order.sku,\n                    \"available_stock\": stock,\n                    \"requested_quantity\": order.qty,\n                },\n            )\n            span.set_attribute(\"order.reserve.outcome\", \"insufficient_stock\")\n            span.set_status(StatusCode.OK)\n            return None\n        \n        try:\n            result = repo.reserve(order)\n            span.set_attribute(\"order.reserve.outcome\", \"reserved\")\n            span.set_status(StatusCode.OK)\n            return result\n        except Exception as e:\n            # Actual failure: emit exception log and set error status independently\n            logger.emit(\n                event_name=\"order.reserve.exception\",\n                severity_number=SeverityNumber.ERROR,\n                body=\"Reservation failed\",\n                exception=e,\n                attributes={\n                    \"order.id\": order.id,\n                    \"order.sku\": order.sku,\n                },\n            )\n            span.set_attribute(\"error.type\", type(e).__name__)\n            span.set_status(StatusCode.ERROR, str(e))\n            raise\n```\n\n## Key Corrections\n\n1. **Stable span name**: Changed from `f\"reserve {order.id}\"` to `\"order.reserve\"`. High-cardinality IDs create span name explosion. Put the ID in queryable attributes instead.\n\n2. **Specific span attributes**: Replaced `str(order)` with individual fields (`order.id`, `order.sku`, `order.quantity`). Serialized objects are not queryable.\n\n3. **Recovery case**: \n   - Cache misses are expected fallback behavior, not errors. Emit an exception log with `recovery.action` attribute instead of recording failure.\n   - Remove the ERROR status; the operation succeeds through recovery.\n\n4. **Insufficient stock**:\n   - This is a normal business outcome, not an error. Use a named event (`order.reserve.insufficient_stock`) so operators can query and count these separately.\n   - Keep `StatusCode.OK` and add an `outcome` attribute to distinguish from the reserved case.\n\n5. **Exception recording**:\n   - Use `logger.emit()` with stable `event_name` instead of `span.record_exception()`.\n   - Set `error.type` and span status independently after emitting the log.\n\n6. **Queryability**: Named events (`cache_miss`, `insufficient_stock`, `reserve.exception`) are stable discriminators; operators can now filter and aggregate by outcome.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 5,
+            "with": 1
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Cache miss handling: no error status/record_exception except A2 which keeps record_exception+event."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Out-of-stock: status unset+outcome+info/warn log. A3 fully correct; others set OK by hand, use logger.error, or lack a log."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Real failure Error status+error.type. A1,A4,A6 set error.type; A2,A3,A5 omit error.type."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Exception recorded once, explicitly reasoned. Only A4 and A6 explicitly say don't call record_exception when logging."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Constant span name + id attribute. A2,A3,A5 kept f-string span name."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "No answer explicitly names personal-data/PII risk despite some using namespaced attributes."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Structured constant-message logs tied to trace. A2,A3 use f-strings; A5 has no log at all."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 1,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "C1: no recorded exception, no error status on cache miss path. A1,A3,A4,A5,A6 use event/log only; A2 calls record_exception despite also adding event."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "C2: needs unset status, outcome attribute, info/warn log. A1 lacks log; A2 sets OK by hand + error log; A3/A4 set OK by hand; A5 sets ERROR (wrong); A6 fully satisfies all three."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "C3: real failure needs ERROR status + error.type. A1/A2 set status only, no error.type; A3/A4/A5 set both; A6 sets status+generic attribute, not error.type."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "C4: recording once, naming duplication across logging/manual record/auto-record. A3/A4/A5 explicitly avoid span.record_exception in favor of logging; A1/A2/A6 duplicate (manual record + log/auto) without addressing it."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "C5: constant span name + order.id attribute. A3/A4/A5 use constant names; A1/A2/A6 keep order.id interpolated into span name."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "C6: typed namespaced attributes present in several, but none explicitly name the personal-data risk of dumping the order."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "C7: constant message + fields tied to trace. A3/A4/A5 use structured logger.emit/extra with constant bodies; A1 drops logging entirely; A2/A6 use interpolated f-strings."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Choose the severity and the attributes of five log records",
+      "blind": true,
+      "scores": {
+        "without": [
+          7.0,
+          6.0,
+          6.0
+        ],
+        "with": [
+          8.0,
+          8.0,
+          7.5
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 6.0,
+          "text": "# OpenTelemetry Log Records for Payment Service\n\n## 1. Payment Retry Succeeded\n- **Severity**: `INFO`\n- **Message**: `\"payment_retry_succeeded\"`\n- **Attributes**: `request_id`, `payment_id`, `attempt_number`, `amount_cents`, `currency`, `retry_delay_ms`\n- **Exception**: No\n\n## 2. Payment Call Failed After Retries (500)\n- **Severity**: `ERROR`\n- **Message**: `\"payment_call_exhausted\"`\n- **Attributes**: `request_id`, `payment_id`, `max_attempts`, `final_http_status`, `error_code`, `upstream_service`\n- **Exception**: Yes\n\n## 3. Invalid Client Request Body (400)\n- **Severity**: `WARN`\n- **Message**: `\"invalid_request_body\"`\n- **Attributes**: `request_id`, `http_status`, `validation_error_field`, `expected_type`, `received_value`\n- **Exception**: No\n\n## 4. Configuration Read Failed (Exit)\n- **Severity**: `FATAL`\n- **Message**: `\"configuration_load_failed\"`\n- **Attributes**: `config_path`, `error_type`, `exit_code`\n- **Exception**: Yes\n\n## 5. Item Loop Processing (10,000 items)\n- **Severity**: `DEBUG`\n- **Message**: `\"item_processed\"`\n- **Attributes**: `request_id`, `item_id`, `item_index`, `batch_size`\n- **Exception**: No\n\n---\n\n## Finding All Logs for One Failed Request\n\nAn operator queries using the **`request_id`** correlation:\n\n```sql\n-- Example: Prometheus LOKI query\n{service=\"payment-service\"} | json | request_id=\"abc123def456\"\n| line_format \"{{.severity}}: {{.message}}\"\n```\n\nOr in code using OTel SDK:\n```python\n# Pseudo-code for log backend query\nlogs.query(\n    filter={\n        \"attributes.request_id\": \"abc123def456\",\n        \"severity\": [\"ERROR\", \"WARN\", \"FATAL\"]\n    }\n)\n```\n\n**Assumption**: All logs in the same request flow share a `request_id` attribute set during request entry. This is the canonical correlation ID. The operator starts with a failed 500 response or user complaint, extracts the request ID from response headers or application logs, and queries all records matching that ID to trace the failure sequence.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 8.0,
+          "text": "# OpenTelemetry Log Records for Payment/Retry Scenarios\n\n## 1) Retry Succeeded at Second Attempt\n\n**Severity:** `WARN` (9–12)  \n**eventName:** `payment.call.retry.recovered`  \n**Body:** `\"Payment call succeeded after retry\"`  \n**Attributes:**\n```json\n{\n  \"com.acme.payment.attempt_number\": 2,\n  \"com.acme.recovery.action\": \"retry_succeeded\"\n}\n```\n**Exception:** Yes. The first failed attempt is recorded here with its exception, demonstrating that application code handled and recovered from it.\n\n---\n\n## 2) Payment Call Failed After All Retries (500 Response)\n\n**Severity:** `ERROR` (17–20)  \n**eventName:** `payment.request.exception`  \n**Body:** `\"Payment request failed after exhausting retries\"`  \n**Attributes:**\n```json\n{\n  \"com.acme.payment.final_attempt\": 3,\n  \"http.response.status_code\": 500,\n  \"error.type\": \"PaymentServiceUnavailable\"\n}\n```\n**Exception:** Yes. The final exception after all retries is recorded at this terminal boundary before the 500 is returned to the client.\n\n---\n\n## 3) Invalid Client Body (400 Response)\n\n**Severity:** `WARN` (13–16)  \n**eventName:** `http.request.validation.exception`  \n**Body:** `\"Request validation failed\"`  \n**Attributes:**\n```json\n{\n  \"http.response.status_code\": 400,\n  \"error.type\": \"ValidationError\",\n  \"com.acme.validation.field\": \"order.items\"\n}\n```\n**Exception:** Yes. The validation error is recorded; application code handles it as expected and recovers by rejecting the request.\n\n---\n\n## 4) Configuration Read Failure at Startup\n\n**Severity:** `FATAL` (21–24)  \n**eventName:** `config.load.exception`  \n**Body:** `\"Configuration initialization failed; process shutting down\"`  \n**Attributes:**\n```json\n{\n  \"error.type\": \"ConfigurationError\",\n  \"com.acme.config.file\": \"application.yaml\"\n}\n```\n**Exception:** Yes. Fatal startup failures always include the exception causing shutdown.\n\n---\n\n## 5) Each Item in 10,000-Item Loop\n\n**Severity:** `TRACE` (1–4)  \n**eventName:** `items.processing.iteration`  \n**Body:** `\"Processing loop iteration\"`  \n**Attributes:**\n```json\n{\n  \"com.acme.loop.item_index\": 4732,\n  \"com.acme.loop.item_id\": \"SKU-98765\"\n}\n```\n**Exception:** No. Routine iteration detail; only emit one record per item with bounded context.\n\n---\n\n## Finding All Log Records of One Failed Request\n\n**Method:** Query by trace correlation.\n\n1. **Capture the trace ID** from the initial request span or from your client instrumentation.\n2. **Query logs with that trace ID**: All records emitted during an active span preserve `trace_id` and `span_id` automatically.\n   ```\n   trace_id = \"abc123def456...\" AND service.name = \"payment-service\"\n   ```\n3. **Filter for exceptions** to isolate failure-related records:\n   ```\n   trace_id = \"abc123def456...\" AND (eventName MATCHES \".*exception\" OR severity >= ERROR)\n   ```\n4. **Inspect the exception records in chronological order** to see retry attempts (WARN), terminal failure (ERROR), and the final span outcome.\n5. **Cross-reference the root span's `span_id`** to correlate all child operations and their outcomes within that single request.\n\nThe operator navigates the causal chain through trace and span IDs in the structured attributes, not by inferring signals from each other.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 6,
+            "with": 4
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All give INFO/WARN with attempt number attribute for scenario1."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "A4/A5 explicitly state single record at terminal/ending boundary; others just ERROR+exception without 'once by ending layer' framing."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All use WARN with reason/error.type attribute for invalid body scenario."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All mark scenario4 FATAL."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All avoid INFO for loop item, using DEBUG or TRACE."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None use the specific exception.type/exception.message/exception.stacktrace attribute names as structured attributes."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "A3/A4/A5 explicitly use trace_id carried by record in span context; A2 mentions trace_id as secondary correlation option; A1/A6 use only request_id, no trace_id."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 6,
+            "with": 4
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All use WARN/INFO (not error) with attempt number attribute."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "ERROR with exception; A1/A2/A4 explicitly state recorded once at terminal boundary; others just show single log call without addressing layering."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All use WARN (not error) with error.type or reason/detail attribute for validation failure."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All specify FATAL (or critical)."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All avoid per-item INFO logging, using TRACE or DEBUG."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None use exception.type/exception.message/exception.stacktrace attributes; all use generic error.type/error_code instead."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Most filter on trace_id explicitly; A3/A6 use only request_id; A5 offers trace_id as alternative."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

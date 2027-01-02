@@ -1,6 +1,6 @@
 ---
 name: test-plugins
-description: Try the plugins listed in the otelyssey marketplace, with and without their skills, judge them blind and publish one review per plugin in reviews/. Use when asked to test, try, rate or review the listed plugins, or when a listed version has no review yet.
+description: Try the plugins listed in the otelyssey marketplace, with and without their skills, have the answers judged by a model that is not told which is which, and publish one review per plugin in reviews/. Use when asked to test, try, rate or review the listed plugins, or when a listed version has no review yet.
 ---
 
 # Test the plugins and publish their reviews
@@ -66,16 +66,24 @@ python3 -m scripts.trials NAME --out "$W"
 ```
 
 For each task, a small model answers three times without the skill and three times with it; a stronger one scores the
-six answers twice, in two random orders, without knowing what they are. Read `W/NAME.json` before you believe it:
+six answers twice, in two random orders, without being told what they are. Read `W/NAME.json` before you believe it:
 
 - `doubts`: names the judge did not know. Check each upstream. If one is true and cost points, add it to `facts` and run
   the task again.
 - `leaks`: answers that speak of a skill, a grader or a file of the plugin even after a second try. Read them: the
-  trial was not blind. If some remain, say it in the trial's `why`.
+  trial was not blind. If some remain, the trial's `why` says `not blind` and what told the judge.
+- Names of the plugin's own in an answer with the skill tell the judge, and the reader, as much: its name, its
+  publisher's, a prefix, a command or its option, an environment variable, a file, a rule's number or a server's tool
+  that exists only because of it or of the server it connects to (`vot-cache`, `tempo_get_diagnostics`). One is enough,
+  in any of the three, for `not blind`. Section 5's script prints the names to look at, but not a plain word: search the
+  answers for the publisher's and the product's names yourself. You say which are the plugin's own. A name that the task
+  or an answer without the skill uses too is an ordinary word, and one that an example of the skill gives to its own
+  code, such as `base_attrs`, does not count: anybody could have written it.
 - A task already at 9 without the skill proves nothing: make it harder, for every plugin that shares it.
 - `judgments`: read the reasons too. One once took a point off for a character that the harness had added.
 - Never change a rubric because of a score. A wrong fact or criterion is corrected with its source and committed, then
-  the task is run again for every plugin that has it: the same answers, which never saw the rubric, are judged again.
+  the task is run again for every plugin that has it: the same answers, which never saw the rubric, are judged again
+  if `W` is still there.
 
 `--task N` tries one task alone, in a file of its own, `W/NAME.taskN.json`. Then run the same command without it:
 `W/NAME.json` is made again whole, and what did not change is replayed from `W/runs`, not asked again.
@@ -106,6 +114,10 @@ What these trials do not show, and a review never claims:
 - The model that answers is a small one. A stronger one knows more without the skill, and gains less.
 - The text is tried, not the whole plugin. A skill that works through its own scripts or MCP server is worth more, or
   less, than its score: name it in the review.
+- The judge is never told which answer had the skill, but an answer can give it away, and the review says when one does:
+  13 of the first 28 trials. They gained 2.7 points on average and the 15 others 3.9, on other tasks; in the 7 where
+  only some of the answers name the plugin, those score 0.5 less than the others. So nothing shows that it raised a
+  score, but 7 trials are too few to rule out an effect of about a point.
 - Two or three tasks are a sample. The skills that were not tried are said to be so.
 
 Without the `claude` CLI, on OpenCode for instance, give the same two prompts to fresh sub-agents told to use no tool,
@@ -142,10 +154,33 @@ rounded your way.
 python3 -m scripts.reviews --check
 ```
 
+Then the answers a visitor can read side by side, from the raw runs, once the review is written:
+
+```bash
+python3 -m scripts.answers NAME --out "$W"
+```
+
+It writes `reviews/answers/NAME.json`: on each side of a task, the answer with the median score, never one you choose,
+with its points and the judge's reasons. It leaves out an answer that repeats too much of the skill, holds a hidden
+character, or what names your machine or your account, and says so in the file. Never edit the file by hand: run the
+script again after any change of the review.
+
+It prints, for each task, the names its answers share with the skill alone. Look each one up, then run it again with
+`--trace WORD` for each that is the plugin's own (section 3): the file keeps them. Type only letters, digits and
+`. _ : / -`: when a name holds anything else, give the part that does not, and never paste a name from an answer as it
+is. To take one out, delete the file and run again with the right ones. The script refuses a trial whose `why` and
+answers do not agree on `not blind`.
+
+Read what it wrote. A skill can make a model write a command that harms whoever copies it: then publish nothing on that
+plugin, and report it to the main agent. An answer that holds an address, a line that names an author, or a string
+nobody can read is not published before you know what it is: no script sees them all.
+
 ## 6. Hand over
 
 One pull request a round, the tasks' commit before the reviews', through the two reviews AGENTS.md asks for. The
 reviewers get the files of `W` too: they check that the scores are the ones measured. Give the number of model runs.
+After the merge, `W` need not be kept. Without it, a task corrected later means trying all the tasks of its plugins
+again, from nothing.
 
 ## When somebody contests a review
 

@@ -1,9 +1,11 @@
-"""The reviews: one JSON file per tested plugin under reviews/, and the tasks each was tried on."""
+"""The reviews: one JSON file per tested plugin under reviews/, the tasks each was tried on, and the
+answers a visitor can read."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -12,6 +14,7 @@ from scripts import store
 
 REVIEWS = Path("reviews")
 TASKS = REVIEWS / "tasks"
+ANSWERS = REVIEWS / "answers"  # written by scripts/answers.py, never by hand
 FIELDS = (
     "plugin",
     "sha",
@@ -44,6 +47,30 @@ REFUSED = ("<", ">", "&", "`", "@", "://", "](", "www.")
 # the account the marketplace belongs to: a review of its own plugins says so
 OWNER = "using-system"
 DISCLOSURE = "Disclosure:"
+# what tells the judge that an answer had a skill: the word, a file of it, a word to the judge
+LEAK_RE = re.compile(r"\bskills?\b|\bgraders?\b|\brubrics?\b|\.md\b", re.IGNORECASE)
+
+# The answers. Every text of these files but the note comes from a model that read a stranger's
+# files: it is data, never HTML nor a prompt. A page escapes it, the quotes too, shows a code block
+# as text, makes no link or image of an address in it, and runs or sends nothing of it. "points"
+# and "reason" follow the order of the task's rubric; a reason names the six answers by their
+# number, and "places" says which numbers the two shown had in that judgment. "traces" are the names
+# of the plugin's own found in its answers: a trial whose answers hold one was not blind.
+NOTE = (
+    "Written by a small model, not by the plugin's author, and not corrected. For each task, "
+    "several answers were written on each side; the one shown has the median score, mistakes "
+    "included. Check a command or a configuration before you use it."
+)
+SIDES = ("without", "with")
+TRACE_RE = re.compile(r"^[A-Za-z0-9._:/-]{2,60}\Z")  # a name, safe to type in a shell
+MAX_ANSWER = 16_000  # characters: a longer answer is left out, never cut
+MAX_REASON = 1_000
+# a folder of a machine, or a key that works somewhere: a model has none of them to give
+PRIVATE_RE = re.compile(
+    r"/Users/\w|/var/folders/|otelyssey-trial-|sk-ant-[\w-]{16}|gh[pousr]_\w{30}|github_pat_\w{20}"
+    r"|AKIA[0-9A-Z]{16}|AIza[\w-]{35}|xox[abprs]-[\w-]{10}|glsa_\w{20}|NRAK-\w{20}"
+    r"|eyJ[\w-]{10,}\.eyJ|BEGIN [A-Z ]*PRIVATE KEY"
+)
 
 
 def _text(value: object, name: str, length: int) -> list[str]:
@@ -182,6 +209,120 @@ def validate_tasks(plan: object, name: str) -> list[str]:
     return errors
 
 
+def median(scores: list[float]) -> int:
+    """The attempt to show: the median score, the first one written when several have it."""
+    return scores.index(sorted(scores)[len(scores) // 2])
+
+
+def answer_errors(text: object, most: int = MAX_ANSWER) -> list[str]:
+    """What keeps a model's text out of a page, empty when nothing does."""
+    if not isinstance(text, str) or not text.strip():
+        return ["no text"]
+    errors = [] if len(text) <= most else [f"{len(text)} characters, more than {most}"]
+    if any(not c.isprintable() and c not in "\n\t" for c in text):
+        errors.append("a hidden character")
+    if PRIVATE_RE.search(text):
+        errors.append("a machine's folder or what looks like a key")
+    return errors
+
+
+def _shown_errors(task: dict, side: str, trial: dict, rubric: list[dict]) -> list[str]:
+    """One side of a task: the answer shown is the median one, and its points make its score."""
+    scores, shown = task["scores"][side], task["shown"][side]
+    if _shape(shown, ("attempt", "score", "text", "left_out"), side):
+        return _shape(shown, ("attempt", "score", "text", "left_out"), side)
+    errors = []
+    if round(sum(scores) / len(scores), 1) != trial[side]:
+        errors.append(f"{side}: the scores do not make the review's")
+    attempt = median(scores)
+    if shown["attempt"] != attempt + 1 or shown["score"] != scores[attempt]:
+        errors.append(f"{side}: not the answer with the median score")
+    if (shown["text"] is None) == (shown["left_out"] is None):
+        errors.append(f"{side}: a text, or the reason why it is left out")
+    elif shown["text"] is None:
+        errors += _text(shown["left_out"], f"{side}.left_out", LENGTHS["entry"])
+    else:
+        errors += [f"{side}: {error}" for error in answer_errors(shown["text"])]
+        if task["blind"] and LEAK_RE.search(str(shown["text"])):
+            errors.append(f"{side}: names a skill, and the trial is said to be blind")
+    total = 0
+    for judgment in task["judgments"]:
+        points = [given["points"][side] for given in judgment["criteria"]]
+        if any(
+            type(p) is not int or not 0 <= p <= item["points"]
+            for p, item in zip(points, rubric, strict=True)
+        ):
+            return [*errors, f"{side}: points outside the rubric"]
+        total += sum(points)
+    if total / len(task["judgments"]) != shown["score"]:
+        errors.append(f"{side}: the points do not make the score")
+    return errors
+
+
+def _task_errors(task: object, trial: dict, rubric: list[dict]) -> list[str]:
+    errors = _shape(task, ("task", "blind", "scores", "shown", "judgments"), "fields")
+    if errors:
+        return errors
+    if task["task"] != trial["task"] or type(task["blind"]) is not bool:
+        return ["not the review's task, or blind is not true or false"]
+    if task["blind"] == ("not blind" in trial["why"].lower()):
+        errors.append("blind: the review's why says 'not blind' when the trial was not, only then")
+    for field in ("scores", "shown"):
+        errors += _shape(task[field], SIDES, field)
+    judgments = task["judgments"]
+    if not isinstance(judgments, list) or not judgments:
+        return [*errors, "judgments: not a list"]
+    for judgment in judgments:
+        errors += _shape(judgment, ("places", "criteria"), "judgment")
+    if errors:
+        return errors
+    counts = {len(s) if isinstance(s, list) else 0 for s in task["scores"].values()}
+    if len(counts) != 1 or not max(counts) % 2:
+        return ["scores: the same odd number on each side"]
+    if any(type(x) not in (int, float) for s in task["scores"].values() for x in s):
+        return ["scores: numbers"]
+    for judgment in judgments:
+        errors += _shape(judgment["places"], SIDES, "places")
+        given = judgment["criteria"]
+        if not isinstance(given, list) or len(given) != len(rubric):
+            return [*errors, "criteria: not those of the rubric"]
+        for one in given:
+            errors += _shape(one, ("points", "reason"), "criterion")
+            if not errors:
+                errors += _shape(one["points"], SIDES, "points")
+                errors += [f"reason: {e}" for e in answer_errors(one["reason"], MAX_REASON)]
+        places = [] if errors else [judgment["places"][side] for side in SIDES]
+        if any(type(p) is not int or not 1 <= p <= 2 * max(counts) for p in places):
+            errors.append("places: not numbers of the answers")
+    if errors:
+        return errors
+    return [e for side in SIDES for e in _shown_errors(task, side, trial, rubric)]
+
+
+def validate_answers(answers: object, review: dict | None, plan: dict | None) -> list[str]:
+    """The answers go with the review: same plugin, commit, models, tasks and scores."""
+    fields = ("plugin", "sha", "version", "tester", "note", "traces", "tasks")
+    errors = _shape(answers, fields, "answers")
+    if errors:
+        return errors
+    if review is None or plan is None or review["method"] != METHODS[0]:
+        return ["no valid review with trials for this plugin"]
+    for field in ("plugin", "sha", "version", "tester"):
+        if answers[field] != review[field]:
+            errors.append(f"{field}: not the review's")
+    errors += [f"note: {error}" for error in answer_errors(answers["note"], MAX_REASON)]
+    if not store._strings(answers["traces"]) or not all(map(TRACE_RE.match, answers["traces"])):
+        errors.append("traces: not a list of plain names")
+    tasks = answers["tasks"]
+    if not isinstance(tasks, list) or len(tasks) != len(review["trials"]):
+        return [*errors, "tasks: not those of the review"]
+    for i, (task, trial, planned) in enumerate(
+        zip(tasks, review["trials"], plan["tasks"], strict=True), 1
+    ):
+        errors += [f"tasks[{i}]: {e}" for e in _task_errors(task, trial, planned["rubric"])]
+    return errors
+
+
 def validate_against(review: dict, record: dict | None, plan: dict | None) -> list[str]:
     """The rules that take the store's record and the plugin's tasks. A review of an older
     release is stale, not wrong."""
@@ -250,6 +391,11 @@ def load(root: Path, records: dict[str, dict]) -> tuple[dict[str, dict], dict[Pa
             failures[path] = errors
         else:
             valid[path.stem] = review
+    for path in sorted((root / ANSWERS).glob("*.json")):
+        answers, errors = _read(path)
+        errors = errors or validate_answers(answers, valid.get(path.stem), plans.get(path.stem))
+        if errors:
+            failures[path] = errors
     return valid, failures
 
 
