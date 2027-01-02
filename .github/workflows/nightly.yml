@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      resync:
+        description: read every record's derived fields again, after a change of their rules
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,6 +48,12 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: python3 -m scripts.releases --workdir work --smoke --json > work-releases.json
+      - name: Derived fields, read again on request
+        if: inputs.resync
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        # a record it leaves as it was is named on the run, and holds no other back
+        run: python3 -m scripts.resync --workdir work/_resync || echo "::warning::some records were not fully read again, see above"
       - name: Issues for the releases that failed
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}

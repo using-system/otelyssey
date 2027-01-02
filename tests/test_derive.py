@@ -91,7 +91,8 @@ def test_the_manifest_is_the_source_of_every_field():
 
 def test_the_repository_fills_what_the_manifest_leaves_out():
     bare = {"$schema": MANIFEST["$schema"], "name": "my-otel-plugin", "version": "1.2.0"}
-    record, errors, filled = derive.derive(CANDIDATE, validation(bare), derive.metadata(RAW))
+    at_root = {**CANDIDATE, "path": ""}
+    record, errors, filled = derive.derive(at_root, validation(bare), derive.metadata(RAW))
     assert errors == []
     assert filled == ["description", "license", "homepage", "author", "keywords"]
     assert record["description"] == "The Contoso plugins"
@@ -99,6 +100,13 @@ def test_the_repository_fills_what_the_manifest_leaves_out():
     assert record["homepage"] == "https://contoso.example"
     assert record["author"] == {"name": "contoso", "url": "https://github.com/contoso"}
     assert record["keywords"] == ["observability", "otel"]
+
+
+def test_a_plugin_in_a_subdirectory_does_not_take_the_topics_of_its_repository():
+    bare = {"$schema": MANIFEST["$schema"], "name": "my-otel-plugin", "version": "1.2.0"}
+    record, errors, filled = derive.derive(CANDIDATE, validation(bare), derive.metadata(RAW))
+    assert errors == []
+    assert record["keywords"] == [] and "keywords" not in filled
 
 
 def test_what_neither_gives_is_an_error_the_contributor_fixes_in_the_manifest():
