@@ -289,10 +289,12 @@ only when the page cannot be fetched, is the fallback). The agent:
   plugin's own description, skills, `mcp.json` and README, and states the
   evidence;
 - rules on **resubmission** against the store, the same plugin under
-  another name: the same repository, the same skills' content at any
-  version or, when neither side has a skill, the same `mcp.json`
-  servers; scope is not a criterion, two distinct plugins that serve
-  the same need are both listed;
+  another name: the same repository and path, the same skills'
+  content at any version or, when neither side has a skill, the same
+  `mcp.json` servers; two plugins of one repository, each at its own
+  path, are compared on their content (#183); scope is not a
+  criterion, two distinct plugins that serve the same need are both
+  listed;
 - **converses** on the issue through safe outputs (`add-comment`,
   `add-labels` / `remove-labels`, bounded): what is missing, what
   would make the plugin admissible, an answer to the contributor's
@@ -358,9 +360,9 @@ listens to every pull request event to find the admission one.
    out with the token only after its `rm -rf work`.
 
 `duplicates.md` (gh-aw, weekly): audits the store for the same plugin
-listed twice, on the review's definition (the same repository, the
-same skills' content at any version or, when neither record has a
-skill, the same `mcp.json` servers, a placeholder `url` the user
+listed twice, on the review's definition (the same repository and
+path, the same skills' content at any version or, when neither record
+has a skill, the same `mcp.json` servers, a placeholder `url` the user
 configures naming none), and opens one review issue with the
 evidence, nothing else; pairs the owner ruled `keep both` or
 `not duplicates` in a comment on a closed issue are not reported
