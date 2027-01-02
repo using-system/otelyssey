@@ -3,7 +3,7 @@
 The form gives the repository and the path only: the manifest at the validated commit is the
 source of every other field, the repository's GitHub metadata fills what it leaves out, and
 what neither gives is an error the contributor fixes in plugin.json. No text of the form
-enters the record.
+enters the record. A text past the store's limits is cut or left out, never an error.
 """
 
 from __future__ import annotations
@@ -66,9 +66,26 @@ def _text(value: object) -> str:
     return " ".join(value.split()) if isinstance(value, str) else ""
 
 
-def _url(value: object) -> str:
+def _url(value: object, field: str) -> str:
     text = _text(value)
-    return text if store.URL_RE.match(text) else ""
+    fits = len(text) <= store.TEXT_LIMITS[field]
+    return text if fits and store.URL_RE.match(text) else ""
+
+
+def _author(raw: dict) -> dict:
+    """The name, cut; the email and the url it has, when they fit: cut, they lead nowhere."""
+    author = {"name": store.cut(_text(raw.get("name")), store.TEXT_LIMITS["author.name"])}
+    email = _text(raw.get("email"))
+    if email and len(email) <= store.TEXT_LIMITS["author.email"]:
+        author["email"] = email
+    if url := _url(raw.get("url"), "author.url"):
+        author["url"] = url
+    return author
+
+
+def _keywords(raw: object) -> list[str]:
+    words = [_text(k).lower() for k in raw] if isinstance(raw, list) else []
+    return [k for k in words if 0 < len(k) <= store.KEYWORD_LENGTH][: store.KEYWORDS]
 
 
 def derive(candidate: dict, validation: dict, meta: dict) -> tuple[dict, list[str], list[str]]:
@@ -97,34 +114,23 @@ def derive(candidate: dict, validation: dict, meta: dict) -> tuple[dict, list[st
         if not value and _text(meta.get(meta_key)):
             value = _text(meta[meta_key])
             from_repository.append(field)
-        record[field] = value
+        record[field] = store.cut(value, store.TEXT_LIMITS[field])
     # a homepage is an https url or nothing, from either source: GitHub's field is free text
-    record["homepage"] = _url(manifest.get("homepage"))
-    if not record["homepage"] and _url(meta.get("homepage")):
-        record["homepage"] = _url(meta["homepage"])
+    record["homepage"] = _url(manifest.get("homepage"), "homepage")
+    if not record["homepage"] and (homepage := _url(meta.get("homepage"), "homepage")):
+        record["homepage"] = homepage
         from_repository.append("homepage")
     author = manifest.get("author")
     if isinstance(author, dict) and _text(author.get("name")):
-        record["author"] = {"name": _text(author["name"])}
-        for key in ("email", "url"):
-            if _text(author.get(key)):
-                record["author"][key] = _text(author[key])
-        if "url" in record["author"] and not store.URL_RE.match(record["author"]["url"]):
-            del record["author"]["url"]
+        record["author"] = _author(author)
     else:
-        owner = meta.get("owner") or {}
-        record["author"] = {"name": _text(owner.get("name"))}
-        if store.URL_RE.match(_text(owner.get("url"))):
-            record["author"]["url"] = _text(owner["url"])
+        record["author"] = _author(meta.get("owner") or {})
         if record["author"]["name"]:
             from_repository.append("author")
-    keywords = manifest.get("keywords")
-    if isinstance(keywords, list) and any(_text(k) for k in keywords):
-        record["keywords"] = [_text(k).lower() for k in keywords if _text(k)]
-    else:
+    record["keywords"] = _keywords(manifest.get("keywords"))
+    if not record["keywords"]:
         # the topics describe the whole repository: not a plugin in a subdirectory of it
-        topics = [] if record["path"] else meta.get("topics") or []
-        record["keywords"] = [t.lower() for t in topics]
+        record["keywords"] = [] if record["path"] else _keywords(meta.get("topics"))
         if record["keywords"]:
             from_repository.append("keywords")
     for field in ("description", "license"):

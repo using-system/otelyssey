@@ -130,6 +130,34 @@ def test_an_author_url_the_store_refuses_is_dropped_not_copied():
     assert record["author"] == {"name": "C"}
 
 
+def test_a_long_text_is_cut_or_left_out_and_never_an_error():
+    link = "https://contoso.example/" + "x" * 500
+    manifest = {
+        **MANIFEST,
+        "description": "word " * 12_000,
+        "license": "MIT or " * 100,
+        "homepage": link,
+        "author": {"name": "Contoso " * 100, "email": "x" * 250 + "@x.example", "url": link},
+        "keywords": ["x" * 65, *(f"k{i}" for i in range(60))],
+    }
+    meta = derive.metadata({**RAW, "homepage": link})
+    record, errors, filled = derive.derive(CANDIDATE, validation(manifest), meta)
+    assert errors == [] and filled == [] and record["homepage"] == ""
+    assert record["description"] == " ".join(["word"] * 200) + "\u2026"
+    assert record["license"].startswith("MIT or MIT") and record["license"].endswith("\u2026")
+    assert list(record["author"]) == ["name"] and len(record["author"]["name"]) <= 100
+    assert record["keywords"] == [f"k{i}" for i in range(50)]
+
+
+def test_a_repository_s_long_texts_are_cut_too():
+    manifest = {k: MANIFEST[k] for k in ("$schema", "name", "version")}
+    raw = {**RAW, "description": "word " * 300, "topics": ["x" * 65, "otel"]}
+    at_root = {**CANDIDATE, "path": ""}
+    record, errors, _ = derive.derive(at_root, validation(manifest), derive.metadata(raw))
+    assert errors == [] and record["description"].endswith("word\u2026")
+    assert record["keywords"] == ["otel"]
+
+
 def test_a_homepage_is_an_https_url_from_either_source_or_nothing():
     # a manifest homepage that is not https does not win the fallback: the repository's does
     manifest = {**MANIFEST, "homepage": "http://old.example"}

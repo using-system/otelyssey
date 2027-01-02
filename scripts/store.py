@@ -65,8 +65,30 @@ HOOK_LIMITS = {"locations": (100, 300), "events": (100, 64)}
 # how many skills, and how long each of their texts
 SKILLS = 100
 SKILL_LIMITS = {"name": 64, "description": 300, "compatibility": 500}
+# how long the plugin's own texts are, which no format bounds: derive.py keeps to it, so a long
+# one never holds a release back
+TEXT_LIMITS = {
+    "description": 1000,
+    "license": 100,
+    "homepage": 500,
+    "author.name": 100,
+    "author.email": 254,
+    "author.url": 500,
+}
+KEYWORDS, KEYWORD_LENGTH = 50, 64
+# what cannot be cut without changing what is installed: refused past it
+VERSION_LENGTH = 100
+MCP_LENGTH = 20_000  # the servers as JSON
 PIN = ("ref", "sha", "version")
 STATS = ("stars", "forks", "watchers", "refreshed_at")
+
+
+def cut(line: str, limit: int) -> str:
+    """The line, cut at a word when it is longer than the limit."""
+    if len(line) <= limit:
+        return line
+    # the character at the cut too: a word that ends right there stays whole
+    return (line[:limit].rpartition(" ")[0] or line[: limit - 1]).rstrip(" ,;:.") + "…"
 
 
 def _is_text(value: object) -> bool:
@@ -124,6 +146,8 @@ def validate_mcp(mcp: object) -> list[str]:
     if not isinstance(mcp, dict):
         return ["mcp: not an object"]
     errors: list[str] = []
+    if len(json.dumps(mcp, ensure_ascii=False)) > MCP_LENGTH:
+        errors.append(f"mcp: the servers are longer than {MCP_LENGTH} characters")
     for name, server in mcp.items():
         if not MCP_NAME_RE.match(name):
             errors.append(f"mcp: server name {name!r} is not letters, digits, . _ -")
@@ -205,6 +229,8 @@ def _pin_errors(pin: dict, prefix: str = "") -> list[str]:
         errors.append(f"{prefix}sha: not a 40-hex commit")
     if not isinstance(pin["version"], str) or not PLAIN_RE.match(pin["version"]):
         errors.append(f"{prefix}version: {PLAIN_RULE}")
+    elif len(pin["version"]) > VERSION_LENGTH:
+        errors.append(f"{prefix}version: longer than {VERSION_LENGTH} characters")
     return errors
 
 
@@ -264,6 +290,8 @@ def validate_record(record: dict) -> list[str]:
         errors.append("keywords: not a list of strings")
     elif any("`" in k for k in keywords):
         errors.append("keywords: a keyword carries a backtick")
+    elif len(keywords) > KEYWORDS or any(len(k) > KEYWORD_LENGTH for k in keywords):
+        errors.append(f"keywords: more than {KEYWORDS}, or one is over {KEYWORD_LENGTH} characters")
     if not isinstance(record["skills"], bool):
         errors.append("skills: not a boolean")
     errors += validate_skill_list(record.get("skill_list", []))
@@ -291,6 +319,8 @@ def validate_record(record: dict) -> list[str]:
     for field, value in texts:
         if isinstance(value, str) and not _clean(value):
             errors.append(f"{field}: control character")
+        if isinstance(value, str) and len(value) > TEXT_LIMITS.get(field, len(value)):
+            errors.append(f"{field}: longer than {TEXT_LIMITS[field]} characters")
     return errors
 
 

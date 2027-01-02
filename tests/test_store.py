@@ -367,3 +367,49 @@ def test_the_skill_list_is_serialized_in_one_order():
     assert store.canonical(backwards) == store.canonical({**RECORD, "skill_list": [SKILL]})
     fields = list(json.loads(store.canonical(backwards)))
     assert fields.index("skill_list") == fields.index("skills") + 1
+
+
+@pytest.mark.parametrize(
+    "line,cut",
+    [
+        ("a" * 10, "a" * 10),
+        ("one two, three", "one two\u2026"),
+        ("a" * 11, "a" * 9 + "\u2026"),
+        ("one seven four", "one seven\u2026"),
+    ],
+)
+def test_a_long_line_is_cut_at_a_word(line, cut):
+    assert store.cut(line, 10) == cut
+
+
+def sized(field: str, size: int) -> dict:
+    """The record with this text of this many characters."""
+    url = "https://contoso.example/"
+    holder, _, key = field.rpartition(".")
+    text = url + "x" * (size - len(url)) if key in ("homepage", "url") else "x" * size
+    return {**RECORD, holder: {**RECORD["author"], key: text}} if holder else {**RECORD, key: text}
+
+
+@pytest.mark.parametrize("field,limit", [*store.TEXT_LIMITS.items(), ("version", 100)])
+def test_a_text_past_its_length_is_refused(field, limit):
+    assert store.validate_record(sized(field, limit)) == []
+    errors = [f"{field}: longer than {limit} characters"]
+    assert store.validate_record(sized(field, limit + 1)) == errors
+
+
+def test_the_keywords_are_bounded():
+    assert store.validate_record({**RECORD, "keywords": ["x" * 64] * 50}) == []
+    for keywords in (["x"] * 51, ["x" * 65]):
+        (error,) = store.validate_record({**RECORD, "keywords": keywords})
+        assert error.startswith("keywords: more than 50")
+
+
+def test_the_servers_are_bounded_as_a_whole():
+    def servers(size: int) -> dict:
+        mcp = {"x": {"type": "stdio", "command": ""}}
+        mcp["x"]["command"] = "x" * (size - len(json.dumps(mcp)))
+        return {**RECORD, "mcp": mcp}
+
+    assert store.validate_record(servers(20_000)) == []
+    (error,) = store.validate_record(servers(20_001))
+    assert error == "mcp: the servers are longer than 20000 characters"
