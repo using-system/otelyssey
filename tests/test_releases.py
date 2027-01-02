@@ -128,8 +128,10 @@ def test_a_repin_keeps_a_field_the_new_manifest_and_the_repository_lack(
     assert (record["ref"], record["sha"], record["version"]) == ("v1.14.0", "2" * 40, "1.14.0")
     # the record's values stood in for the repository's: nothing the repository had given is
     # emptied by an API that could not be read
-    for field in ("description", "license", "author", "homepage", "keywords"):
+    for field in ("description", "license", "author", "homepage"):
         assert record[field] == before[field]
+    # but the keywords: the plugin is in a subdirectory, the repository's topics are not its own
+    assert record["path"] and record["keywords"] == []
 
 
 def test_failed_keeps_the_record(tmp_path: Path, monkeypatch):

@@ -119,7 +119,7 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 | `sha` | the 40-hex commit the tag resolved to when admitted or last followed |
 | `version` | `plugin.json`'s version at that sha |
 | `codex` | optional, present when Codex does not read the schema of that release (1.1.0, openai/codex#68670): the `ref`, `sha` and `version` of the last release it reads, or null when the store never had one |
-| `author`, `license`, `homepage`, `keywords` | from `plugin.json` at that sha, the repository's metadata filling the gaps (its owner, its license, its homepage, its topics); a license from neither is a `needs-changes`, an author from neither too; keywords may be empty |
+| `author`, `license`, `homepage`, `keywords` | from `plugin.json` at that sha, the repository's metadata filling the gaps (its owner, its license, its homepage, its topics for a plugin at the root); a license from neither is a `needs-changes`, an author from neither too; keywords may be empty |
 | `skills` | whether the plugin has a skill (`skills/<x>/SKILL.md`) at that sha |
 | `mcp` | the servers of the plugin's `mcp.json` at that sha, the keys of the Agent Plugins MCP schema only; no backtick, no control character, no `{env:` or `{file:` (OpenCode would substitute them) in any value; empty without `mcp.json` |
 | `submitted_in` | the issue number |
@@ -263,13 +263,13 @@ cannot be told from the path: the ref is one segment (or GitHub's
    (`name`, `version`, `description`, `license`, `homepage`, `author`,
    `keywords`), the repository's GitHub metadata next (its description,
    `license.spdx_id`, homepage, owner as the author, topics as the
-   keywords), through the REST API with the app's token; a description,
+   keywords of a plugin at the root), through the REST API with the app's token; a description,
    a license or an author from neither is an error the contributor
    fixes in `plugin.json`, a `needs-changes`. The comment says which
    fields the repository filled. `skills` and `mcp` come from the
-   validation. `scripts/resync.py`, run by hand
-   (2026-09-20; 2026-09-26 for `skills` and `mcp`), read the derived fields of the records admitted
-   from the old form again from their manifests, the same way.
+   validation. When these rules change, `scripts/resync.py` reads the
+   derived fields of the admitted records again, each at its sha, the
+   same way: the nightly run by hand with its `resync` input.
 4. `scripts/smoke.py` writes a temporary marketplace holding a copy
    of the checked-out plugin (a relative source: no second clone, no
    network in the smoke) and installs the plugin with Copilot CLI (`copilot plugin

@@ -121,7 +121,9 @@ def derive(candidate: dict, validation: dict, meta: dict) -> tuple[dict, list[st
     if isinstance(keywords, list) and any(_text(k) for k in keywords):
         record["keywords"] = [_text(k).lower() for k in keywords if _text(k)]
     else:
-        record["keywords"] = [t.lower() for t in meta.get("topics") or []]
+        # the topics describe the whole repository: not a plugin in a subdirectory of it
+        topics = [] if record["path"] else meta.get("topics") or []
+        record["keywords"] = [t.lower() for t in topics]
         if record["keywords"]:
             from_repository.append("keywords")
     for field in ("description", "license"):

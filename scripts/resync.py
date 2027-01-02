@@ -1,9 +1,8 @@
 """Read every record's derived fields again from its manifest at its sha, one shot.
 
-The records admitted from the old form carry values the contributor typed; with the
-manifest as the source (derive.py), this rewrites description, license, homepage, author
-and keywords from the manifest at the record's sha and the repository's metadata. What the
-record pins and what the pipeline decided are untouched.
+A change of derive.py's rules reaches a record at its plugin's next release only: this applies
+it to all of them, when the nightly is run by hand with its `resync` input. What the record
+pins and what the pipeline decided are untouched.
 """
 
 from __future__ import annotations
