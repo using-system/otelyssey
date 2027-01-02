@@ -73,8 +73,8 @@ six answers twice, in two random orders, without knowing what they are. Read `W/
 - `leaks`: answers that speak of a skill, a grader or a file of the plugin even after a second try. Read them: the
   trial was not blind. If some remain, say it in the trial's `why`.
 - A task already at 9 without the skill proves nothing: make it harder, for every plugin that shares it.
-- Never change a rubric because of a score. A wrong criterion is corrected with its source, and the task is run again
-  for every plugin that has it.
+- Never change a rubric because of a score. A wrong fact or criterion is corrected with its source and committed, then
+  the task is run again for every plugin that has it: the same answers, which never saw the rubric, are judged again.
 
 `--task N` tries one task alone, in a file of its own, `W/NAME.taskN.json`. Then run the same command without it:
 `W/NAME.json` is made again whole, and what did not change is replayed from `W/runs`, not asked again.

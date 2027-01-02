@@ -90,7 +90,7 @@
         "An HTTP client span is named {method} {url.template} when a low-cardinality template is available, else {method} alone.",
         "A database span is named {db.operation.name} {db.collection.name} when there is no summary.",
         "A messaging span is named {messaging.operation.name} {destination}: both send orders and publish orders, process orders and consume orders are right.",
-        "A gRPC span is named with the full method, shop.v1.Payments/Charge, and a gRPC method name may also be written in rpc.method in this full form."
+        "A gRPC span is named with the full method, shop.v1.Payments/Charge, and rpc.method holds this same full name."
       ],
       "sources": [
         "https://opentelemetry.io/docs/specs/semconv/http/http-spans/",

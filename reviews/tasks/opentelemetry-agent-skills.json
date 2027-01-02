@@ -41,7 +41,7 @@
       "facts": [
         "The exporter's type is load_balancing in current releases; loadbalancing is a deprecated alias that still works. routing_key accepts traceID, and it is the default for traces.",
         "Its resolvers are static, dns (hostname, port, interval, timeout), k8s (service, ports) and aws_cloud_map. The k8s resolver needs a service account allowed to get, list and watch EndpointSlices.",
-        "Its protocol.otlp block takes the OTLP exporter's settings, tls and sending_queue among them; sending_queue accepts a batch block and a storage extension in current releases.",
+        "Its protocol.otlp block takes the OTLP exporter's settings, tls and sending_queue among them, without a persistent queue; a storage extension goes in the sending_queue of the load-balancing exporter itself, or of an ordinary exporter.",
         "tail_sampling accepts decision_wait, num_traces, expected_new_traces_per_sec, decision_cache and policies of type status_code (status_codes), latency (threshold_ms) and probabilistic (sampling_percentage)."
       ],
       "sources": [

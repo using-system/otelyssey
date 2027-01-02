@@ -38,7 +38,7 @@
       "facts": [
         "The exporter's type is load_balancing in current releases; loadbalancing is a deprecated alias that still works. routing_key accepts traceID, and it is the default for traces.",
         "Its resolvers are static, dns (hostname, port, interval, timeout), k8s (service, ports) and aws_cloud_map. The k8s resolver needs a service account allowed to get, list and watch EndpointSlices.",
-        "Its protocol.otlp block takes the OTLP exporter's settings, tls and sending_queue among them; sending_queue accepts a batch block and a storage extension in current releases.",
+        "Its protocol.otlp block takes the OTLP exporter's settings, tls and sending_queue among them, without a persistent queue; a storage extension goes in the sending_queue of the load-balancing exporter itself, or of an ordinary exporter.",
         "tail_sampling accepts decision_wait, num_traces, expected_new_traces_per_sec, decision_cache and policies of type status_code (status_codes), latency (threshold_ms) and probabilistic (sampling_percentage)."
       ],
       "sources": [
@@ -72,7 +72,7 @@
         },
         {
           "points": 1,
-          "criterion": "The metrics gen_ai.client.token.usage and gen_ai.client.operation.duration, histograms, the duration in seconds"
+          "criterion": "The metrics gen_ai.client.inference.duration, in seconds, and gen_ai.client.inference.operation.input_tokens and output_tokens, histograms"
         },
         {
           "points": 1,
@@ -88,10 +88,11 @@
         "An inference span is named {gen_ai.operation.name} {gen_ai.request.model}, kind CLIENT, with gen_ai.operation.name and gen_ai.provider.name required. gen_ai.system was replaced by gen_ai.provider.name.",
         "A tool span is named execute_tool {gen_ai.tool.name}, kind INTERNAL, with gen_ai.operation.name set to execute_tool, gen_ai.tool.name and gen_ai.tool.call.id.",
         "gen_ai.input.messages, gen_ai.output.messages, gen_ai.system_instructions, gen_ai.tool.call.arguments and gen_ai.tool.call.result are opt-in.",
-        "The client metrics gen_ai.client.token.usage (unit {token}, attribute gen_ai.token.type with input and output) and gen_ai.client.operation.duration (unit s) are histograms."
+        "Since v0.1.0 of the conventions (2026-11-21), the metrics of a model call are gen_ai.client.inference.duration (unit s), gen_ai.client.inference.operation.input_tokens and gen_ai.client.inference.operation.output_tokens (unit {token}), all histograms; a tool call has gen_ai.execute_tool.duration. They replace gen_ai.client.token.usage and, for a model call, gen_ai.client.operation.duration."
       ],
       "sources": [
-        "https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai"
+        "https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/CHANGELOG.md"
       ]
     },
     {
