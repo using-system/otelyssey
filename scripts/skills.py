@@ -10,7 +10,7 @@ from pathlib import Path
 from scripts import store
 
 SIZE = 64 * 1024  # what is read of a SKILL.md: its frontmatter is at the top
-KEY_RE = re.compile(r"(description|compatibility)[ \t]*:(?:[ \t]+(.*))?\Z")
+KEY_RE = re.compile(r"[\"']?(description|compatibility)[\"']?[ \t]*:(?:[ \t]+(.*))?\Z")
 BLOCK_RE = re.compile(r"[>|][+-]?[1-9]?[+-]?(?:[ \t]+#.*)?\Z")
 # a character by its code, a line that `\` folds (joined: its break and its indent are nothing, up
 # to a `\` before a space), or one character

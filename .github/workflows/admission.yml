@@ -69,6 +69,7 @@ jobs:
           began=$(GH_TOKEN="$RUNS_TOKEN" gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run}" --jq .created_at) || { echo "::error::the review's run ${run} cannot be read"; exit 1; }
           record=$(GH_TOKEN="$RUNS_TOKEN" python3 -m scripts.admission --comment-file work/comment.md --ruling-file work/ruling.md --stated "$stated" --began "$began" --issue "$ISSUE" --root work) || { echo "::error::no record: ${record:-see above}"; exit 1; }
           cp "$record" "$RUNNER_TEMP/record.json"
+          cp work/comment.md "$RUNNER_TEMP/comment.md"
           python3 - <<'PY'
           import json, os
           r = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "record.json")))
@@ -79,26 +80,6 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a") as env:
               env.writelines(f"{var}={r[key]}\n" for key, var in keys.items())
           PY
-      - name: A refused ruling starts the checks again, once
-        # without its labels the submission is the intake's again: reopened, or edited, it gets a
-        # new comment, then a new review; once by itself, so that nothing loops
-        if: failure() && steps.record.outcome == 'failure'
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -o pipefail
-          [ "$(gh issue view "$ISSUE" --json state --jq .state)" = OPEN ] || exit 0
-          refused=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" --paginate \
-            --jq '.[] | select((.body | startswith("<!-- otelyssey-refused -->")) and .user.login == "otelyssey-bot[bot]") | .id' | wc -l)
-          gh issue edit "$ISSUE" --remove-label admissible --remove-label format-ok
-          said="<!-- otelyssey-refused -->Not admitted: the ruling is not on what the intake reads."
-          if [ "$refused" -eq 0 ]; then
-            gh issue comment "$ISSUE" --body "$said The checks and the review start again."
-            gh issue close "$ISSUE"
-            gh issue reopen "$ISSUE"
-          else
-            gh issue comment "$ISSUE" --body "$said Edit the issue, any change will do, to start the checks and the review again."
-          fi
       - name: Not admitted twice
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -133,6 +114,31 @@ jobs:
         with:
           ref: main
           token: ${{ steps.app-token.outputs.token }}
+      - name: No close plugin entered the store since the intake
+        # the review compared the ones the intake's comment names, maybe days ago: on another one,
+        # it is asked to look again
+        id: close
+        run: python3 -m scripts.compare --admission "$RUNNER_TEMP/record.json" "$RUNNER_TEMP/comment.md"
+      - name: A refused ruling starts the checks again, once
+        # without its labels the submission is the intake's again: reopened, or edited, it gets a
+        # new comment, then a new review; once by itself, so that nothing loops
+        if: failure() && (steps.record.outcome == 'failure' || steps.close.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -o pipefail
+          [ "$(gh issue view "$ISSUE" --json state --jq .state)" = OPEN ] || exit 0
+          refused=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" --paginate \
+            --jq '.[] | select((.body | startswith("<!-- otelyssey-refused -->")) and .user.login == "otelyssey-bot[bot]") | .id' | wc -l)
+          gh issue edit "$ISSUE" --remove-label admissible --remove-label format-ok
+          said="<!-- otelyssey-refused -->Not admitted: the ruling is not on what the intake reads."
+          if [ "$refused" -eq 0 ]; then
+            gh issue comment "$ISSUE" --body "$said The checks and the review start again."
+            gh issue close "$ISSUE"
+            gh issue reopen "$ISSUE"
+          else
+            gh issue comment "$ISSUE" --body "$said Edit the issue, any change will do, to start the checks and the review again."
+          fi
       - name: The admission pull request
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
