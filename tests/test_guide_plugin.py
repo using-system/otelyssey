@@ -124,6 +124,17 @@ service:
   pipelines:
     traces: {receivers: [otlp], exporters: [otlp/a, otlp/b]}
 """,
+    "clock/collector.yaml": """\
+exporters:
+  googlecloud:
+    project: hidden
+  awsxray: {}
+service:
+  pipelines:
+    traces:
+      exporters:
+        - googlecloud
+""",
     "deploy/compose.yml": """\
 services:
   tempo:
@@ -157,6 +168,8 @@ def test_the_configuration_search_prints_no_secret(tmp_path):
     assert "hidden" not in out and "user" not in out and "bot" not in out
     for seen in (
         "endpoint: tempo:4317",
+        "clock/collector.yaml:2:  googlecloud:",
+        "clock/collector.yaml:4:  awsxray: {}",
         "https://otlp.vendor.example/",
         "exporters: [otlp/a, otlp/b]",
         "image: grafana/tempo:2.6.1",

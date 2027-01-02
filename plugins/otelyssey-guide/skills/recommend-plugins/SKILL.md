@@ -48,7 +48,7 @@ or the main services.
    it as it is, never with a file's name in it, and adapt it outside git as above:
 
    ```sh
-   git grep -noE --untracked '(receivers|processors|exporters): *\[[A-Za-z0-9_/, -]*\]|(image|repository): *.?[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._-]+)*(:[A-Za-z0-9._-]+)?(@sha256|[^A-Za-z0-9@:._~%!$&()*+,;=-]|$)|([Ee]ndpoint|ENDPOINT|SITE)"? *[:=] *.?([A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*:[0-9]+|[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+)([^A-Za-z0-9@:._~%!$&()*+,;=-]|$)|([Ee]ndpoint|ENDPOINT|[Uu]rl|URL|HOST|value)"? *[:=] *.?https?://[A-Za-z0-9.-]+(:[0-9]+)?([^A-Za-z0-9@:._~%!$&()*+,;=-]|$)' -- '*.yaml' '*.yml' '*.json' '*.toml' '*.properties' '*.conf' '*.ini' '*.tf' '*Dockerfile*' ':!*.env*' ':!*lock*' | head -80
+   git grep -noE --untracked '^ *(receivers|processors|exporters): *$|^ *(- +)?(awscloudwatchlogs|awsemf|awsxray|azuremonitor|clickhouse|coralogix|datadog|elasticsearch|googlecloud|googlemanagedprometheus|logzio|loki|opensearch|prometheusremotewrite|sentry|signalfx|splunk_hec|sumologic)(/[A-Za-z0-9_-]+)?:?( *\{\})? *$|(receivers|processors|exporters): *\[[A-Za-z0-9_/, -]*\]|(image|repository): *.?[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._-]+)*(:[A-Za-z0-9._-]+)?(@sha256|[^A-Za-z0-9@:._~%!$&()*+,;=-]|$)|([Ee]ndpoint|ENDPOINT|SITE)"? *[:=] *.?([A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*:[0-9]+|[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+)([^A-Za-z0-9@:._~%!$&()*+,;=-]|$)|([Ee]ndpoint|ENDPOINT|[Uu]rl|URL|HOST|value)"? *[:=] *.?https?://[A-Za-z0-9.-]+(:[0-9]+)?([^A-Za-z0-9@:._~%!$&()*+,;=-]|$)' -- '*.yaml' '*.yml' '*.json' '*.toml' '*.properties' '*.conf' '*.ini' '*.tf' '*Dockerfile*' ':!*.env*' ':!*.lock' ':!*-lock.*' | head -150
    ```
 
 4. **The backend**: where the telemetry ends. A host in an exporter's endpoint, a vendor's package, the name of a
@@ -129,9 +129,10 @@ Short, in the user's language:
 
 1. **What I saw**: two or three lines, each with its file.
 2. **Each plugin**, the most useful first: its name; why it fits this project; what it needs (an account, a program,
-   variables by name) and, if `hooks` is `runs`, that it runs commands by itself; its review in a few words when it has
-   one, as an AI agent's (a gain under 1.5 points is "no measurable effect"; without
-   scores, "read, not tried"); its install command, written out; and the first thing to ask it, about this very code.
+   variables by name) and, if `hooks` is `runs`, that it runs commands by itself; its review in a few words, as an AI
+   agent's, only when the catalogue gives one (a gain under 1.5 points is "no measurable effect"; a review without
+   scores, "read, not tried"), and not a word about it otherwise; its install command, written out; and the first thing
+   to ask it, about this very code.
 3. **What I left out**, one line: the close second, or the backend that has no plugin here.
 4. One question: which ones should I install?
 
