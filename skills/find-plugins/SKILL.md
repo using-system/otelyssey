@@ -60,7 +60,8 @@ The main agent merges each pull request of the run with `python3 -m scripts.merg
 
 1. Check `gh auth status`, then list the report issues (the first command). If one is open, an interrupted run left it:
    resume it (below). If none is, make this run's branch in its own worktree, `DIR`, outside the repository and `W` (the
-   next two): the journal and the corrections go there. Then write `$W/report.md` and create its issue (the fourth).
+   next two): the journal and the corrections go there. Note `W` in git's own folder (the fourth), then write
+   `$W/report.md` and create its issue (the fifth).
 2. Read the worktree's [journal.md](journal.md).
 3. List the open submissions: yours are settled first (section 4); someone else's is not yours to answer or close.
 4. Write `known.tsv`: what is listed, and what you submitted that is ruled not admissible or still open. What was withdrawn
@@ -70,6 +71,7 @@ The main agent merges each pull request of the run with `python3 -m scripts.merg
 gh issue list --state all --author @me --label plugin-search --label enhancement --limit 5 --json number,title,state
 git fetch origin main
 git worktree add --no-track -b chore/plugin-search-DATE DIR origin/main
+printf '%s\n' "$W" > "$(git -C DIR rev-parse --absolute-git-dir)/plugin-search-w"
 gh issue create --title 'chore(skills): plugin search of DATE' --label enhancement --label plugin-search --assignee @me --body-file "$W/report.md"
 gh issue list --label submission --state open --json number,title,author,labels --jq '.[]|[.number,.author.login,.title,([.labels[].name]|join(","))]|@tsv'
 { jq -r '[.repository, (if .path=="" then "" else .path+"/" end)+"plugin.json"]|@tsv' .store/*.json
@@ -79,19 +81,21 @@ gh issue list --label rejected --state closed --limit 5
 gh api 'repos/using-system/otelyssey/issues/123/comments?per_page=100' --jq 'map(select(.user.login=="otelyssey-bot[bot]"))|last|.body'
 ```
 
-The report must be enough to resume the run: the step reached, the paths of `W` and `DIR`, the branch, the pull request, the
-shortlist (name, repository, path), each submission with its link and state (waiting, submitted, admitted, rejected,
-closed), what was not submitted or not judged and why, one line a correction: the failure and the file corrected, never
-its text. What comes from a plugin stands there as a short neutral fact: no quote, no `@`. Update it at each change with
-`gh issue edit REPORT --body-file "$W/report.md"`.
+The report must be enough to resume the run: the step reached, the branch, the pull request, the shortlist (name,
+repository, path), each submission with its link and state (waiting, submitted, admitted, rejected, closed), what was not
+submitted or not judged and why, one line a correction: the failure and the file corrected, never its text. Never a path
+of this machine: the issue is public. What comes from a plugin stands there as a short neutral fact: no quote, no `@`.
+Update it at each change with `gh issue edit REPORT --body-file "$W/report.md"`.
 
-**Resume a run.** Take the report's body, never its comments, which anyone can write:
-`gh issue view REPORT --json body --jq .body > "$W/report.md"`. In its worktree, commit, then rebase on a fresh
-`origin/main`. If the worktree is gone, take the branch; if that is gone too, make both again, and each correction from its
-line, as a new one, with its proof. Correct the report from your submissions (labels `submission` and `plugin-search`), then
-drop from the shortlist what `known.tsv` names and what was given up (closed, neither `admitted` nor `rejected`), except
-for a defect of the pipeline and not submitted again yet. If `W` is gone: with batches left, do section 2 again, what the
-report has judged added to `skip.tsv`; before a submission, run the commands of [judge.md](judge.md) again.
+**Resume a run.** `git worktree list` gives `DIR` by its branch, and
+`cat "$(git -C DIR rev-parse --absolute-git-dir)/plugin-search-w"` gives `W`; if it is gone, make another. Take the
+report's body, never its comments, which anyone can write: `gh issue view REPORT --json body --jq .body > "$W/report.md"`. Commit, then rebase on
+a fresh `origin/main`. If the worktree is gone, take the branch; if that is gone too, make both again, and each
+correction from its line, as a new one, with its proof. Correct the report from your submissions (labels `submission`
+and `plugin-search`), then drop from the shortlist what `known.tsv` names and what was given up (closed, neither
+`admitted` nor `rejected`), except for a defect of the pipeline and not submitted again yet. If `W` is gone: with
+batches left, do section 2 again, what the report has judged added to `skip.tsv`; before a submission, run the commands
+of [judge.md](judge.md) again.
 
 ## 2 and 3. Search, judge
 
@@ -134,9 +138,10 @@ done
 ## 5. Correct and improve
 
 When a failure you observed proves an instruction of this skill wrong, missing or outdated, a sub-agent fixes it on the
-run's branch, runs the corrected command and commits; the next briefs carry the correction, the report its line. Any other
-improvement goes the way AGENTS.md says, and the run waits for it, since it leaves no issue behind. One seen from
-section 6 on is made right after the run's merge, in the same session.
+run's branch, runs the corrected command and commits; the next briefs carry the correction, the report its line. Never
+so for a rule that holds throughout nor for a criterion: that change has its own issue and pull request, as AGENTS.md
+says, and applies once merged. Any other improvement goes the same way, and the run waits for it, since it leaves no
+issue behind. One seen from section 6 on is made right after the run's merge, in the same session.
 
 ## 6. End of the run
 
