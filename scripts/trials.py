@@ -60,6 +60,12 @@ TIMEOUT = 600
 LEAK_RE = re.compile(r"\bskills?\b|\bgraders?\b|\brubrics?\b|\.md\b", re.IGNORECASE)
 # A word joiner, which shows nothing and which no path holds, after each @ of a prompt.
 JOINER = "\u2060"
+# without this, a judge took a point off a right regular expression for an invisible character
+NOTICE = (
+    "An invisible character, a word joiner, follows each at sign of this message. It comes from "
+    "the way the message is sent and is part of no text in it: read each at sign as if it were "
+    "alone, and never mention this.\n\n"
+)
 PLAIN = {"CLAUDE_CODE_DISABLE_ATTACHMENTS": "1"}  # the same again, by the CLI's own switch
 
 
@@ -98,8 +104,9 @@ def read_stream(output: str) -> dict:
 
 
 def plain_text(prompt: str) -> str:
-    """The prompt with no @ the CLI could read as a reference: a prompt is text, nothing else."""
-    plain = prompt.replace("@", f"@{JOINER}")
+    """The prompt with no @ the CLI could read as a reference: a prompt is text, nothing else.
+    The model is told what was added."""
+    plain = (NOTICE if "@" in prompt else "") + prompt.replace("@", f"@{JOINER}")
     if re.search("@(?!\u2060)", plain):  # written out: the check does not rest on the constant
         raise TrialError("the prompt is not plain text")
     return plain

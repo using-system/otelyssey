@@ -188,10 +188,15 @@ def test_a_prompt_reaches_the_cli_as_plain_text(form, tmp_path, monkeypatch):
         answer = trials.ask("s", prompt, "m", tmp_path, 0)
         sent = given["input"]
         assert sent.count("@") == prompt.count("@") == sent.count("@\u2060")
+        assert sent == trials.NOTICE + prompt.replace("@", "@\u2060")
         # nothing of the text goes by another way, and the CLI's own switch is off too
         assert form not in "".join(given["command"]) or form == "@"
         assert given["env"]["CLAUDE_CODE_DISABLE_ATTACHMENTS"] == "1"
         assert answer["text"] == "see @/abs/file"
+
+
+def test_a_prompt_without_an_at_sign_is_sent_as_it_is():
+    assert trials.plain_text("no such sign") == "no such sign"
 
 
 def test_a_prompt_that_is_not_plain_is_never_sent(tmp_path, monkeypatch):
