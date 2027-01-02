@@ -42,9 +42,10 @@ jobs:
         with:
           persist-credentials: false
       - name: The record, from the intake comment and the ruling's categories
+        id: record
         # the ruling is found by its line, not by its position (the pipeline comments after it,
-        # and gh-aw may prepend a caution block to it); the one value it contributes to the
-        # record is the categories, an ordered list from an enum the script reads from that line
+        # and gh-aw may prepend a caution block to it); the script refuses one whose facts are not
+        # the record's, and takes the categories from it, an ordered list from an enum
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
@@ -55,11 +56,10 @@ jobs:
           jq -r '[.[][] | select((.body | startswith("<!-- otelyssey-intake -->")) and .user.login == "otelyssey-bot[bot]")] | last | .body // empty' \
             work/comments.json > work/comment.md
           [ -s work/comment.md ] || { echo "::error::no intake comment by otelyssey-bot[bot] on #${ISSUE}"; exit 1; }
-          # never the intake comment itself: it carries contributor text (a layout note) and
-          # the record's name and sha in backticks, the two things the ruling check looks for
-          jq -r '[.[][] | select(.user.login == "otelyssey-bot[bot]" and (.body | startswith("<!-- otelyssey-intake -->") | not) and (.body | test("(^|\n)Ruling: admissible")))] | last | .body // empty' \
+          # never the intake comment itself: it carries contributor text (a layout note)
+          jq -r '[.[][] | select(.user.login == "otelyssey-bot[bot]" and (.body | startswith("<!-- otelyssey-intake -->") | not) and (.body | test("(^|\n)Ruling:")))] | last | .body // empty' \
             work/comments.json > work/ruling.md
-          [ -s work/ruling.md ] || { echo "::error::no admissible ruling by the review on #${ISSUE}"; exit 1; }
+          [ -s work/ruling.md ] || { echo "::error::no ruling by the review on #${ISSUE}"; exit 1; }
           record=$(python3 -m scripts.admission --comment-file work/comment.md --ruling-file work/ruling.md --issue "$ISSUE" --root work) || { echo "::error::no record: ${record:-see above}"; exit 1; }
           cp "$record" "$RUNNER_TEMP/record.json"
           python3 - <<'PY'
@@ -72,12 +72,26 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a") as env:
               env.writelines(f"{var}={r[key]}\n" for key, var in keys.items())
           PY
-      - name: The ruling is on this record
-        # the intake rewrites its comment on every edit of the issue: the review's ruling names
-        # what it ruled on, and a record the latest ruling does not name is not admitted
+      - name: A refused ruling starts the checks again, once
+        # without its labels the submission is the intake's again: reopened, or edited, it gets a
+        # new comment, then a new review; once by itself, so that nothing loops
+        if: failure() && steps.record.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          grep -q "\`${NAME}\`" work/ruling.md || { echo "::error::the ruling on #${ISSUE} does not name ${NAME}"; exit 1; }
-          grep -q "\`${SHA}\`" work/ruling.md || { echo "::error::the ruling on #${ISSUE} does not name ${SHA}: the intake changed since"; exit 1; }
+          set -o pipefail
+          [ "$(gh issue view "$ISSUE" --json state --jq .state)" = OPEN ] || exit 0
+          refused=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" --paginate \
+            --jq '.[] | select((.body | startswith("<!-- otelyssey-refused -->")) and .user.login == "otelyssey-bot[bot]") | .id' | wc -l)
+          gh issue edit "$ISSUE" --remove-label admissible --remove-label format-ok
+          said="<!-- otelyssey-refused -->Not admitted: the ruling is not on what the intake reads."
+          if [ "$refused" -eq 0 ]; then
+            gh issue comment "$ISSUE" --body "$said The checks and the review start again."
+            gh issue close "$ISSUE"
+            gh issue reopen "$ISSUE"
+          else
+            gh issue comment "$ISSUE" --body "$said Edit the issue to start the checks and the review again."
+          fi
       - name: Not admitted twice
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}

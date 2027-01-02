@@ -13,48 +13,51 @@ def intake_comment() -> str:
     return body
 
 
-RULING = (
-    "Ruling: admissible - `my-otel-plugin` `1.2.0` at `"
-    + "1" * 40
-    + "` in `backend`\n\n## Relevance\n"
-)
+FACTS = "`my-otel-plugin` `1.2.0` of `contoso/my-otel-plugin` path `/` at `" + "1" * 40 + "`"
+RULING = f"Ruling: admissible - {FACTS} in `backend`\n\n## Relevance\n"
 
 
-def test_the_categories_are_read_from_the_ruling_line():
-    assert admission.categories_from_ruling(RULING) == ["backend"]
-    # gh-aw may prepend a caution block: the line is found anywhere, the last one wins
-    assert admission.categories_from_ruling("> caution\n\n" + RULING) == ["backend"]
-    two = RULING + RULING.replace("`backend`", "`observability`")
-    assert admission.categories_from_ruling(two) == ["observability"]
-    assert admission.categories_from_ruling(RULING.replace("\n", "\r\n")) == ["backend"]
-    assert admission.categories_from_ruling(RULING.split("\n")[0]) == ["backend"]
+def test_the_ruling_line_gives_the_facts_and_the_categories():
+    assert admission.ruled(RULING) == (FACTS, ["backend"])
+    # gh-aw may prepend a caution block: the line is found anywhere
+    assert admission.ruled("> caution\n\n" + RULING) == (FACTS, ["backend"])
+    assert admission.ruled(RULING.replace("\n", "\r\n")) == (FACTS, ["backend"])
+    assert admission.ruled(RULING.split("\n")[0]) == (FACTS, ["backend"])
     # several, the principal first, in the order ruled
     several = RULING.replace("`backend`", "`backend`, `observability`, `instrumentation`")
-    assert admission.categories_from_ruling(several) == [
-        "backend",
-        "observability",
-        "instrumentation",
-    ]
+    assert admission.ruled(several) == (FACTS, ["backend", "observability", "instrumentation"])
 
 
 @pytest.mark.parametrize(
     "body",
     [
-        "Ruling: admissible - `my-otel-plugin` `1.2.0` at `" + "1" * 40 + "`\n",
+        f"Ruling: admissible - {FACTS}\n",
         RULING.replace("`backend`", "`backends`"),
         RULING.replace("`backend`", "`backend` and `observability`"),
-        RULING.replace("`backend`", "`backend` in `observability`"),
         RULING.replace("`backend`", "`backend`."),
         RULING.replace("`backend`", "`backend`,`observability`"),
         RULING.replace("`backend`", "`backend, observability`"),
         RULING.replace("`backend`", "`backend`, `backend`"),
         RULING.replace("`backend`", "`workflow`"),
+        RULING.replace("admissible", "not admissible"),
+        "> " + RULING,
         "Not a ruling in `backend`\n",
+        # one ruling line, no more
+        RULING + RULING,
+        RULING + "Ruling: rejected\n",
     ],
 )
 def test_a_ruling_outside_the_documented_shape_or_the_four_is_refused(body):
     with pytest.raises(ValueError, match="categor"):
-        admission.categories_from_ruling(body)
+        admission.ruled(body)
+
+
+@pytest.mark.parametrize("path", ["", "plugins/otel"])
+def test_the_ruling_copies_the_line_the_intake_states(path):
+    derived = {**DERIVED, "record": {**RECORD, "path": path}}
+    body, _ = report.render({**CANDIDATE, "path": path}, [], VALIDATION, derived, SMOKE)
+    stated = [x for x in body.splitlines() if x.startswith("**Plugin**: ")]
+    assert stated == ["**Plugin**: " + report.facts(admission.candidate_from_comment(body))]
 
 
 def test_the_candidate_is_read_back_from_the_intake_comment():
@@ -150,6 +153,27 @@ def test_main_fails_the_check_on_a_wrong_issue(tmp_path: Path, capsys):
     code = admission.main(main_args(tmp_path, "8"))
     assert code == 1
     assert "submitted_in" in capsys.readouterr().out
+    assert not (tmp_path / ".store").exists()
+
+
+@pytest.mark.parametrize(
+    "named,other",
+    [
+        ("`my-otel-plugin` `1", "`my-other-plugin` `1"),
+        ("`1.2.0`", "`1.2.1`"),
+        ("`contoso/my-otel-plugin`", "`fabrikam/my-otel-plugin`"),
+        ("path `/`", "path `plugins/otel`"),
+        ("1" * 40, "2" * 40),
+        (" of `contoso/my-otel-plugin` path `/`", ""),
+        ("` in `backend`", "` in `backend` in `backend`"),
+    ],
+)
+def test_main_fails_on_a_ruling_that_names_another_plugin(tmp_path: Path, capsys, named, other):
+    assert named in RULING
+    # the record's facts elsewhere in the text do not count
+    ruling = RULING.replace(named, other, 1) + f"\nThe intake states {FACTS}.\n"
+    assert admission.main(main_args(tmp_path, "7", ruling=ruling)) == 1
+    assert "the ruling is not on this record" in capsys.readouterr().out
     assert not (tmp_path / ".store").exists()
 
 

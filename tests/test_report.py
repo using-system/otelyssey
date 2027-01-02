@@ -61,10 +61,12 @@ def test_green_report_states_the_facts_the_review_reads_in_backticks():
     # the review reads through a sanitizer that drops HTML comments and escapes quotes:
     # the facts it rules on stand in the text, in backticks, the full sha included
     body, _ = report.render(CANDIDATE, [], VALIDATION, DERIVED, SMOKE)
-    assert "**Plugin**: `my-otel-plugin` `1.2.0` in `contoso/my-otel-plugin` at its root" in body
+    sha = "1" * 40
+    plugin = "**Plugin**: `my-otel-plugin` `1.2.0` of `contoso/my-otel-plugin` path "
+    assert f"{plugin}`/` at `{sha}`" in body.splitlines()
     candidate = {**CANDIDATE, "path": "plugins/my-otel-plugin"}
     body, _ = report.render(candidate, [], VALIDATION, DERIVED, SMOKE)
-    assert "in `contoso/my-otel-plugin` at `plugins/my-otel-plugin`" in body
+    assert f"{plugin}`plugins/my-otel-plugin` at `{sha}`" in body.splitlines()
 
 
 def test_a_note_holds_plain_characters_only():
