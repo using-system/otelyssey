@@ -65,9 +65,9 @@ def waits_for(pr: dict, sha: str, me: str) -> str | None:
 def pushing() -> str | None:
     for workflow in PUSHERS:
         runs = json.loads(
-            gh("run", "list", "--workflow", workflow, "--limit", "30", "--json", "status")
+            gh("run", "list", "--workflow", workflow, "--limit", "100", "--json", "status,event")
         )
-        if any(run["status"] != "completed" for run in runs):
+        if any(r["status"] != "completed" and r.get("event") != "pull_request" for r in runs):
             return workflow
     return None
 

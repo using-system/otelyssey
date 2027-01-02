@@ -108,6 +108,16 @@ def test_it_lets_an_admission_end_and_tries_again_when_main_moved(monkeypatch, c
     assert all(c[c.index("--match-head-commit") + 1] == SHA for c in attempts)
 
 
+@pytest.mark.parametrize(
+    ("event", "waits"),
+    [("issues", "admission.yml"), ("schedule", "admission.yml"), ("pull_request", None)],
+)
+def test_a_run_from_a_pull_request_pushes_nothing(monkeypatch, event, waits):
+    run = json.dumps([{"status": "queued", "event": event}])
+    monkeypatch.setattr(merge, "gh", lambda *args: run)
+    assert merge.pushing() == waits
+
+
 def test_a_refused_merge_is_an_error(monkeypatch):
     fake(monkeypatch, [], ["not allowed"])
     assert merge.main(["5", SHA]) == 2

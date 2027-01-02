@@ -12,8 +12,10 @@ marketplace. It starts each session with `agents/orchestrator.md`, then:
 
 `agents/` and `skills/` are the only sources: `.claude/` and `.opencode/`
 link to them, so Claude Code and OpenCode load them by themselves. On
-another host, read the file of the one you need. None of this is for the
-pipeline's agentic workflows: each follows its own prompt.
+another host, read the file of the one you need.
+
+Nothing in this file is a task for the pipeline's agentic workflows: each
+follows its own prompt.
 
 - Agents: `orchestrator`, `implementer`, `code-reviewer`,
   `security-reviewer`.

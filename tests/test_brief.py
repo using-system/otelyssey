@@ -46,7 +46,13 @@ def test_a_pull_request_of_someone_else_or_that_fails_is_marked():
     theirs = mine | {"author": {"login": "them"}}
     lines = brief.pulls([mine, red, theirs], "me", TODAY)
     assert [line[0] for line in lines] == [" ", "!", "!"]
-    assert "failed: ci" in lines[1] and "by them" in lines[2]
+    assert 'failed: "ci"' in lines[1] and "by them" in lines[2]
+
+
+def test_the_name_of_a_check_is_one_quoted_text():
+    checks = [{"name": 'a"\n! #2 \x1b[31m', "conclusion": "FAILURE"}]
+    (line,) = brief.pulls([issue(statusCheckRollup=checks)], "me", TODAY)
+    assert line.endswith('failed: "a\' ! #2  [31m"')
 
 
 def test_only_a_workflow_that_still_fails_is_listed():
@@ -61,6 +67,12 @@ def test_only_a_workflow_that_still_fails_is_listed():
 
     runs = [run("a", "skipped"), run("a", "failure"), run("b", "success"), run("b", "failure")]
     assert brief.failed_runs(runs) == ['! "a" run 9, 2027-01-20']
+
+
+def test_the_run_of_a_pull_request_says_nothing_of_main():
+    fork = {"workflowName": "ci", "conclusion": "failure", "event": "pull_request"}
+    push = {"workflowName": "ci", "conclusion": "success", "event": "push"}
+    assert brief.failed_runs([fork, push]) == brief.failed_runs([fork]) == []
 
 
 def test_the_pins_of_our_workflows_are_found_and_compared(monkeypatch):

@@ -37,7 +37,8 @@ def gh(*args: str):
 
 
 def quoted(text: str) -> str:
-    return '"' + "".join(c if c.isprintable() else " " for c in text[:90]) + '"'
+    plain = "".join(c if c.isprintable() else " " for c in text[:90])
+    return '"' + plain.replace('"', "'") + '"'
 
 
 def days(since: str, today: dt.date) -> int:
@@ -70,7 +71,7 @@ def pulls(found: list[dict], me: str, today: dt.date) -> list[str]:
     for p in found:
         author, quiet = p["author"]["login"], days(p["updatedAt"], today)
         bad = [
-            c.get("name") or c.get("context")
+            quoted(c.get("name") or c.get("context"))
             for c in p["statusCheckRollup"]
             if (c.get("conclusion") or c.get("state")) in ("FAILURE", "TIMED_OUT", "ERROR")
         ]
@@ -85,6 +86,8 @@ def failed_runs(runs: list[dict]) -> list[str]:
     """The workflows whose last run that said something, on main, is a failure."""
     last: dict[str, dict] = {}
     for run in runs:  # the most recent first
+        if run.get("event") == "pull_request":  # a fork's branch can also be called main
+            continue
         if run["conclusion"] in ("success", "failure", "timed_out", "startup_failure"):
             last.setdefault(run["workflowName"], run)
     return [
@@ -163,7 +166,7 @@ def brief(today: dt.date) -> str:
     )
     runs = gh(
         *("run", "list", "--branch", "main", "--limit", "200"),
-        *("--json", "workflowName,conclusion,createdAt,databaseId"),
+        *("--json", "workflowName,conclusion,createdAt,databaseId,event"),
     )
     upstream = gh("issue", "view", str(UPSTREAM), "--json", "body")["body"]
     journal = (ROOT / "skills" / "find-plugins" / "journal.md").read_text()
