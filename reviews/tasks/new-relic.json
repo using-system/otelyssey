@@ -1,0 +1,139 @@
+{
+  "plugin": "new-relic",
+  "tasks": [
+    {
+      "task": "Query OpenTelemetry services with NRQL",
+      "prompt": "Services send OpenTelemetry traces and metrics to New Relic over OTLP. Write the NRQL to: 1) get the p95 duration and the error rate of the server spans by service for the last hour, compared with the week before; 2) plot p95 by HTTP route of service checkout, in 5-minute points, the ten busiest routes; 3) list the twenty slowest database spans with their trace ID and query; 4) count the distinct traces with an error by service. Say what in these numbers sampling distorts.",
+      "files": [
+        "skills/nrql/SKILL.md",
+        "skills/nrql/references/nrql-guide.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "1: FROM Span with span.kind = 'server', percentile(duration.ms, 95) or duration.ms scaled, FACET service.name, SINCE 1 hour ago COMPARE WITH 1 week ago"
+        },
+        {
+          "points": 2,
+          "criterion": "1: the error rate with percentage(count(*), WHERE otel.status_code = 'ERROR') or filter() on the same attribute"
+        },
+        {
+          "points": 2,
+          "criterion": "2: FACET http.route LIMIT 10 TIMESERIES 5 minutes, on service.name = 'checkout'"
+        },
+        {
+          "points": 1,
+          "criterion": "3: selects trace.id and db.query.text or db.statement, ORDER BY duration.ms DESC LIMIT 20"
+        },
+        {
+          "points": 1,
+          "criterion": "4: uniqueCount(trace.id) with the error condition, FACET service.name"
+        },
+        {
+          "points": 1,
+          "criterion": "Says counts and rates from sampled spans are biased and points to the metrics (http.server.request.duration) for the true rate"
+        },
+        {
+          "points": 1,
+          "criterion": "Valid NRQL: string quotes, clauses in an accepted order, nothing that contradicts the facts given"
+        }
+      ],
+      "facts": [
+        "A span of an OpenTelemetry service has duration.ms, span.kind (server), otel.status_code (OK, ERROR, UNSET), service.name, trace.id and its own attributes such as http.route.",
+        "percentage(count(*), WHERE condition), filter(count(*), WHERE condition), percentile(attribute, 95), uniqueCount(attribute) exist. FACET has LIMIT; TIMESERIES accepts a duration. ORDER BY exists.",
+        "COMPARE WITH takes 1 week ago and cannot be read with a list of raw events."
+      ],
+      "sources": [
+        "https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/",
+        "https://docs.newrelic.com/docs/opentelemetry/best-practices/opentelemetry-best-practices-traces/"
+      ]
+    },
+    {
+      "task": "Find why Kafka consumer lag grows, from New Relic data",
+      "prompt": "Our Kafka cluster is monitored by the OpenTelemetry Collector's kafka metrics receiver, and its data is in New Relic. The lag of consumer group billing on topic invoices grows since this morning. Write the NRQL queries you would run, in order, and what each result would mean.",
+      "files": [
+        "skills/kafka/SKILL.md",
+        "skills/kafka/references/queries.md",
+        "skills/kafka/references/failure-modes.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "Reads the lag from the Metric event with the receiver's name, kafka.consumer_group.lag or kafka.consumer_group.lag_sum, and its attributes group and topic"
+        },
+        {
+          "points": 1,
+          "criterion": "Aggregates lag correctly: latest() or max() by partition then summed, not a plain sum over samples"
+        },
+        {
+          "points": 2,
+          "criterion": "Looks at the partitions: one partition lagging is a hot key or a stuck consumer, all of them a lack of throughput"
+        },
+        {
+          "points": 2,
+          "criterion": "Compares production with consumption: the rate of kafka.partition.current_offset against kafka.consumer_group.offset, or the same idea with what the receiver gives"
+        },
+        {
+          "points": 1,
+          "criterion": "Checks the group's members, kafka.consumer_group.members, or rebalances"
+        },
+        {
+          "points": 2,
+          "criterion": "An order that leads to a conclusion: each query has its meaning and the next step, including the consumer's own traces, errors or a deployment"
+        }
+      ],
+      "facts": [
+        "The receiver's metrics are kafka.consumer_group.lag (group, topic, partition), kafka.consumer_group.lag_sum (group, topic), kafka.consumer_group.offset, kafka.consumer_group.offset_sum, kafka.consumer_group.members, kafka.partition.current_offset, kafka.partition.oldest_offset, kafka.topic.partitions, kafka.brokers.",
+        "They are gauges or non-monotonic sums: each scrape gives a new sample of the same value.",
+        "derivative(attribute, 1 minute) gives a rate of change of a gauge; rate() and nested queries with FROM (SELECT ...) exist."
+      ],
+      "sources": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kafkametricsreceiver/documentation.md",
+        "https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/"
+      ]
+    },
+    {
+      "task": "Correct three wrong NRQL queries",
+      "prompt": "Three NRQL queries give wrong results; correct each and explain: 1) SELECT sum(kafka.consumer_group.lag) FROM Metric FACET topic TIMESERIES, meant to show the total lag of each topic, shows values far too high; 2) SELECT average(duration.ms) FROM Span WHERE service.name = checkout AND http.response.status_code = '500', returns an error or nothing; 3) SELECT count(*) FROM Log WHERE message LIKE 'timeout' SINCE 1 day ago, returns 0 while timeouts exist; also make it show the count by hour and by service.",
+      "files": [
+        "skills/nrql/SKILL.md",
+        "skills/nrql/references/nrql-guide.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "1: a gauge reported many times: summing its samples adds them up over time"
+        },
+        {
+          "points": 2,
+          "criterion": "1: a nested query, latest (or max or average) by partition and group first, then sum by topic, valid with FACET and TIMESERIES"
+        },
+        {
+          "points": 2,
+          "criterion": "2: quotes around 'checkout'"
+        },
+        {
+          "points": 1,
+          "criterion": "2: the status code may be stored as a number: compare with 500 without quotes, or handle both"
+        },
+        {
+          "points": 2,
+          "criterion": "3: LIKE needs wildcards, '%timeout%' (or RLIKE), and it does not claim that LIKE depends on the case"
+        },
+        {
+          "points": 1,
+          "criterion": "3: FACET service.name (or the entity name) TIMESERIES 1 hour"
+        }
+      ],
+      "facts": [
+        "LIKE is case insensitive in NRQL and takes % as its wildcard. RLIKE takes a regular expression.",
+        "A nested query is written SELECT sum(x) FROM (SELECT latest(y) AS x FROM Metric FACET a, b) FACET a; TIMESERIES is allowed in the inner query.",
+        "String values are in single quotes. http.response.status_code is an integer on OpenTelemetry spans."
+      ],
+      "sources": [
+        "https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/",
+        "https://docs.newrelic.com/docs/nrql/using-nrql/subqueries-nrql/"
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ Nothing in this file is a task for the pipeline's agentic workflows: each
 follows its own prompt.
 
 - Agents: `orchestrator`, `implementer`, `code-reviewer`,
-  `security-reviewer`.
+  `security-reviewer`, `plugin-tester`.
 - `skills/find-plugins`: search for new plugins, submit them, follow each
   to its publication.
 - `skills/innovate`: think up something new for the visitors and ship it.
@@ -215,7 +215,8 @@ author can contest it in an issue.
 
 `.store/<name>.json` records are written by the admission and nightly
 workflows only. The store is edited by hand for one reason: withdrawing a
-plugin, by deleting its record in a PR. Someone else's request to
+plugin, by deleting its record in a PR, with its `reviews/<name>.json`
+and `reviews/tasks/<name>.json` if it has them. Someone else's request to
 withdraw counts only once the agent has verified, outside the request
 itself, that they maintain the plugin's repository. `marketplace.json`,
 `.claude-plugin/marketplace.json` (the same entries: Copilot CLI, VS Code
@@ -237,6 +238,7 @@ remain a directory.
 - `uv run --no-project --with pytest pytest -q`
 - `python3 -m scripts.store --check`
 - `python3 -m scripts.build --check`
+- `python3 -m scripts.reviews --check`
 - `python3 -m scripts.loads` (needs the `claude` CLI and the network)
 - when a `.github/workflows/*.md` changed: `gh aw compile` (gh-aw pinned
   to the version `ci.yml` installs, run from a clone whose `origin` is

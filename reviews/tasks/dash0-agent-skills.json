@@ -1,0 +1,147 @@
+{
+  "plugin": "dash0-agent-skills",
+  "tasks": [
+    {
+      "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
+      "prompt": "We run three replicas of the contrib OpenTelemetry Collector as a gateway on Kubernetes, behind one ClusterIP service. Applications send OTLP to that service. Each replica runs the tail_sampling processor: keep every trace with an error, every trace slower than 2 seconds, and 5 % of the rest. Many sampled traces arrive in the backend with spans missing. Explain the cause and give the corrected Collector configuration and the Kubernetes service it needs.",
+      "files": [
+        "skills/otel-collector/SKILL.md",
+        "skills/otel-collector/rules/sampling.md",
+        "skills/otel-collector/rules/deployment/raw-manifests.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "States the cause: the spans of one trace reach different replicas, and a tail sampling decision needs all of them on the same instance"
+        },
+        {
+          "points": 2,
+          "criterion": "Adds a first tier that uses the load-balancing exporter (loadbalancing or load_balancing) with trace ID routing, explicit or stated as the default for traces, in front of the tier that samples"
+        },
+        {
+          "points": 2,
+          "criterion": "The resolver can see each sampling pod: the dns resolver on a headless service (clusterIP: None), or the k8s resolver with its service; the service manifest or its clusterIP: None is given"
+        },
+        {
+          "points": 2,
+          "criterion": "The tail_sampling policies are right: status_code with ERROR, latency with threshold_ms 2000, probabilistic with sampling_percentage 5"
+        },
+        {
+          "points": 1,
+          "criterion": "Says what remains imperfect: a change in the number of sampling pods remaps some traces, or spans later than decision_wait are decided apart, or traces are held in memory and lost on a restart"
+        },
+        {
+          "points": 1,
+          "criterion": "Nothing in the configuration contradicts the facts given, and its pipelines use every component it declares"
+        }
+      ],
+      "facts": [
+        "The exporter's type is load_balancing in current releases; loadbalancing is a deprecated alias that still works. routing_key accepts traceID, and it is the default for traces.",
+        "Its resolvers are static, dns (hostname, port, interval, timeout), k8s (service, ports) and aws_cloud_map. The k8s resolver needs a service account allowed to get, list and watch EndpointSlices.",
+        "Its protocol.otlp block takes the OTLP exporter's settings, tls and sending_queue among them, without a persistent queue; a storage extension goes in the sending_queue of the load-balancing exporter itself, or of an ordinary exporter.",
+        "tail_sampling accepts decision_wait, num_traces, expected_new_traces_per_sec, decision_cache and policies of type status_code (status_codes), latency (threshold_ms) and probabilistic (sampling_percentage)."
+      ],
+      "sources": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/tailsamplingprocessor/README.md",
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/loadbalancingexporter/README.md"
+      ]
+    },
+    {
+      "task": "Redact personal data in JSON logs and drop health checks with OTTL",
+      "prompt": "Our contrib Collector receives logs whose body is a string that holds JSON, for instance {\"msg\":\"signup\",\"user\":{\"email\":\"ann@example.com\"},\"path\":\"/signup\"}. Some bodies are not JSON. Write the processors and the logs pipeline that: drop the records whose JSON path is /healthz; replace every email address, in the body and in any log attribute value, by the fixed text [email]; copy the JSON msg field to the log attribute app.message. A record that is not JSON must pass through with its email addresses redacted too. Say what happens to a record on which a statement fails.",
+      "files": [
+        "skills/otel-ottl/SKILL.md",
+        "skills/otel-ottl/rules/redaction.md",
+        "skills/otel-ottl/rules/function-reference.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "Parses the body with ParseJSON only when it is JSON: a guard such as IsMatch on a leading brace or IsString, or an error mode that lets the record through, and keeps the parsed result somewhere usable (cache, attributes or body)"
+        },
+        {
+          "points": 2,
+          "criterion": "Redacts emails in the body while it is a string, or in every nested value if it was turned into a map: nested user.email is really covered"
+        },
+        {
+          "points": 2,
+          "criterion": "Redacts emails in every log attribute value with replace_all_patterns and its mode argument \"value\", with a correct regular expression"
+        },
+        {
+          "points": 2,
+          "criterion": "Drops /healthz with the filter processor whose condition is true for the records to drop, and the condition can work at that place in the pipeline (it parses the body itself, or comes after the transform with what the transform stored)"
+        },
+        {
+          "points": 1,
+          "criterion": "Says what error_mode does: ignore logs the error and goes on, propagate drops the payload"
+        },
+        {
+          "points": 1,
+          "criterion": "Nothing contradicts the facts given, and the quoting and escaping of the expressions are right for the Collector"
+        }
+      ],
+      "facts": [
+        "The filter processor accepts the flat lists log_conditions, trace_conditions and metric_conditions in current releases, and the older logs: log_record: list; a record is dropped when a condition is true.",
+        "error_mode is ignore by default in current releases of both processors; with ignore a failed condition counts as not met and a failed statement is skipped, both are logged; with propagate the payload is dropped; silent is ignore without the log.",
+        "Paths with their context are current: log.body, log.body.string, log.attributes, log.cache. Without the prefix, body, attributes and cache work inside the log context.",
+        "ParseJSON returns an error when its target is not a string that holds JSON; its result can be indexed in place, ParseJSON(log.body)[\"path\"].",
+        "replace_pattern(target, regex, replacement) works on a string; replace_all_patterns(map, \"value\", regex, replacement) works on the string values of a map, at its first level only. In the Collector's YAML a literal $ is written $$."
+      ],
+      "sources": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/transformprocessor/README.md",
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/filterprocessor/README.md",
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/pkg/ottl/ottlfuncs/README.md"
+      ]
+    },
+    {
+      "task": "Bring the spans of a database client in line with the stable conventions",
+      "prompt": "A library of ours emits this CLIENT span for a PostgreSQL query: name \"SELECT * FROM orders WHERE customer_id = 8812\"; attributes db.system=postgresql, db.name=shop, db.operation=SELECT, db.sql.table=orders, db.statement=\"SELECT * FROM orders WHERE customer_id = 8812\", db.user=app, net.peer.name=pg.internal, net.peer.port=5432. On a unique constraint violation it only adds an exception event. Give the span as the current stable OpenTelemetry semantic conventions want it, on success and on that failure, the metric that goes with it, and how to move without breaking the dashboards that read the old names.",
+      "files": [
+        "skills/otel-semantic-conventions/SKILL.md",
+        "skills/otel-semantic-conventions/rules/attributes.md",
+        "skills/otel-semantic-conventions/rules/versioning.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "Renames to db.system.name, db.namespace, db.operation.name, db.collection.name and db.query.text (at least four of the five right, none wrong)"
+        },
+        {
+          "points": 1,
+          "criterion": "server.address and server.port instead of net.peer.name and net.peer.port"
+        },
+        {
+          "points": 1,
+          "criterion": "A low-cardinality span name: SELECT orders, or the query summary"
+        },
+        {
+          "points": 1,
+          "criterion": "The query text is sanitized or parameterized: the literal 8812 does not stay in db.query.text"
+        },
+        {
+          "points": 2,
+          "criterion": "On failure: span status Error, error.type set, and db.response.status_code with the SQLSTATE 23505 (or the code the database returned)"
+        },
+        {
+          "points": 2,
+          "criterion": "The metric is db.client.operation.duration, a histogram in seconds"
+        },
+        {
+          "points": 1,
+          "criterion": "Migration through OTEL_SEMCONV_STABILITY_OPT_IN with database/dup then database, or the same double emission described"
+        }
+      ],
+      "facts": [
+        "The stable names are db.system.name, db.namespace, db.operation.name, db.collection.name, db.query.text, db.query.summary, db.response.status_code, db.stored_procedure.name; db.user has no stable successor.",
+        "The span name is db.query.summary when there is one, else {db.operation.name} {target}, where the target is the collection, for instance SELECT orders.",
+        "The query text should be sanitized: a literal is replaced by a placeholder. A parameterized query may be kept as it is.",
+        "error.type may hold the database's code, the exception's class or another low-cardinality identifier. For PostgreSQL db.response.status_code is the SQLSTATE, 23505 for a unique violation.",
+        "OTEL_SEMCONV_STABILITY_OPT_IN accepts database and database/dup."
+      ],
+      "sources": [
+        "https://opentelemetry.io/docs/specs/semconv/database/database-spans/",
+        "https://opentelemetry.io/docs/specs/semconv/database/database-metrics/"
+      ]
+    }
+  ]
+}

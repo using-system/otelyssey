@@ -1,0 +1,103 @@
+{
+  "plugin": "trogonstack-otel",
+  "tasks": [
+    {
+      "task": "Review a list of proposed metrics before they ship",
+      "prompt": "Review these OpenTelemetry metrics for a payment service and give the corrected name, instrument, unit and attributes of each, with the reason: 1) payment_requests_total, counter, unit \"requests\", attributes customer_id, status; 2) payment.latency_ms, gauge, unit ms, attributes endpoint (the full URL); 3) payments.active, counter incremented at start and decremented at the end, unit 1; 4) payment.errors, a second counter that counts only the failures of metric 1; 5) queue.memory.mb, gauge, unit MB.",
+      "files": [
+        "skills/otel-name-metric/SKILL.md",
+        "skills/otel-name-metric/references/anti-patterns.md",
+        "skills/otel-name-metric/references/instruments.md",
+        "skills/otel-name-metric/references/namespaces.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "1: no _total suffix, a dotted name in a namespace, unit {request} (or {payment}) in singular, customer_id removed for its cardinality"
+        },
+        {
+          "points": 2,
+          "criterion": "2: a histogram of durations in seconds (unit s), named with .duration and no unit in the name, with the route template instead of the full URL"
+        },
+        {
+          "points": 2,
+          "criterion": "3: an UpDownCounter, since a counter cannot go down, with an annotated unit such as {payment} or {request}"
+        },
+        {
+          "points": 1,
+          "criterion": "3: the attributes recorded at the decrement must equal those of the increment, or its name is not plural (for instance .active or .count)"
+        },
+        {
+          "points": 2,
+          "criterion": "4: no second metric: the failures are an attribute of the first one or of the duration, error.type, absent on success"
+        },
+        {
+          "points": 1,
+          "criterion": "5: unit By in bytes, the unit out of the name, and .usage or the same kind of name"
+        }
+      ],
+      "facts": [
+        "A counter's name should not end in _total, a counter of countable things is plural (shop.payment.requests) and an UpDownCounter's name is not plural (shop.payment.active).",
+        "An annotated unit is singular: {request}. Units are not prefixed: By and not MiBy, s for durations. The unit does not stand in the name.",
+        "One metric should hold successes and failures; error.type is present on the failures only.",
+        "The attributes of an UpDownCounter's decrement must be those of its increment."
+      ],
+      "sources": [
+        "https://opentelemetry.io/docs/specs/semconv/general/metrics/",
+        "https://opentelemetry.io/docs/specs/semconv/general/naming/",
+        "https://opentelemetry.io/docs/specs/semconv/general/recording-errors/"
+      ]
+    },
+    {
+      "task": "Rename the spans of a service and place their attributes",
+      "prompt": "Give the right span name, span kind and main attributes for each of these, and say what is wrong today: 1) HTTP server: \"GET /users/8812/orders?page=2\"; 2) HTTP client calling another service, with no route known: \"call-inventory-http://inventory:8080/v1/items/77\"; 3) PostgreSQL: \"INSERT INTO orders(id,total) VALUES (9,12.5)\"; 4) Kafka producer on topic orders: \"kafka\"; 5) Kafka consumer that handles one message of topic orders: \"process message 5f2a\"; 6) gRPC client: \"grpc call\" for the method Charge of shop.v1.Payments; 7) a background job that runs every night: \"cleanup-2027-01-02\".",
+      "files": [
+        "skills/otel-name-span/SKILL.md",
+        "skills/otel-name-span/references/anti-patterns.md",
+        "skills/otel-name-span/references/protocols.md"
+      ],
+      "rubric": [
+        {
+          "points": 1,
+          "criterion": "1: GET /users/{id}/orders or the same route template, SERVER, with http.route"
+        },
+        {
+          "points": 2,
+          "criterion": "2: only GET, since no low-cardinality template is known (or GET with url.template if one is set), CLIENT, and the address in url.full or server.address"
+        },
+        {
+          "points": 1,
+          "criterion": "3: INSERT orders, CLIENT, with the query text in db.query.text and not in the name"
+        },
+        {
+          "points": 2,
+          "criterion": "4: an operation then the destination, send orders or publish orders, PRODUCER, with messaging.destination.name"
+        },
+        {
+          "points": 2,
+          "criterion": "5: process orders (or consume orders, operation then destination), CONSUMER, the message identifier in messaging.message.id"
+        },
+        {
+          "points": 1,
+          "criterion": "6: shop.v1.Payments/Charge, CLIENT"
+        },
+        {
+          "points": 1,
+          "criterion": "7: a constant name, INTERNAL, the date in an attribute"
+        }
+      ],
+      "facts": [
+        "An HTTP client span is named {method} {url.template} when a low-cardinality template is available, else {method} alone.",
+        "A database span is named {db.operation.name} {db.collection.name} when there is no summary.",
+        "A messaging span is named {messaging.operation.name} {destination}: both send orders and publish orders, process orders and consume orders are right.",
+        "A gRPC span is named with the full method, shop.v1.Payments/Charge, and rpc.method holds this same full name."
+      ],
+      "sources": [
+        "https://opentelemetry.io/docs/specs/semconv/http/http-spans/",
+        "https://opentelemetry.io/docs/specs/semconv/database/database-spans/",
+        "https://opentelemetry.io/docs/specs/semconv/messaging/messaging-spans/",
+        "https://opentelemetry.io/docs/specs/semconv/rpc/rpc-spans/"
+      ]
+    }
+  ]
+}

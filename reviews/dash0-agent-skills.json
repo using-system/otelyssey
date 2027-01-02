@@ -1,0 +1,51 @@
+{
+  "plugin": "dash0-agent-skills",
+  "sha": "8f066476ab1946e8f1b8db72b52bdc7818e2f230",
+  "version": "1.5.0",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "A large gain on OTTL, a small one on tail sampling and on database attributes: the answers stop inventing functions and keeping retired names, and use the ones the Collector and the conventions have today.",
+  "best_for": "Teams that write Collector configurations, OTTL statements or database instrumentation, whatever their backend",
+  "ratings": {
+    "usefulness": 4,
+    "accuracy": 3,
+    "clarity": 5,
+    "setup": 5
+  },
+  "trials": [
+    {
+      "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
+      "without": 6.7,
+      "with": 8.8,
+      "why": "With the skill, every answer puts a tier with the load-balancing exporter in front of the samplers and resolves the pods through a headless service. Without it, two answers find the same tier, with a field that does not exist, and the third keeps session affinity, which does not reunite a trace."
+    },
+    {
+      "task": "Redact personal data in JSON logs and drop health checks with OTTL",
+      "without": 2.2,
+      "with": 8.7,
+      "why": "With the skill, the answers use ParseJSON, replace_all_patterns and the current filter syntax. Without it, they invent functions and syntax. One of the three answers with the skill still inverted the filter and would have dropped everything but the health checks."
+    },
+    {
+      "task": "Bring the spans of a database client in line with the stable conventions",
+      "without": 4.2,
+      "with": 6.0,
+      "why": "With the skill, all five attributes get their stable names; without it, two answers keep the old ones and the third renames only two. None of the three with it takes the customer number out of the query text, or names the variable OTEL_SEMCONV_STABILITY_OPT_IN."
+    }
+  ],
+  "strengths": [
+    "Small files routed from each SKILL.md: an agent opens the rule it needs, not the whole subject",
+    "Uses the component names of current Collector releases and says which minimum version a configuration needs",
+    "Shows both halves of a tail sampling setup: the load-balancing tier and the headless service it resolves"
+  ],
+  "limits": [
+    "skills/otel-ottl/SKILL.md lists = as an assignment operator and shows a statement that uses it; OTTL has no such operator, the set function does it",
+    "A metric example of skills/otel-semantic-conventions/SKILL.md records duration_ms, while the conventions measure durations in seconds",
+    "Several examples export to Dash0: change the endpoint and the headers for another backend",
+    "The method was tuned on this plugin; its answers were then all written again, after the commit of its tasks",
+    "Three of its skills were tried, not all of them"
+  ]
+}

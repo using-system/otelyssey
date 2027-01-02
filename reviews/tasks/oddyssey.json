@@ -1,0 +1,142 @@
+{
+  "plugin": "oddyssey",
+  "tasks": [
+    {
+      "task": "Observe a service on Azure Monitor from the terminal only",
+      "prompt": "The service checkout sends its OpenTelemetry data to Application Insights (workspace-based). From a terminal, with the az CLI and no portal, give the commands and the KQL to: prove that the login reaches the right resource; get the request count, the p95 and the error rate by operation for the last 30 minutes; find the slowest failing request and print its whole trace, dependencies, exceptions and logs in order; compare with the 30 minutes before a deployment at 14:00 UTC.",
+      "files": [
+        "skills/observability-cli-guides/SKILL.md",
+        "skills/observability-cli-guides/references/azure-monitor.md"
+      ],
+      "rubric": [
+        {
+          "points": 1,
+          "criterion": "Checks the account and the target: az account show, and az monitor app-insights component show or a trivial query"
+        },
+        {
+          "points": 2,
+          "criterion": "Uses az monitor app-insights query, or az monitor log-analytics query, with the table names of that command (requests and duration, or AppRequests and DurationMs) not mixed"
+        },
+        {
+          "points": 2,
+          "criterion": "count(), percentile(duration, 95) and a failure rate with countif(success == false), by operation name, filtered on cloud_RoleName or AppRoleName"
+        },
+        {
+          "points": 2,
+          "criterion": "Takes the operation_Id of the slowest failing request and unions requests, dependencies, exceptions and traces on it, sorted by timestamp"
+        },
+        {
+          "points": 2,
+          "criterion": "The comparison sets two fixed windows around 14:00 UTC, and not ago() from now for the earlier one"
+        },
+        {
+          "points": 1,
+          "criterion": "Names a trap: sampling and itemCount (sum(itemCount)), or the ingestion delay, or the time range of the command (--offset) that cuts the query's"
+        }
+      ],
+      "facts": [
+        "az monitor app-insights query takes --app, --analytics-query and --offset or --start-time and --end-time, and uses the tables requests, dependencies, exceptions and traces with duration in milliseconds, success, operation_Id, operation_Name, cloud_RoleName and itemCount.",
+        "az monitor log-analytics query takes --workspace, --analytics-query and --timespan, and uses AppRequests, AppDependencies, AppExceptions and AppTraces with TimeGenerated, DurationMs, Success, OperationId, OperationName, AppRoleName and ItemCount.",
+        "The first command looks at the last hour unless told otherwise, whatever the query's own filter."
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/cli/azure/monitor/app-insights",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete"
+      ]
+    },
+    {
+      "task": "Write a k6 benchmark that can prove a fix",
+      "prompt": "An endpoint POST /orders of a local service is slow. Before fixing it we want a k6 test that can be run again after the fix and show whether it is better. Write the script, with a constant arrival rate, a warm-up that does not count, checks, and thresholds on latency and errors, and say how to compare the two runs honestly and link them with the service's traces.",
+      "files": [
+        "skills/k6-guides/SKILL.md",
+        "skills/k6-guides/references/scripting.md",
+        "skills/k6-guides/references/test-types.md",
+        "skills/k6-guides/references/running-tests.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "An arrival-rate executor (constant-arrival-rate) with rate, timeUnit, duration, preAllocatedVUs, and the reason: load does not fall when the service slows down"
+        },
+        {
+          "points": 2,
+          "criterion": "The warm-up is a separate scenario with startTime on the main one, and the thresholds read only the measured scenario, through a tag or the scenario name"
+        },
+        {
+          "points": 2,
+          "criterion": "Thresholds on http_req_duration with p(95) and on http_req_failed with rate, valid syntax"
+        },
+        {
+          "points": 1,
+          "criterion": "Checks on status and content, and says a failed check alone does not fail the run"
+        },
+        {
+          "points": 2,
+          "criterion": "An honest comparison: same rate, data, machine and duration, several runs, dropped_iterations looked at, percentiles not averages"
+        },
+        {
+          "points": 1,
+          "criterion": "Links with the traces: a traceparent header or the http-instrumentation-tempo module, or the time window and a marker attribute"
+        }
+      ],
+      "facts": [
+        "constant-arrival-rate takes rate, timeUnit, duration, preAllocatedVUs and maxVUs. A scenario has startTime, exec, env and tags, and every metric has the tag scenario.",
+        "A threshold may read a tagged part of a metric: 'http_req_duration{scenario:measured}': ['p(95)<300'].",
+        "dropped_iterations counts the iterations that could not start. Checks do not fail a run without a threshold on the metric checks."
+      ],
+      "sources": [
+        "https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/",
+        "https://grafana.com/docs/k6/latest/using-k6/thresholds/"
+      ]
+    },
+    {
+      "task": "Instrument an LLM call and a tool execution with the GenAI conventions",
+      "prompt": "A Python service calls an OpenAI chat model, which asks for a tool named search_orders; the service runs the tool and calls the model again. Write the manual OpenTelemetry instrumentation: the spans with their names, kinds and attributes, the token usage, the metrics, and how errors are recorded. Prompts can hold personal data. Use the current GenAI semantic conventions.",
+      "files": [
+        "skills/otel-guides/SKILL.md",
+        "skills/otel-guides/references/genai.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "The model call is a CLIENT span named {operation} {model}, for instance chat gpt-4o, with gen_ai.operation.name and gen_ai.request.model"
+        },
+        {
+          "points": 2,
+          "criterion": "gen_ai.provider.name (openai), not only the removed gen_ai.system"
+        },
+        {
+          "points": 1,
+          "criterion": "gen_ai.usage.input_tokens and gen_ai.usage.output_tokens, not the old prompt_tokens and completion_tokens names"
+        },
+        {
+          "points": 2,
+          "criterion": "The tool runs in its own span named execute_tool search_orders, kind INTERNAL, with gen_ai.tool.name"
+        },
+        {
+          "points": 1,
+          "criterion": "The metrics gen_ai.client.inference.duration, in seconds, and gen_ai.client.inference.operation.input_tokens and output_tokens, histograms"
+        },
+        {
+          "points": 1,
+          "criterion": "The content of prompts and answers is not recorded by default: opt-in, or redacted"
+        },
+        {
+          "points": 1,
+          "criterion": "Errors set error.type and the span status to Error"
+        }
+      ],
+      "facts": [
+        "The GenAI conventions now live in their own repository, open-telemetry/semantic-conventions-genai, and are still in development.",
+        "An inference span is named {gen_ai.operation.name} {gen_ai.request.model}, kind CLIENT, with gen_ai.operation.name and gen_ai.provider.name required. gen_ai.system was replaced by gen_ai.provider.name.",
+        "A tool span is named execute_tool {gen_ai.tool.name}, kind INTERNAL, with gen_ai.operation.name set to execute_tool, gen_ai.tool.name and gen_ai.tool.call.id.",
+        "gen_ai.input.messages, gen_ai.output.messages, gen_ai.system_instructions, gen_ai.tool.call.arguments and gen_ai.tool.call.result are opt-in.",
+        "Since v0.1.0 of the conventions (2026-11-21), the metrics of a model call are gen_ai.client.inference.duration (unit s), gen_ai.client.inference.operation.input_tokens and gen_ai.client.inference.operation.output_tokens (unit {token}), all histograms; a tool call has gen_ai.execute_tool.duration. They replace gen_ai.client.token.usage and, for a model call, gen_ai.client.operation.duration."
+      ],
+      "sources": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/CHANGELOG.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "plugin": "otel",
+  "sha": "de66a9c8eb3614a1297e1e737a59c53112b3bf47",
+  "version": "1.1.0",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "A large gain on burn-rate alerts and on GenAI, a smaller one on tail sampling: compact blueprints that an agent applies almost as they are. Its installation also adds a hook that runs after each edit.",
+  "best_for": "Teams that want one plugin for the Collector, alerts and GenAI instrumentation, and accept its hook",
+  "ratings": {
+    "usefulness": 5,
+    "accuracy": 3,
+    "clarity": 4,
+    "setup": 4
+  },
+  "trials": [
+    {
+      "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
+      "without": 6.7,
+      "with": 9.0,
+      "why": "With the skill, every answer shows the load-balancing exporter with its routing by trace, and a headless service. Without it, two answers find the same tier, with a field that does not exist, and the third stays with session affinity."
+    },
+    {
+      "task": "Instrument an LLM call and a tool execution with the GenAI conventions",
+      "without": 2.8,
+      "with": 8.7,
+      "why": "With the skill, the spans, their attributes and the tool call get their current names; without it, the answers use the removed gen_ai.system and invented names. The two histograms have the names the conventions replaced in November 2026. Two answers with it set error.type on the metric only, not on the span, as the skill's own example does."
+    },
+    {
+      "task": "Write burn-rate alerts for a 99.9 % availability objective",
+      "without": 1.0,
+      "with": 7.3,
+      "why": "With the skill, all three pair a long and a short window at 14.4 and 6 times the budget; without it, none does. Two answers still miss a part of the metric's name or label, and the third counts its errors over every bucket: the skill's text leaves the selectors to its generator script, which was not run."
+    }
+  ],
+  "strengths": [
+    "The Collector blueprint joins redaction, tail sampling, queues and retries in one file, with the reason for the order of the processors",
+    "The burn-rate section gives its two paging thresholds with the part of the budget they stand for",
+    "A table maps the retired attribute names to the current ones, database and GenAI included"
+  ],
+  "limits": [
+    "Runs a Node.js script after each file edit (hooks/hooks.json); it was read as data, not run",
+    "The GenAI table marks the token counts as Required, where the conventions say Recommended, and its two metrics were replaced before this release",
+    "The Python example in skills/otel-genai-and-agents/SKILL.md never sets error.type on the span",
+    "The auto-instrumentation images in its Kubernetes example are pinned to old releases, 2.11.0 for Java",
+    "Its validators, its alert generator and its custom agents were not run: three of nine skills were tried, as text"
+  ]
+}
