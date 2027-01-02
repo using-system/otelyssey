@@ -1,0 +1,50 @@
+{
+  "plugin": "opentelemetry-agent-skills",
+  "sha": "7629532a1735e960018220734069a149d6840516",
+  "version": "1.1.0",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "A large gain on the Collector and on OTTL: exact names, tied to a release, in pages an agent opens one at a time. Its guide to declarative SDK configuration sends the agent online for the schema.",
+  "best_for": "Agents that configure the Collector or an OpenTelemetry SDK at a precise version, with network access",
+  "ratings": {
+    "usefulness": 5,
+    "accuracy": 5,
+    "clarity": 4,
+    "setup": 4
+  },
+  "trials": [
+    {
+      "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
+      "without": 5.0,
+      "with": 8.7,
+      "why": "With the skill, every answer adds the load-balancing tier and a resolver that sees each pod; without it, none does. No answer, with or without it, says what stays imperfect when the number of pods changes."
+    },
+    {
+      "task": "Redact personal data in JSON logs and drop health checks with OTTL",
+      "without": 1.7,
+      "with": 9.2,
+      "why": "With the skill, all three guard ParseJSON, redact nested values and write a filter that works by itself. Without it, the answers invent functions and filter syntax."
+    },
+    {
+      "task": "Write a declarative configuration file for an OpenTelemetry SDK",
+      "without": 3.0,
+      "with": 7.2,
+      "why": "With the skill, the answers know the file format number and the variable that loads the file. None gives the traces address its full path, and one invents a name for the sampling ratio: the skill tells the agent to fetch the schema, which this trial could not do."
+    }
+  ],
+  "strengths": [
+    "Each component has a short page, then detail files for its options, its limits and its verification",
+    "States the Collector release its facts come from, and the version in which a component was renamed",
+    "The OTTL skill tells the agent to treat a function absent from its list as unsupported, instead of guessing a name",
+    "Broad: six languages and the browser, the Collector, OTTL, conventions, upgrades, profiles"
+  ],
+  "limits": [
+    "skills/otel-collector/SKILL.md opens with long paragraphs on where each version note comes from, which an agent must read before the index",
+    "Several skills rely on web pages or on the GitHub command line to confirm a version: without network, a part of their value is lost",
+    "Three of its 20 skills were tried"
+  ]
+}

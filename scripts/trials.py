@@ -205,6 +205,12 @@ def trial(task: dict, text: str, model: str, cache: Path, size: int) -> dict:
             )
         )
     answers = [run["text"] for run in runs]
+    # an answer that speaks of its skill tells the judge what it is: another one takes its place,
+    # once, and what still leaks is counted
+    for i, answer in enumerate(answers):
+        if LEAK_RE.search(answer):
+            runs.append(ask(ANSWER_SYSTEM, prompts[i], model, cache, size + i % size))
+            answers[i] = runs[-1]["text"]
     totals: list[list[int]] = [[] for _ in answers]
     judgments = []
     for times in range(2):

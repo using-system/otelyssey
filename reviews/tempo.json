@@ -1,0 +1,50 @@
+{
+  "plugin": "tempo",
+  "sha": "b293ef8cf679efb1e0af2455aa9edc1e48d1a5f5",
+  "version": "0.2.1",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "A large gain: without its skills, the model invents TraceQL; with them, it writes TraceQL metrics that hold. Its syntax page lacks the union operators and describes a negated one the wrong way round.",
+  "best_for": "Teams that query Grafana Tempo and alert on its generated metrics",
+  "ratings": {
+    "usefulness": 5,
+    "accuracy": 3,
+    "clarity": 4,
+    "setup": 3
+  },
+  "trials": [
+    {
+      "task": "Write TraceQL searches for slow and failing database calls",
+      "without": 2.2,
+      "with": 6.0,
+      "why": "With the skill, scopes, unquoted values, count and select are right; without it, they are mostly invented. But no answer uses the union operators, absent from the syntax reference, and all three trust the negated operator for a question it does not answer."
+    },
+    {
+      "task": "Find what distinguishes the slow requests with TraceQL metrics",
+      "without": 1.8,
+      "with": 10.0,
+      "why": "With the skill, all three use quantile_over_time, topk and compare as Tempo documents them, and say what the server needs. Without it, none knows compare. The skill covers this subject directly, which helps it here."
+    },
+    {
+      "task": "Alert on a failing call between two services from Tempo's metrics",
+      "without": 4.2,
+      "with": 8.7,
+      "why": "With the skill, every answer names the right service graph metrics and labels; without it, two of three invent them. Only one answer, with the skill, handles a series that disappears."
+    }
+  ],
+  "strengths": [
+    "Short references on the syntax and on TraceQL metrics, with queries ready to adapt",
+    "Explains what the metrics need on the server, and why unpaired spans make a service graph wrong",
+    "Its MCP server is pinned to a version and starts with writing switched off"
+  ],
+  "limits": [
+    "references/traceql-syntax.md says that the not-descendant operator keeps the spans without a matching descendant; Tempo documents the reverse, the spans of the second set that have no such ancestor",
+    "The same file does not list the union operators, which return both sides of a relation",
+    "The skills are written around the plugin's MCP server, which was not run: their steps need it, uvx and a Tempo server",
+    "Three tasks on two of its six skills were tried"
+  ]
+}

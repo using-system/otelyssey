@@ -1,0 +1,30 @@
+{
+  "plugin": "arize-phoenix",
+  "sha": "767847c3386492f9783b623cf78e3eee47d0cea3",
+  "version": "0.1.0",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-opus-5-6"
+  },
+  "method": "read-only",
+  "verdict": "A small bridge from the agent to a Phoenix server, well explained. It was read, not tried: what its tools are worth in practice needs a running Phoenix.",
+  "best_for": "Phoenix users, self-hosted included, who want their traces and experiments in Codex",
+  "ratings": {
+    "usefulness": null,
+    "accuracy": 5,
+    "clarity": 5,
+    "setup": 3
+  },
+  "trials": [],
+  "strengths": [
+    "Defaults to a local Phoenix, so it works with a self-hosted server and no cloud account",
+    "The README says why a launcher is needed, what each variable does and which Phoenix version it takes",
+    "The key stays out of the process arguments: the launcher passes a reference, not the value"
+  ],
+  "limits": [
+    "Not tried: it needs a Phoenix server, so its usefulness is not rated",
+    "scripts/phoenix-mcp downloads mcp-remote through npx without a pinned version: what runs can change from one day to the next",
+    "No skill: the agent gets tools, and no guidance on how to use them for an investigation",
+    "Needs Node.js, and Phoenix 19.0.0 or later"
+  ]
+}

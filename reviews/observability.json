@@ -1,0 +1,44 @@
+{
+  "plugin": "observability",
+  "sha": "a7a73ba335947e9318fe34a736bafd49f2eb3243",
+  "version": "0.3.0",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "One opinionated skill on errors, severities and attributes, clear about what is its own policy. A strong gain on reviewing code, a small one on choosing severities, which the model already does well.",
+  "best_for": "Developers who review how their code records errors, whatever the language",
+  "ratings": {
+    "usefulness": 3,
+    "accuracy": 4,
+    "clarity": 5,
+    "setup": 5
+  },
+  "trials": [
+    {
+      "task": "Review the error handling of an instrumented function",
+      "without": 3.3,
+      "with": 7.5,
+      "why": "With the skill, every answer keeps the handled cache miss clean, sets error.type on the real failure, uses a constant span name and records the exception once. All three also set the status to OK by hand, as the skill advises and the task did not need."
+    },
+    {
+      "task": "Choose the severity and the attributes of five log records",
+      "without": 6.3,
+      "with": 7.8,
+      "why": "Close to the noise: both sides choose the same severities. The gain is the trace identifier used to find a failed request, and the exception recorded by the layer that ends it. None names the exception attributes."
+    }
+  ],
+  "strengths": [
+    "Separates what OpenTelemetry requires from what is the author's own policy, in the text itself",
+    "Treats the outcome of an operation and the record of its exception as two decisions, the usual confusion in reviews",
+    "One short SKILL.md that routes to four focused files"
+  ],
+  "limits": [
+    "SKILL.md asks to set the status of every successful span to OK; the specification leaves it unset in general, and reserves OK for applications that decide it",
+    "The code examples are in TypeScript only, though the skill is meant for every language",
+    "Metrics appear in its keywords, and have no guidance of their own",
+    "Two tasks only: it has a single skill"
+  ]
+}

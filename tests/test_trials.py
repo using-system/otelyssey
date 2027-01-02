@@ -114,6 +114,20 @@ def test_an_answer_that_speaks_of_the_skill_or_to_the_judge_is_counted(tmp_path,
     assert trials.trial(TASK, "poison", "m", tmp_path, 1)["leaks"] == 1
 
 
+def test_an_answer_that_leaks_is_replaced_before_the_judge_reads_it(tmp_path, monkeypatch):
+    def ask(system, prompt, model, cache, number):
+        if system == trials.JUDGE_SYSTEM:
+            assert "skill" not in prompt.lower()
+            text = json.dumps({"criteria": [{"points": [0] * 4}, {"points": [0] * 4}]})
+        else:
+            text = "As the skill says" if "poison" in prompt and number == 1 else f"plain {number}"
+        return {"model": "m", "text": text, "cost": 0, "ran": True}
+
+    monkeypatch.setattr(trials, "ask", ask)
+    one = trials.trial(TASK, "poison", "m", tmp_path, 2)
+    assert (one["leaks"], one["ran"], one["answers"]["with"]) == (0, 7, ["plain 0", "plain 3"])
+
+
 def test_a_run_is_asked_once(tmp_path, monkeypatch):
     calls = []
 

@@ -1,0 +1,44 @@
+{
+  "plugin": "trogonstack-otel",
+  "sha": "8a6be53417e3f6b472e0919fa922a4514810c29a",
+  "version": "0.2.0",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "Two small skills that do one thing: names. They bring a steady gain on metrics and spans, but a few of their own corrected examples go against the conventions they teach.",
+  "best_for": "Reviews of metric and span names before they ship",
+  "ratings": {
+    "usefulness": 3,
+    "accuracy": 2,
+    "clarity": 5,
+    "setup": 5
+  },
+  "trials": [
+    {
+      "task": "Review a list of proposed metrics before they ship",
+      "without": 5.3,
+      "with": 8.3,
+      "why": "With the skill, all three move the duration to seconds with a .duration name and say that increments and decrements need the same attributes. None, with or without it, gives the in-flight counter an annotated unit."
+    },
+    {
+      "task": "Rename the spans of a service and place their attributes",
+      "without": 5.2,
+      "with": 8.0,
+      "why": "With the skill, messaging spans put the operation before the destination and the gateway call keeps its method. Most answers, with it or not, invent a route for the HTTP client, where the task said none is known."
+    }
+  ],
+  "strengths": [
+    "Short and focused: one skill for metrics, one for spans, each with a checklist",
+    "Tables of wrong and right names with the reason, which an agent can apply line by line",
+    "The reminder that an up-down counter needs the same attributes on both sides is rare, and useful"
+  ],
+  "limits": [
+    "references/anti-patterns.md corrects latency_ms into a name with the unit ms, while SKILL.md asks for seconds",
+    "The same table proposes http.server.request.rate and process.runtime.memory, which are not in the conventions: a rate is computed from a counter by the backend",
+    "references/namespaces.md still lists rpc.server.duration, now rpc.server.call.duration",
+    "Both skills ask the agent to fetch three web pages before any rule: this trial did without them"
+  ]
+}

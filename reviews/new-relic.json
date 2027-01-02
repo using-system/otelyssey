@@ -8,7 +8,7 @@
     "judge": "claude-sonnet-5"
   },
   "method": "with-without",
-  "verdict": "Solid on Kafka and on correcting NRQL, with no gain on queries over OpenTelemetry spans: its NRQL guide is written around the events of New Relic's own APM agents.",
+  "verdict": "Some help on Kafka and on correcting NRQL, none on queries over OpenTelemetry spans: its guide is written around New Relic's own APM events. The mean gain, 1.3 points, is too close to the noise to conclude.",
   "best_for": "New Relic customers who investigate Kafka or write NRQL from their agent",
   "ratings": {
     "usefulness": 2,

@@ -1,0 +1,50 @@
+{
+  "plugin": "sentry",
+  "sha": "a6b5dffbe228a87593c4678864f1c6e5a2bef085",
+  "version": "1.4.8",
+  "tested_at": "2027-01-02",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "method": "with-without",
+  "verdict": "Excellent on readable stack traces, where the three answers with it get full marks, and good on the rest. Its setup of the Collector exporter leans on a page to fetch, and loses precision without it.",
+  "best_for": "Sentry customers who set up source maps, releases or an OpenTelemetry Collector from their agent",
+  "ratings": {
+    "usefulness": 4,
+    "accuracy": 5,
+    "clarity": 4,
+    "setup": 3
+  },
+  "trials": [
+    {
+      "task": "Send several services from one Collector to their own Sentry projects",
+      "without": 2.5,
+      "with": 6.2,
+      "why": "With the skill, every answer creates the missing projects and gives the token its right scopes. None finds the routing option: the skill tells the agent to fetch the exporter's example, which this trial could not do."
+    },
+    {
+      "task": "Make the minified stack traces of a web application readable",
+      "without": 5.8,
+      "with": 10.0,
+      "why": "With the skill, all three explain debug identifiers, inject them before the upload and warn that old events stay minified. Without it, the answers match by release and file name, the older way."
+    },
+    {
+      "task": "Track releases and deployments in Sentry from the CI",
+      "without": 7.2,
+      "with": 8.7,
+      "why": "Close: the model already knows releases. With the skill, every answer uses the official commands or action on the full history of the repository; only one says that suspect commits need the repository integration."
+    }
+  ],
+  "strengths": [
+    "skills/sentry-fix-stack-traces gives the symptoms, the causes and the fixes in one table",
+    "The release skill starts by finding which half of the setup is missing, before writing anything",
+    "Tells the agent to write placeholders for credentials, never their values, and to treat event data as untrusted"
+  ],
+  "limits": [
+    "skills/sentry-otel-exporter-setup does not hold the routing options: without network access, the agent guesses them",
+    "Needs a Sentry organization; its hosted MCP server was not tried",
+    "The exporter skill waits for the user's answer at several steps, which does not suit an unattended run",
+    "Three of its eight skills were tried"
+  ]
+}
