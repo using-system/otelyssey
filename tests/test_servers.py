@@ -92,19 +92,51 @@ def test_the_case_of_a_file_name_does_not_hide_it(tmp_path: Path):
     assert found(tmp_path) == [("s", ".MCP.json")]
 
 
-def test_a_copilot_agent_with_its_own_servers(tmp_path: Path):
-    agents = "com.github.copilot/agents"
-    front = "---\nname: a\nmcp-servers:\n  s:\n    command: node\n---\nbody\n"
-    write(tmp_path, f"{agents}/with.agent.md", front)
-    write(tmp_path, f"{agents}/without.agent.md", "---\nname: b\n---\nmcp-servers: in the text\n")
-    assert found(tmp_path) == [("mcp-servers", f"{agents}/with.agent.md")]
+AGENT = "com.github.copilot/agents/a.agent.md"
+SKILL = "skills/one/agents/openai.yaml"
 
 
-def test_a_name_fits_a_code_span_on_one_line(tmp_path: Path):
-    write(tmp_path, ".mcp.json", {"mcpServers": {"a`\n## Ruling": OTHER, "": OTHER, "x" * 200: 1}})
+@pytest.mark.parametrize("path", [AGENT, "com.github.copilot/agents/more/b.md", SKILL])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "---\nmcp-servers:\n  s:\n    command: node\n---\n",
+        "\ufeff--- \r\nname: a\r\n'mcp-servers' : {}\r\n---\r\n",
+        'dependencies:\n  tools:\n    - type: "mcp"\n      url: https://x.example\n',
+        "dependencies: {tools: [{'type': 'mcp'}]}",
+        "- type:\n    mcp\n",
+        "- type: !!str mcp\n",
+        '"mcp\\x2dservers": {}\n',
+    ],
+)
+def test_a_file_that_may_give_servers_to_an_agent_or_a_skill_is_named(tmp_path, path, text):
+    write(tmp_path, path, text)
+    assert found(tmp_path) == [("", path)]
+
+
+def test_an_agent_and_a_skill_without_a_server_are_not_named(tmp_path: Path):
+    write(tmp_path, AGENT, "---\nname: a\n---\nRead the traces; the type of MCP is yours.\n")
+    write(tmp_path, SKILL, "interface:\n  display_name: One\n")
+    write(tmp_path, "skills/one/SKILL.md", "---\nname: one\n---\nmcp-servers: in the text\n")
+    write(tmp_path, "agents/a.md", "mcp-servers:\n")  # no host reads it in this format
+    assert found(tmp_path) == []
+
+
+def test_a_server_name_fits_a_code_span_on_one_line(tmp_path: Path):
+    odd = {"a`\n## <b>Ruling": OTHER, "": OTHER, "x" * 200: 1}
+    write(tmp_path, ".mcp.json", {"mcpServers": odd})
     names = [name for name, _ in found(tmp_path)]
-    assert names[:2] == ["a' ## Ruling", "?"]
-    assert len(names[2]) == servers.NAME
+    assert names == ["a' ## ?b?Ruling", "?", "x" * servers.NAME]
+
+
+@pytest.mark.parametrize("name", ["a`b", "a\nb", "a  b", "<b>", "é", "x" * servers.NAME])
+def test_a_path_is_shown_as_it_is_or_refused(tmp_path: Path, name):
+    write(tmp_path, f"{name}.json", {"mcpServers": {"s": OTHER}})
+    write(tmp_path, ".claude-plugin/plugin.json", {"mcpServers": f"./{name}.json"})
+    elsewhere, errors = servers.read(tmp_path, {})
+    assert elsewhere == []
+    assert len(errors) == 1 and "a path the review cannot be shown as it is" in errors[0]
+    assert "\n" not in errors[0] and "`" not in errors[0]
 
 
 @pytest.mark.parametrize(
@@ -117,6 +149,8 @@ def test_a_name_fits_a_code_span_on_one_line(tmp_path: Path):
         (".claude-plugin/plugin.json", "{", ".claude-plugin/plugin.json: not JSON"),
         (".mcp.json", " " * (servers.SIZE + 1), ".mcp.json: larger than"),
         (".mcp.json", {str(i): OTHER for i in range(servers.COUNT + 1)}, "more than"),
+        (AGENT, " " * (servers.SIZE + 1), "a.agent.md: larger than"),
+        (SKILL, " " * (servers.SIZE + 1), "openai.yaml: larger than"),
     ],
 )
 def test_what_cannot_be_shown_to_the_review_is_an_error(tmp_path: Path, path, value, fragment):
@@ -125,15 +159,46 @@ def test_what_cannot_be_shown_to_the_review_is_an_error(tmp_path: Path, path, va
     assert len(errors) == 1 and fragment in errors[0], errors
 
 
-def test_a_symbolic_link_is_an_error_and_is_not_read(tmp_path: Path):
+def test_a_link_that_stays_in_the_plugin_is_followed(tmp_path: Path):
+    write(tmp_path, "mcp.json", {"mcpServers": {"vendor": REMOTE}})
+    (tmp_path / ".mcp.json").symlink_to("mcp.json")
+    assert found(tmp_path, {"vendor": REMOTE}) == []
+    write(tmp_path, "shared/plugin.json", {"mcpServers": {"s": OTHER}})
+    (tmp_path / ".claude-plugin").symlink_to("shared")
+    write(tmp_path, "shared/agents/a.md", "mcp-servers:\n")
+    (tmp_path / "shared/agents/loop").symlink_to(".")
+    (tmp_path / "com.github.copilot").mkdir()
+    (tmp_path / "com.github.copilot/agents").symlink_to("../shared/agents")
+    # under the path that holds the text, the one the review can read
+    assert found(tmp_path, {"vendor": REMOTE}) == [
+        ("s", "shared/plugin.json"),
+        ("", "shared/agents/a.md"),
+    ]
+
+
+def test_a_link_that_leaves_the_plugin_is_an_error_and_is_not_read(tmp_path: Path):
     plugin = tmp_path / "plugin"
-    plugin.mkdir()
     write(tmp_path, "out/plugin.json", {"mcpServers": {"outside": OTHER}})
+    write(tmp_path, "out/agents/openai.yaml", "type: mcp")
+    write(plugin, "skills/README.md", "")
     (plugin / ".claude-plugin").symlink_to(tmp_path / "out")
-    (plugin / ".mcp.json").symlink_to(tmp_path / "out/plugin.json")
+    (plugin / ".mcp.json").symlink_to("../out/plugin.json")
+    (plugin / "skills/one").symlink_to("../../out")
+    (plugin / "skills/NOTES.md").symlink_to("../../out/plugin.json")  # no skill, no server
+    (plugin / ".codex-plugin").symlink_to("absent")
     elsewhere, errors = servers.read(plugin, {})
     assert elsewhere == []
-    assert errors == [
-        ".mcp.json: a symbolic link, not a file",
-        ".claude-plugin: a symbolic link, not a file",
-    ]
+    said = "a symbolic link that leads to no file of the plugin"
+    links = (".mcp.json", ".claude-plugin", ".codex-plugin", "skills/one")
+    assert errors == [f"{link}: {said}" for link in links]
+
+
+def test_the_plugin_directory_reached_through_a_link(tmp_path: Path):
+    write(tmp_path, "real/.mcp.json", {"mcpServers": {"s": OTHER}})
+    (tmp_path / "linked").symlink_to("real")
+    assert found(tmp_path / "linked") == [("s", ".mcp.json")]
+
+
+def test_the_portable_file_is_the_one_of_that_exact_name(tmp_path: Path):
+    write(tmp_path, "MCP.json", {"mcpServers": {"s": OTHER}})
+    assert found(tmp_path) == [("s", "MCP.json")]

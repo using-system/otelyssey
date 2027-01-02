@@ -205,8 +205,10 @@ def test_the_servers_outside_mcp_json_stand_in_backticks_for_the_review():
     elsewhere = [
         {"name": "a", "file": ".mcp.json"},
         {"name": "b", "file": ".claude-plugin/plugin.json"},
+        {"name": "", "file": "skills/c/agents/openai.yaml"},
     ]
     validation = {**VALIDATION, "servers_elsewhere": elsewhere}
     body, verdict = report.render(CANDIDATE, [], validation, DERIVED, SMOKE)
     assert verdict == "format-ok"
-    assert f"{line}: `a` in `.mcp.json`, `b` in `.claude-plugin/plugin.json`" in body.splitlines()
+    stated = "`a` in `.mcp.json`, `b` in `.claude-plugin/plugin.json`"
+    assert f"{line}: {stated}, `skills/c/agents/openai.yaml`" in body.splitlines()

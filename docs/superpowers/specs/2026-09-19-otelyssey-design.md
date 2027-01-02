@@ -260,10 +260,11 @@ cannot be told from the path: the ref is one segment (or GitHub's
    #190), a `needs-changes` (at the nightly, a release that stays on
    the previous one). `scripts/servers.py` reads the servers a host
    loads from another file (`.mcp.json`, the `mcpServers` of a host's
-   manifest, a Copilot agent's `mcp-servers`): the comment names each
-   one that is not in `mcp.json`, and its file, for the review to rule
-   on what the hosts install (#215). A difference is not an error; a
-   file that cannot be read as one is. The record keeps the servers of
+   manifest): the comment names each one that is not in `mcp.json`, and
+   its file, for the review to rule on what the hosts install (#215);
+   a Copilot agent's or a skill's file that may declare one is named
+   alone. A difference is not an error; a file that cannot be read, or
+   shown under its exact path, is. The record keeps the servers of
    `mcp.json`.
 3. `scripts/derive.py` builds the record: the manifest first
    (`name`, `version`, `description`, `license`, `homepage`, `author`,

@@ -73,7 +73,10 @@ def render(
     else:
         lines.append(f"**Plugin at `{ref}`**: pass (commit `{validation['sha']}`)")
         if validation.get("servers_elsewhere"):
-            named = [f"`{s['name']}` in `{s['file']}`" for s in validation["servers_elsewhere"]]
+            named = [
+                f"`{s['name']}` in `{s['file']}`" if s["name"] else f"`{s['file']}`"
+                for s in validation["servers_elsewhere"]
+            ]
             lines.append(f"**Servers outside `mcp.json`**: {', '.join(named)}")
     if validation and validation.get("notes"):
         lines += ["", "Notes (informational):"] + [f"- {one_line(n)}" for n in validation["notes"]]
