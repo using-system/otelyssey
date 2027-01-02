@@ -21,5 +21,5 @@ A repair keeps what exists. This is for what does not exist yet.
 6. **Leave the next one ready.** In `ideas.md`, remove what is shipped or proved useless, add what you found: ten ideas
    at most, the best first.
 
-It stays static or on GitHub's own services, costs the maintainer nothing, collects nothing on visitors, and shows what
-plugins say as data. What an agent judged or wrote is said to be an agent's, with its method.
+It stays static or on GitHub's own services, needs no new service to pay for, collects nothing on visitors, and shows
+what plugins say as data. What an agent judged or wrote is said to be an agent's, with its method.

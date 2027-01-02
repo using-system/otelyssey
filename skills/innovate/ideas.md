@@ -2,8 +2,6 @@
 
 The best first, ten at most. An idea leaves the list when it is shipped or proved useless.
 
-- **The marketplace as a plugin**: a listed plugin whose skill reads the project it is in, finds its stack and proposes
-  the right plugins of the catalogue, with the reason. The visitor never leaves their agent.
 - **Packs**: one command that installs the two or three plugins that go together for a stack (instrument, collect, look).
 - **A badge for the authors**: an image for their README, drawn by us, with the hosts their release installs on and its
   review. Each one leads back here.

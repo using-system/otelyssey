@@ -40,8 +40,10 @@ one. Nobody has to ask, and the form is free: the website, a service on
 GitHub, a format, an agent, a structure of the repository. What it did
 not have time to try is in `skills/innovate/ideas.md`.
 
-It costs the maintainer nothing, collects nothing on visitors, and the
-limits of the next sections hold.
+It needs no new service to pay for, collects nothing on visitors, and the
+limits of the next sections hold. The agents' own model runs are part of
+the work: the main agent decides them, never asks about them, and reports
+their number.
 
 ## Working conventions
 
@@ -259,6 +261,10 @@ the one Grok Build reads), `hermes-pack.yaml` (Hermes Agent's pack),
 `scripts/build.py` from the store; never edit them by hand.
 `.store/.gitkeep` stays even when records exist: an empty store must
 remain a directory.
+
+`plugins/otelyssey-guide/` is the marketplace's own plugin, written by
+hand. A change to it raises `version` in its `plugin.json`, or the nightly
+never publishes it.
 
 ## Run what CI runs before a PR
 
