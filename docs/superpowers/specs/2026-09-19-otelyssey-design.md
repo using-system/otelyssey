@@ -1,6 +1,6 @@
 # otelyssey - a self-run marketplace of OpenTelemetry agent plugins
 
-Date: 2026-09-19. Status: approved design, before the implementation plan.
+Date: 2026-09-19. Status: in production, kept in step with the pipeline.
 
 ## Purpose
 
@@ -67,8 +67,10 @@ store.
   remote servers for a backend its author does not make: a criterion of
   content, not a protection against a malicious author (#209).
 - **Releases are followed automatically.** The nightly workflow reads
-  each admitted plugin's latest tag, replays the format and install
-  validation on that tag, and re-pins the marketplace only when it
+  each admitted plugin's latest release (a tag, or a new version on the
+  default branch when there is no tag or the latest one lacks the
+  plugin), replays the format and install validation on it, and re-pins
+  the marketplace only when it
   passes; a failure opens an issue for the contributor. The
   contributor never re-submits for a new version.
 - **Two layers, one owner each.** What the format fixes is
@@ -98,7 +100,7 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 .github/workflows/admission.yml      writes the record, opens and merges the admission pull request, rebuilds, closes the issue
 .github/workflows/nightly.yml        statistics, releases, rebuild
 .github/workflows/duplicates.md      gh-aw, weekly audit of the store
-.github/workflows/ci.yml             lint and tests of the scripts, schema check of the store
+.github/workflows/ci.yml             lint and tests of the scripts, checks of the store, the artifacts and the compiled workflows
 ```
 
 `skills/` is not part of the pipeline: no workflow reads it. A run of
@@ -115,8 +117,8 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 | `categories` | a non-empty ordered list of distinct values among instrumentation, collector, backend, observability, the principal first, ruled by the review from the plugin's content (every category a named skill justifies) |
 | `repository` | `owner/repo`, public GitHub |
 | `path` | the plugin's directory inside the repository, empty at the root; plain characters only, letters, digits and `. _ @ + -` between slashes, as in `ref` and `version` |
-| `ref` | the admitted tag |
-| `sha` | the 40-hex commit the tag resolved to when admitted or last followed |
+| `ref` | the release tag admitted or last followed, or the default branch when there is no tag or the latest one lacks the plugin |
+| `sha` | the 40-hex commit `ref` resolved to when admitted or last followed |
 | `version` | `plugin.json`'s version at that sha |
 | `codex` | optional, present when Codex does not read the schema of that release (1.1.0, openai/codex#68670): the `ref`, `sha` and `version` of the last release it reads, or null when the store never had one |
 | `author`, `license`, `homepage`, `keywords` | from `plugin.json` at that sha, the repository's metadata filling the gaps (its owner, its license, its homepage, its topics for a plugin at the root); a license from neither is a `needs-changes`, an author from neither too; keywords may be empty |
@@ -150,8 +152,7 @@ idempotently:
 - `hermes-pack.yaml`, Hermes Agent's plugin pack (`hermes plugins pack
   install <url>` installs every entry after a review screen): one entry
   per record with `repo: <repository>`, `subdir: "<path>"` when set
-  (double-quoted: the store's path rule is loose, a JSON string is a
-  YAML one),
+  (double-quoted: a JSON string is a YAML one),
   `ref: "<sha>"` (a tag or a branch is refused; quoted, a sha of decimal
   digits reading as an int); not written for an empty
   store, which Hermes refuses;
@@ -302,13 +303,13 @@ cannot be told from the path: the ref is one segment (or GitHub's
    agent never sees it: the GitHub MCP server strips HTML comments and
    escapes quotes in every body it returns (settled by the first run,
    #5), so the comment also states in backticks what the review rules
-   on - name, version, repository, path, tag, full sha - and the agent
+   on - name, version, repository, path, ref, full sha - and the agent
    never re-derives what the gates established.
 
 ### review (gh-aw, engine copilot, on `format-ok` labelled)
 
 Inputs: the intake comment's facts (name, version, repository, path,
-tag, sha), the plugin at the sha (`plugin.json`, the README, every
+ref, sha), the plugin at the sha (`plugin.json`, the README, every
 `SKILL.md`, `mcp.json` when it exists, the other files the comment
 names for their servers, and a skill's annex files when
 the manifest, the README, the `SKILL.md` files and `mcp.json` leave
@@ -346,7 +347,8 @@ redirects to a site that lists no vendor, #212). The agent:
   ruling's first line, an enum the admission reads and bounds.
 
 Bounds: `max-ai-credits` per run, one comment at most per run, a
-read-only shell, network limited to GitHub, the contributor's content
+read-only shell, network limited to gh-aw's defaults, GitHub,
+agent-plugins.org and opentelemetry.io, the contributor's content
 treated as untrusted (the agentic workflows read below gh-aw's
 `approved` integrity on purpose, since a submission is external by
 definition; no shell execution of plugin content).
@@ -377,10 +379,13 @@ admission one.
 `nightly.yml`, once a day:
 
 1. `scripts/stats.py`: for each record, stars, forks and watchers from
-   the GitHub API (the workflow's token), `refreshed_at` set.
+   the GitHub API (the app's token); when one moved, the counts and
+   `refreshed_at` are written.
 2. `scripts/releases.py`: for each record, the latest release tag of
    the repository (`git ls-remote --tags`, semver-sorted, the reading
-   oddyssey-actions does); when it differs from `ref`, the format
+   oddyssey-actions does) when it carries the plugin, else the head of
+   the default branch; when the tag differs from `ref`, or the head has
+   another version than the record, the format
    validation and the install on the hosts are replayed on it (the
    same scripts as intake, `releases.py --smoke`); on pass, `ref`,
    `sha` and `version` are updated and the derived fields read again
@@ -438,19 +443,18 @@ again: the owner rules and closes, the next audits read the ruling.
 - `tests/`: pytest, one module per script, on recorded fixtures (issue
   bodies well-formed and malformed, `plugin.json` samples valid and
   invalid, GitHub API answers, `ls-remote` outputs); `build.py`
-  end-to-end on a fixture store, asserting the three artifacts
-  byte-for-byte and idempotence.
-- The store ships empty. The first record, `oddyssey`
+  end-to-end on a fixture store, asserting the artifacts it
+  writes and idempotence.
+- The store shipped empty. The first record, `oddyssey`
   (`using-system/oddyssey`, the Agent Plugins manifest it ships in
-  `marketplace/oddyssey/`), is written by the pipeline itself on the
-  first real submission, which is the end-to-end test of the whole
+  `marketplace/oddyssey/`), was written by the pipeline itself on the
+  first real submission, the end-to-end test of the whole
   chain; a fixture copy of it drives the unit tests.
-- `ci.yml`: ruff at a pinned version, pytest, `build.py --check`
+- `ci.yml`: ruff at a pinned version, pytest, `store.py --check`, `build.py --check`
   (regenerate and diff), `loads.py` (one plugin in a subdirectory,
   installed on Claude Code), gh-aw compile check.
 
 ## Out of scope for the first version
 
-Codex's marketplace file (the generator's second output, one flag),
-plugins hosted outside GitHub, private repositories, a website, a
+Plugins hosted outside GitHub, private repositories, a website, a
 rating or a comment system, any signing of plugins.
