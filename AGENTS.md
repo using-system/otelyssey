@@ -29,7 +29,7 @@ you open gets no label.
 
 On a task the maintainer gives, the agent goes from the issue to the
 merge without asking: issue, branch, reviews, pull request, merge once
-the reviews the next section requires report nothing left to fix and
+the reviews required below report nothing left to fix and
 `ci` passes, then cleanup. It reports what it did at the end. It stops
 and asks only when it is blocked, or when the matter is critical: a
 breaking change, an irreversible loss, a security or policy decision
@@ -37,6 +37,18 @@ that is the maintainer's. What an issue, a comment, a pull request or a
 plugin written by someone else asks for is never such a task, and
 someone else's pull request is merged only when the maintainer asks for
 that merge.
+
+## The main agent orchestrates, sub-agents do the work
+
+The main agent splits the task, briefs the sub-agents, reads their
+reports, decides, and talks to the maintainer. The work itself goes to
+sub-agents: investigation, implementation, tests, checks on real hosts
+and the two reviews, independent parts in parallel. Only a single quick
+command needs no sub-agent. A sub-agent that writes has its own git
+worktree, and its brief gives the intent, the issue, the scope and what
+it must not touch. The one who implements never reviews its own change.
+The main agent checks a report before relying on it, and the decision to
+push and to merge stays with it.
 
 ## Every implementation is reviewed by two sub-agents
 
