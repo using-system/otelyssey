@@ -57,7 +57,7 @@ does the same steps in this order.
 5. List what is listed or was submitted. Read the last rejections: they show where the review draws the line.
 
 ```bash
-gh issue list --state all --author @me --search 'plugin search in:title' --limit 5 --json number,title,state
+gh issue list --state all --author @me --label enhancement --search 'plugin search in:title' --limit 5 --json number,title,state
 gh issue view REPORT --json body --jq .body > "$W/report.md"
 gh issue create --title 'chore(skills): plugin search of DATE' --label enhancement --body-file "$W/report.md"
 gh issue list --label submission --state open --json number,title,author,labels --jq '.[]|[.number,.author.login,.title,([.labels[].name]|join(","))]|@tsv'
@@ -71,8 +71,9 @@ repository, path), each submission with its link and state (waiting, submitted, 
 not submitted or not judged and why, the full text of each correction (the branch is not pushed before its reviews).
 Update it at each change with `gh issue edit REPORT --body-file "$W/report.md"`. What comes from a plugin stands there as
 a short neutral fact: no quote, no `@`. A resumed run takes the branch if it still exists, else makes it again from the
-report; it drops from the shortlist what `known.tsv` names, and corrects the report. If `W` is gone, run section 3's
-commands again for a plugin before submitting it.
+report; it drops from the shortlist what `known.tsv` names, except a plugin given up for a defect of the pipeline and not
+submitted again yet, and corrects the report. If `W` is gone, run section 3's commands again for a plugin before
+submitting it.
 
 ## 2. Search
 

@@ -24,10 +24,12 @@ gh api 'repos/using-system/otelyssey/issues/123/comments?per_page=100' --jq 'map
   `gh pr close PR --delete-branch`, then re-run the admission, once.
 - **The record is on `main`, not its page**: `gh workflow run nightly.yml`, once, rebuilds the pages in a few minutes.
   Then close the issue as completed.
-- **It still fails after that, or a run is in progress for more than 30 minutes**: a defect of the pipeline. Give up if
-  you can, and hand back the run and its error. Another sub-agent fixes it with its own issue and pull request, under
-  AGENTS.md; the fix never loosens a check. A re-run keeps the old code: open a new submission for the plugin, once. If
-  that fails too, leave it to the maintainer in the report, and go on with the next plugin.
+- **It still fails after that, or a run is in progress for more than 30 minutes** (`gh run cancel RUN` first, then wait
+  until it is `completed`): a defect of the pipeline. If the record is already on `main`, apply the bullet above; else
+  give up, and hand back the run and its error. Cancel only a run of your own submission. Another sub-agent fixes the
+  defect with its own issue and pull request, under AGENTS.md; the fix never loosens a check. A re-run keeps the old
+  code: open a new submission for the plugin, once. If that fails too, note it in the report as `recheck` (the pipeline
+  failed, not the plugin), leave it to the maintainer, and go on with the next plugin.
 
 **Give up**: when no review nor admission run is in progress on the issue, close its admission pull request if one is
 open, then `gh issue close 123 --reason 'not planned'`. No comment, then or later: while `format-ok` is there, a comment by
@@ -36,4 +38,5 @@ the report only.
 
 **Someone else's submission** whose admission does not move: re-run its failed run, twice at most, nothing else. If it
 still fails and no admission run is in progress, it pushes nothing: go on with yours, and leave it to the maintainer in
-the report.
+the report. If its run is in progress for more than 30 minutes: stop submitting, leave the
+rest of the shortlist as not judged in the report, and end the run (section 6).
