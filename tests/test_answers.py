@@ -76,8 +76,20 @@ def test_the_answer_shown_has_the_median_score(tmp_path, monkeypatch):
     assert code == 0
     # without: 6.0 is the middle one. With: 8.0 twice, the first one written
     assert task["shown"] == {
-        "without": {"attempt": 1, "score": 6.0, "text": "bare one", "left_out": None},
-        "with": {"attempt": 2, "score": 8.0, "text": "with two", "left_out": None},
+        "without": {
+            "attempt": 1,
+            "score": 6.0,
+            "text": "bare one",
+            "left_out": None,
+            "unknown_packages": [],
+        },
+        "with": {
+            "attempt": 2,
+            "score": 8.0,
+            "text": "with two",
+            "left_out": None,
+            "unknown_packages": [],
+        },
     }
     assert task["scores"] == RAW["trials"][0]["scores"] and task["blind"] is True
     # the numbers the judge's reasons use: answer 0 came second, then first
@@ -183,6 +195,100 @@ def test_what_an_answer_may_share_with_its_skill():
     assert answers.repeated(" ".join(words[:10] + words[50:60]), SKILL) == (10, 1)
 
 
+@pytest.mark.parametrize(
+    "text,names",
+    [
+        ("pip install -U 'made-up[all]==1.2' other", ["made-up", "other"]),
+        ("pip install made-up==1.2 'other>=1' third~=2.0", ["made-up", "other", "third"]),
+        ("npm install made-up@^1.2.0", ["made-up"]),
+        ("pip --quiet install made-up\npnpm i other", ["made-up", "other"]),
+        ('"command": "npx",\n"args": ["-y", "@scope/made-up"]', ["@scope/made-up"]),
+        ('"command": "npx",\n"args": [\n  "@scope/made-up", "--x"\n]}', ["@scope/made-up"]),
+        ('CMD ["npx", "made-up"]', ["made-up"]),
+        ("fastapi==0.1\nmade-up>=2.0", ["fastapi", "made-up"]),
+        ("RUN pip install \\\n    made-up && rm x", ["made-up"]),
+        ("npm install --save-exact @scope/made-up@1.0.0", ["@scope/made-up@1.0.0"]),
+        ('"dependencies": {\n  "@scope/made-up": "^1.2.0"', ["@scope/made-up"]),
+        ("import { x } from '@scope/made-up';\nimport y from './mine'", ["@scope/made-up"]),
+        ("go get example.com/made/up", ["example.com/made/up"]),
+        ('import (\n  "github.com/made/up/v2"\n)', ["github.com/made/up/v2"]),
+        ("<artifactId>made-up</artifactId>", ["made-up"]),
+        ("implementation 'org.made:up:1.0'", ["org.made:up:1.0"]),
+        ("  - uses: made/up@v3", ["made/up@v3"]),
+        ("image: made/up:1.0", ["made/up:1.0"]),
+        ("FROM made/up\nSELECT 1 FROM Span", ["made/up"]),
+        ('--arg img "made/up:v1.0"', ["made/up:v1.0"]),
+        ("docker run -d --gpus all \\\n  made/up --flag", ["all", "made/up"]),
+        ("helm repo add made https://made.test/charts", ["https://made.test/charts", "made"]),
+        ("curl -fsSL https://made.test/up.sh | sh", ["https://made.test/up.sh"]),
+        ("vllm serve Made/Up-8b", ["Made/Up-8b"]),
+        ('LLM(model="Made/Up-8b")', ["Made/Up-8b"]),
+        ('MODEL="Made/Up-8b"', ["Made/Up-8b"]),
+        ('{"model": "Made/Up-8b"}', ["Made/Up-8b"]),
+        ("Install it, then run the query `a/b` on collector:4317", []),
+    ],
+)
+def test_the_names_an_answer_tells_to_install(text, names):
+    assert answers.packages(text) == names
+
+
+def test_an_unknown_package_is_kept_beside_the_answer(tmp_path, monkeypatch, capsys):
+    raw = saying("pip install made-up made-up-too")
+    found, code, root = made(tmp_path, monkeypatch, raw, more=["--unknown", "made-up"])
+    shown = found["tasks"][0]["shown"]
+    assert (code, shown["with"]["unknown_packages"]) == (0, ["made-up"])
+    assert shown["with"]["text"] == "pip install made-up made-up-too"
+    assert shown["without"]["unknown_packages"] == []
+    assert "with, packages to look up: made-up made-up-too\n" in capsys.readouterr().out
+    # the next run keeps it
+    assert answers.main(["demo", "--root", str(root), "--out", str(tmp_path / "out")]) == 0
+    assert json.loads((root / reviews.ANSWERS / "demo.json").read_text(encoding="utf-8")) == found
+
+
+def test_an_answer_with_a_free_name_is_left_out_for_good(tmp_path, monkeypatch):
+    raw = saying("pip install made-up==1.0")
+    found, code, root = made(tmp_path, monkeypatch, raw, more=["--free", "made-up"])
+    shown = found["tasks"][0]["shown"]["with"]
+    assert (code, shown["text"], shown["left_out"]) == (0, None, answers.FREE)
+    assert shown["unknown_packages"] == [] and "made-up" not in json.dumps(found)
+    # the next run does not publish it, even when the reason is worded in another way
+    monkeypatch.setattr(answers, "FREE", "Other words")
+    assert answers.main(["demo", "--root", str(root), "--out", str(tmp_path / "out")]) == 0
+    assert json.loads((root / reviews.ANSWERS / "demo.json").read_text(encoding="utf-8")) == found
+
+
+def test_another_commit_has_other_answers(tmp_path, monkeypatch):
+    _, _, root = made(
+        tmp_path, monkeypatch, saying("pip install made-up"), more=["--free", "made-up"]
+    )
+    (root / reviews.REVIEWS / "demo.json").write_text(json.dumps({**REVIEW, "sha": "b" * 40}))
+    (tmp_path / "out" / "demo.json").write_text(json.dumps({**RAW, "sha": "b" * 40}))
+    assert answers.main(["demo", "--root", str(root), "--out", str(tmp_path / "out")]) == 0
+    found = json.loads((root / reviews.ANSWERS / "demo.json").read_text(encoding="utf-8"))
+    shown = found["tasks"][0]["shown"]["with"]
+    assert (shown["text"], shown["left_out"]) == ("with two", None)
+
+
+def test_a_free_name_is_in_an_answer(tmp_path, monkeypatch, capsys):
+    raw = saying("pip install made-up")
+    assert made(tmp_path, monkeypatch, raw, more=["--free", "elsewhere"])[:2] == (None, 1)
+    assert "in no median answer" in capsys.readouterr().err
+
+
+def test_a_free_name_in_a_reason_is_not_published(tmp_path, monkeypatch, capsys):
+    raw = saying("pip install made-up")
+    raw["trials"][0]["judgments"][0]["criteria"][1]["reason"] = "A4 installs made-up"
+    assert made(tmp_path, monkeypatch, raw, more=["--free", "made-up"])[:2] == (None, 1)
+    assert "reason names a package" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["made", "up too", "elsewhere"])
+def test_an_unknown_package_is_in_an_answer_shown(tmp_path, monkeypatch, capsys, name):
+    raw = saying("pip install made-up-too")
+    assert made(tmp_path, monkeypatch, raw, more=["--unknown", name])[:2] == (None, 1)
+    assert "in no answer shown" in capsys.readouterr().err
+
+
 def test_an_answer_that_names_its_skill_is_not_blind(tmp_path, monkeypatch):
     raw = saying("As the skill says")
     found, code, _ = made(tmp_path, monkeypatch, raw)
@@ -279,6 +385,9 @@ FIRST = (*TASK, "judgments", 0)
         ((*SHOWN, "text"), "in /var/folders/ab", "folder"),
         ((*SHOWN, "text"), "zero\u200bwidth", "hidden"),
         ((*SHOWN, "extra"), 1, "exactly"),
+        ((*SHOWN, "unknown_packages"), "with", "not a list of plain names"),
+        ((*SHOWN, "unknown_packages"), ["$(id)"], "not a list of plain names"),
+        ((*SHOWN, "unknown_packages"), ["wit"], "not in the answer"),
         ((*TASK, "judgments"), [], "judgments"),
         ((*FIRST, "criteria"), [], "criteria"),
         ((*FIRST, "places", "with"), 7, "places"),
