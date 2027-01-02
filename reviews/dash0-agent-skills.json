@@ -27,7 +27,7 @@
       "task": "Redact personal data in JSON logs and drop health checks with OTTL",
       "without": 2.2,
       "with": 8.7,
-      "why": "With the skill, the answers use ParseJSON, replace_all_patterns and the current filter syntax. Without it, they invent functions and attributes. One of the three answers with the skill still inverted the filter and would have dropped everything but the health checks."
+      "why": "With the skill, the answers use ParseJSON, replace_all_patterns and the current filter syntax. Without it, they invent functions and syntax. One of the three answers with the skill still inverted the filter and would have dropped everything but the health checks."
     },
     {
       "task": "Bring the spans of a database client in line with the stable conventions",

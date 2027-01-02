@@ -8,7 +8,7 @@
     "judge": "claude-sonnet-5"
   },
   "method": "with-without",
-  "verdict": "Uneven: a large gain on GenAI instrumentation, close to none on k6 and on Azure Monitor. The mean gain, 2.4 points, is close to the noise. Much of it is in its scripts, its agents and its local stack, which a text trial does not show.",
+  "verdict": "Uneven: a large gain on GenAI instrumentation, close to none on k6 and Azure Monitor. The mean gain, 2.4 points, is close to the noise. Much of the plugin is in its scripts, its agents and its local stack, which a text trial does not show.",
   "best_for": "Teams that want an agent to observe a run, plan a fix and check it, and accept a complete toolbox",
   "ratings": {
     "usefulness": 3,

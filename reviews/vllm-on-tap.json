@@ -33,7 +33,7 @@
       "task": "Fix a vLLM that runs out of memory at start on a 24 GB GPU",
       "without": 6.2,
       "with": 7.8,
-      "why": "Close to the noise: the model already knows how to lower the context length. With the skill, the three answers are alike and right; without it, one of the three contradicts itself on the length that fits."
+      "why": "Close to the noise: the model already knows how to lower the context length. With the skill, the three answers agree on a length that fits; without it, one of the three contradicts itself on it. None, with or without it, names the risk of giving vLLM almost all the memory."
     }
   ],
   "strengths": [
