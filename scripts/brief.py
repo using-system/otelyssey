@@ -99,7 +99,7 @@ def main_runs(status: str, *more: str) -> list[dict]:
         *more,
     )
     # a fork's branch can also be called main
-    return [run for run in runs if run["event"] != "pull_request"]
+    return [run for run in runs if not run["event"].startswith("pull_request")]
 
 
 def last_success(workflow: int) -> str:

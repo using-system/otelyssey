@@ -112,7 +112,12 @@ def test_it_lets_an_admission_end_and_tries_again_when_main_moved(monkeypatch, c
 
 @pytest.mark.parametrize(
     ("event", "waits"),
-    [("issues", "admission.yml"), ("schedule", "admission.yml"), ("pull_request", None)],
+    [
+        ("issues", "admission.yml"),
+        ("schedule", "admission.yml"),
+        ("pull_request", None),
+        ("pull_request_review", None),
+    ],
 )
 def test_a_run_from_a_pull_request_pushes_nothing(monkeypatch, event, waits):
     run = json.dumps([{"event": event}])

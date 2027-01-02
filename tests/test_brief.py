@@ -61,7 +61,8 @@ def test_a_workflow_without_a_success_since_its_last_failure_is_listed(monkeypat
         return ids | {"createdAt": f"2027-01-{day}T00:00:00Z"}
 
     runs = {
-        "failure": [run("a", 17), run("b", 18), run("a", 12), run("fork", 19, "pull_request")],
+        "failure": [run("a", 17), run("b", 18), run("a", 12), run("fork", 19, "pull_request")]
+        + [run("fork", 19, "pull_request_review")],
         "timed_out": [run("c", 11)],
         "success": [run("a", 19, "pull_request"), run("a", 15), run("b", 19)],
     }

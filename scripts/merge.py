@@ -67,7 +67,7 @@ def pushing() -> str | None:
         # by status: a re-run keeps its first date, far down the list; a queued one pushes later
         running = ("--status", "in_progress", "--json", "event")
         runs = json.loads(gh("run", "list", "--workflow", workflow, *running))
-        if any(run["event"] != "pull_request" for run in runs):
+        if any(not run["event"].startswith("pull_request") for run in runs):
             return workflow
     return None
 
