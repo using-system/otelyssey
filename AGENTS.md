@@ -86,8 +86,11 @@ gap, a step done by hand twice), never from taste or someone else's word
 alone. It is the simplest change, keeps the pages sober, and is dropped
 if it adds more machinery than it removes trouble. It is made or dropped,
 never left in a backlog: only a `follow-up` on someone else's project
-stays open. It never touches the two reviews, `ci.yml`, the limits above
-or this sentence: they change only when the maintainer asks.
+stays open. It may add a check to `ci.yml` or move a pinned version
+there, never remove or weaken one; the two reviews, the limits above and
+this sentence change only when the maintainer asks. A developer launches
+the agents that do this work, or a plugin search, from their command
+line: never a schedule, never a workflow.
 
 This section does not apply to the pipeline's agentic workflows: each
 follows its own prompt.
