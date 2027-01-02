@@ -36,9 +36,12 @@ def test_each_job_has_a_time_limit(name, writes):
 def test_the_job_that_installs_gets_only_what_it_uses(name, writes):
     installs, other = jobs(name).values()
     assert "npm install -g" in installs and "npm install -g" not in other
-    assert not re.search(r"secrets\.|\.token|permissions:", installs)
+    assert not re.search(r"secrets\.|app-token|permissions:", installs)
+    # the nightly's reads the review's rulings, which are public
+    assert installs.count("github.token") == (name == "nightly.yml")
     assert "\n    cache-mode: none\n" in installs
-    assert "\npermissions:\n  contents: read\n\n" in (WORKFLOWS / name).read_text()
+    permissions = re.search(r"\npermissions:\n((?:  .+\n)+)", (WORKFLOWS / name).read_text())
+    assert "write" not in permissions.group(1)
 
 
 @INSTALLING
@@ -142,7 +145,7 @@ def test_the_nightly_closes_its_issues_of_a_plugin_followed_again(tmp_path: Path
         (3, "someone", "release-follow: otel at v1.0.0 does not validate"),
         (4, bot, "release-follow: otel at v1.0.0 does not validate: notes"),
         (5, bot, "release-follow: otel-x at main does not validate"),
-        (6, bot, "release-follow: gone at main does not validate"),
+        (6, bot, "release-follow: gone at main does not validate"),  # held, not followed
         (7, bot, "release-follow: bad at v1 does not validate"),
         (8, bot, "release-follow: silent repository statistics unreadable"),
         (9, bot, "release-follow: otel at a\x85b\u2028c does not validate"),
@@ -151,6 +154,7 @@ def test_the_nightly_closes_its_issues_of_a_plugin_followed_again(tmp_path: Path
         "otel": {"status": "updated", "ref": "v1.1.0", "errors": []},
         "bad": {"status": "failed", "ref": "v2", "errors": ["no"]},
         "silent": {"status": "unchanged", "ref": "main", "errors": []},
+        "gone": {"status": "held", "ref": "main", "errors": []},
     }
     issues = "".join(issue_line(*title) for title in titles)
     calls = report(tmp_path, releases, {"silent": "no answer"}, issues)

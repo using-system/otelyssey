@@ -14,7 +14,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from scripts import derive, gitrepo, hooks, smoke, stats, store, validate
+from scripts import derive, gitrepo, hooks, hooks_review, smoke, stats, store, validate
 
 SmokeFn = Callable[[str, str, Path, Path], dict[str, dict] | None]
 PLUGIN_SECONDS = 300  # a whole nightly takes under two minutes
@@ -68,8 +68,14 @@ def fill_hooks(root: Path, record: dict, checkout: Path) -> list[str]:
     return errors
 
 
-def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[str, dict]:
-    """Per record name: status unchanged, updated or failed; the ref looked at; the errors.
+def follow(
+    root: Path,
+    workdir: Path,
+    smoke_fn: SmokeFn | None = None,
+    reviews: dict[str, dict] | None = None,
+) -> dict[str, dict]:
+    """Per record name: status unchanged, updated, held or failed; the ref looked at; the errors;
+    for a held release, `ask`, the hooks-review issue it needs.
 
     A repository with a release tag carrying the plugin is followed by tag: a tag other than
     the record's is a release. Without one, the default branch is followed by manifest
@@ -85,15 +91,24 @@ def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[s
     A release whose schema Codex does not read leaves Codex on the record's previous one,
     until a release it reads.
     Any error on one plugin, or PLUGIN_SECONDS spent on it, is its own failure: the others go on.
+    A release with hooks is held until the review accepts its commit in the plugin's open issue
+    (hooks_review.collect): that commit is then the one followed, the latest the next night.
     A record without the `hooks` field gets it at the release it ends the follow on.
     """
     result: dict[str, dict] = {}
     for name, record in store.load_store(root).items():
         ref = record["ref"]
+        review = (reviews or {}).get(name, {})
+        accepted = review.get("verdict") == "accepted" and review["sha"] != record["sha"]
         try:
             with _at_most(PLUGIN_SECONDS):
-                ref, sha, tagged = gitrepo.release(record["repository"], record["path"])
-                result[name] = _follow_one(root, workdir / name, record, ref, sha, tagged, smoke_fn)
+                if accepted:
+                    ref, sha, tagged = review["ref"], review["sha"], review["ref"] != ref
+                else:
+                    ref, sha, tagged = gitrepo.release(record["repository"], record["path"])
+                result[name] = _follow_one(
+                    root, workdir / name, record, ref, sha, tagged, smoke_fn, accepted
+                )
         except gitrepo.RepositoryError as error:
             result[name] = _failed(ref, [f"repository: unreadable ({error})"])
         except Exception as error:
@@ -125,8 +140,10 @@ def _follow_one(
     sha: str,
     tagged: bool,
     smoke_fn: SmokeFn | None,
+    accepted: bool,
 ) -> dict:
-    """The result of one record (see follow), its repository's release being ref at sha."""
+    """The result of one record (see follow), its repository's release being ref at sha, whose
+    hooks the review accepted or not."""
     unchanged = {"status": "unchanged", "ref": ref, "errors": []}
     if ref == record["ref"] and (tagged or sha == record["sha"]):
         return unchanged
@@ -145,6 +162,12 @@ def _follow_one(
         return unchanged
     if check["errors"]:
         return _failed(ref, check["errors"])
+    repinned = {**record, "ref": ref, "sha": sha, "version": version}
+    if check["hooks"] and not accepted:
+        if errors := store.validate_record(repinned):
+            return _failed(ref, [f"plugin.json: {error}" for error in errors])
+        ask = hooks_review.request(repinned, check["hooks"])
+        return {"status": "held", "ref": ref, "errors": [], "ask": ask}
     if smoke_fn is not None:
         checkout = workdir / "checkout"
         plugin_dir = checkout / record["path"] if record["path"] else checkout
@@ -152,7 +175,6 @@ def _follow_one(
         errors = ["install: not run at this commit"] if hosts is None else _install_errors(hosts)
         if errors:
             return _failed(ref, errors)
-    repinned = {**record, "ref": ref, "sha": sha, "version": version}
     if validate.codex_reads(check["manifest"]):
         repinned.pop("codex", None)
     else:
@@ -182,7 +204,12 @@ def main(argv: list[str] | None = None) -> int:
         "--installs", type=Path, help="what the hosts said: written with --smoke, read without"
     )
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--reviews", type=Path, help="hooks_review.py's; while it is missing, hooks are held"
+    )
     args = parser.parse_args(argv)
+    known = args.reviews and args.reviews.exists()
+    reviews = json.loads(args.reviews.read_text(encoding="utf-8")) if known else {}
     answers = smoke.said(args.installs) if args.installs and not args.smoke else {}
 
     def install(name: str, sha: str, plugin_dir: Path, workdir: Path) -> dict[str, dict]:
@@ -197,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
         return smoke.heard(answers.get(name), sha, manifest)
 
     smoke_fn = install if args.smoke else heard if args.installs else None
-    result = follow(Path(args.root), Path(args.workdir), smoke_fn)
+    result = follow(Path(args.root), Path(args.workdir), smoke_fn, reviews)
     if args.installs and args.smoke:
         args.installs.write_text(json.dumps(answers, ensure_ascii=False), encoding="utf-8")
     if args.json:

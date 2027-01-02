@@ -266,3 +266,10 @@ def test_what_the_hosts_said_gives_the_verdict(tmp_path, capsys):
     assert report.CANDIDATE_MARK not in intake(tmp_path, said("1" * 40, "fail", "x\ud800" * 9000))
     assert capsys.readouterr().out == "format-ok\nneeds-changes\n"
     assert len((tmp_path / "comment.md").read_text()) < 20_000  # a comment holds 65,536
+
+
+def test_the_report_states_the_hooks_the_review_rules_on():
+    found = {"locations": ["hooks/hooks.json", "hooks.json"], "events": []}
+    body, _ = report.render(CANDIDATE, [], {**VALIDATION, "hooks": found}, DERIVED, SMOKE)
+    assert "**Hooks**: declared in `hooks/hooks.json`, `hooks.json`; events: none read\n" in body
+    assert "**Hooks**" not in report.render(CANDIDATE, [], VALIDATION, DERIVED, SMOKE)[0]

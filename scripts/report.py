@@ -44,6 +44,13 @@ def facts(plugin: dict) -> str:
     )
 
 
+def hooks(found: dict) -> str:
+    """Where a plugin's hooks are and when they run: what the review reads first."""
+    declared = ", ".join(f"`{path}`" for path in found["locations"])
+    events = ", ".join(f"`{event}`" for event in found["events"]) or "none read"
+    return f"**Hooks**: declared in {declared}; events: {events}"
+
+
 def render(
     candidate: dict,
     errors: list[str],
@@ -87,6 +94,8 @@ def render(
                 for s in validation["servers_elsewhere"]
             ]
             lines.append(f"**Servers outside `mcp.json`**: {', '.join(named)}")
+        if validation.get("hooks"):
+            lines.append(hooks(validation["hooks"]))
     if validation and validation.get("notes"):
         # a note quotes a directory's name: only characters the review is shown as they are
         notes = [re.sub(r"[&<>`]", "?", one_line(n)) for n in validation["notes"]]

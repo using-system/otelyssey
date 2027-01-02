@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  issues: read # the review's rulings on hooks
 
 jobs:
   # a job that installs on the hosts needs nothing else, and each job gets only what it uses:
@@ -38,11 +39,19 @@ jobs:
           claude --version
           codex --version
           grok --version
+      - &reviews
+        name: The review's rulings on hooks
+        id: reviews
+        # unreadable, every release with hooks is held tonight and no issue of theirs is touched
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.hooks_review --reviews work-hooks.json
       - name: Releases, installed
         id: releases
         timeout-minutes: 35
         run: |
-          python3 -m scripts.releases --workdir work --smoke --installs work-installs.json --json
+          python3 -m scripts.releases --workdir work --smoke --reviews work-hooks.json --installs work-installs.json --json
           printf 'installs=%s\n' "$(cat work-installs.json)" >> "$GITHUB_OUTPUT"
   # reads the releases itself and takes what the hosts said as data: it can hold a release back
   refresh:
@@ -62,10 +71,11 @@ jobs:
         env:
           INSTALLS: ${{ needs.installs.outputs.installs }}
         run: printf '%s' "$INSTALLS" > work-installs.json
+      - *reviews
       - name: Releases
         env:
           GH_TOKEN: ${{ github.token }} # the repository metadata a re-pin reads, the API's rate
-        run: python3 -m scripts.releases --workdir work --installs work-installs.json --json > work-releases.json
+        run: python3 -m scripts.releases --workdir work --reviews work-hooks.json --installs work-installs.json --json > work-releases.json
       - name: Derived fields, read again on request
         if: inputs.resync
         env:
@@ -121,7 +131,7 @@ jobs:
                       rf"release-follow: {re.escape(name)} "
                       r"(at .+ does not validate|repository statistics unreadable)"
                   )
-                  for issue in issues:
+                  for issue in issues if r["status"] != "held" else []:  # held, not followed
                       if issue["login"] != "otelyssey-bot[bot]" or not title.fullmatch(issue["title"]):
                           continue
                       closed = subprocess.run(
@@ -159,11 +169,16 @@ jobs:
               else:
                   print(created.stdout.strip())
           PY
+      - name: Issues for the releases with hooks
+        if: steps.reviews.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: python3 -m scripts.hooks_review --reviews work-hooks.json --releases work-releases.json
       - name: Rebuild and commit
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          rm -rf work work-installs.json work-releases.json work-stats.json
+          rm -rf work work-installs.json work-releases.json work-stats.json work-hooks.json
           python3 -m scripts.build
           git config user.name "otelyssey-bot[bot]"
           git config user.email "otelyssey-bot[bot]@users.noreply.github.com"

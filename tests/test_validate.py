@@ -233,19 +233,8 @@ def test_another_schema_is_refused_naming_the_two(tmp_path: Path, schema):
     assert validate.SCHEMA_URL in errors[0] and validate.SCHEMA_1_1_URL in errors[0]
 
 
-@pytest.mark.parametrize("name", ["hooks.json", "Hooks.json", "hoo\u212as.json"])
-def test_portable_hooks_are_refused(tmp_path: Path, name):
-    # a Mac opens the three as hooks.json; the last one carries a Kelvin sign
-    assert validate.check_hooks(tmp_path) == []
-    (tmp_path / name).symlink_to("nowhere")
-    [error] = validate.check_hooks(tmp_path)
-    assert error.startswith("hooks.json: ")
-    # what the contributor can expect, and when
-    assert "1.1.0" in error and "#190" in error
-
-
 @pytest.mark.parametrize("schema", list(validate.SCHEMA_KEYS))
-def test_validate_reports_the_hooks_whatever_the_schema(tmp_path: Path, monkeypatch, schema):
+def test_hooks_at_the_root_are_shown_whatever_the_schema(tmp_path: Path, monkeypatch, schema):
     def clone_at(repository, sha, checkout):
         checkout.mkdir(parents=True)
         validate.gitrepo._git(["init", "-q"], cwd=checkout)
@@ -254,13 +243,12 @@ def test_validate_reports_the_hooks_whatever_the_schema(tmp_path: Path, monkeypa
     monkeypatch.setattr(validate.gitrepo, "resolve", lambda repository, ref: "a" * 40)
     monkeypatch.setattr(validate.gitrepo, "clone_at", clone_at)
     result = validate.validate("contoso/x", "main", "", "", "", tmp_path)
-    assert [e.split(":")[0] for e in result["errors"]] == ["hooks.json"]
+    assert result["errors"] == [] and result["hooks"]["locations"] == ["hooks.json"]
     # the paths are the commit's, whatever the disk made of them
     both = ["Plugin.json", "plugin.json"]
     monkeypatch.setattr(validate.gitrepo, "list_paths", lambda checkout: both)
     result = validate.validate("contoso/x", "main", "", "", "", tmp_path / "again")
     assert [e.split(":")[0] for e in result["errors"]] == [
-        "hooks.json",
         "'Plugin.json' and 'plugin.json' differ only by case or by the encoding of an accent",
     ]
 
