@@ -30,13 +30,15 @@ def test_empty_expected_version_still_requires_a_version(tmp_path: Path):
     assert errors == ["plugin.json: version missing"]
 
 
-@pytest.mark.parametrize("version", ["1.2.0` in `evil", "1.2 .0"])
-def test_a_version_with_a_backtick_or_whitespace_is_refused(tmp_path: Path, version):
+@pytest.mark.parametrize(
+    "version", ["1.2.0` in `evil", "1.2 .0", "1.2.0<x>", "1.2.0\u200b", "1.2.0\n"]
+)
+def test_a_version_holds_plain_characters_only(tmp_path: Path, version):
     # the version stands in backticks on the line the review rules on: one token, no backtick
     manifest = {"$schema": validate.SCHEMA_URL, "name": "x", "version": version}
     (tmp_path / "plugin.json").write_text(json.dumps(manifest))
     _, errors = validate.check_manifest(tmp_path, "", "")
-    assert any("backtick" in e for e in errors)
+    assert errors == ["plugin.json: version: only letters, digits and . _ @ + -"]
 
 
 def test_name_and_version_must_match_the_submission():

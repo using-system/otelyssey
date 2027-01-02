@@ -10,11 +10,16 @@ from pathlib import Path
 
 CATEGORIES = ("instrumentation", "collector", "backend", "observability")
 NAME_RE = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
-REPO_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+$")
+REPO_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+\Z")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 URL_RE = re.compile(r"^https://[^\s()<>\[\]]+$")  # no whitespace, no markdown link character
+# plain characters only, in a version, a segment of the path, a segment of the ref
+PLAIN = r"[A-Za-z0-9._@+-]+"
+PLAIN_RE = re.compile(rf"^{PLAIN}\Z")
+PLAIN_PATH_RE = re.compile(rf"^{PLAIN}(?:/{PLAIN})*\Z")
+PLAIN_RULE = "only letters, digits and . _ @ + -"
 MCP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 MCP_KEYS = {
     "stdio": {"type", "command", "args", "env", "cwd"},
@@ -124,14 +129,14 @@ def validate_mcp(mcp: object) -> list[str]:
 
 
 def _pin_errors(pin: dict, prefix: str = "") -> list[str]:
-    """ref, sha and version stand in code spans on the pages: no backtick can close one."""
+    """ref, sha and version stand in code spans on the pages: plain characters."""
     errors: list[str] = []
-    if not _is_text(pin["ref"]) or "`" in pin["ref"]:
-        errors.append(f"{prefix}ref: empty or carries a backtick")
+    if not isinstance(pin["ref"], str) or not PLAIN_PATH_RE.match(pin["ref"]):
+        errors.append(f"{prefix}ref: {PLAIN_RULE}, between slashes")
     if not isinstance(pin["sha"], str) or not SHA_RE.match(pin["sha"]):
         errors.append(f"{prefix}sha: not a 40-hex commit")
-    if not _is_text(pin["version"]) or "`" in pin["version"]:
-        errors.append(f"{prefix}version: empty or carries a backtick")
+    if not isinstance(pin["version"], str) or not PLAIN_RE.match(pin["version"]):
+        errors.append(f"{prefix}version: {PLAIN_RULE}")
     return errors
 
 
@@ -160,8 +165,8 @@ def validate_record(record: dict) -> list[str]:
     if not isinstance(record["repository"], str) or not REPO_RE.match(record["repository"]):
         errors.append("repository: not owner/repo")
     path = record["path"]
-    if not isinstance(path, str) or path.startswith("/") or ".." in path or "`" in path:
-        errors.append("path: not a relative directory inside the repository, or carries a backtick")
+    if not isinstance(path, str) or ".." in path or (path and not PLAIN_PATH_RE.match(path)):
+        errors.append(f"path: a relative directory inside the repository, {PLAIN_RULE}")
     errors += _pin_errors(record)
     codex = record.get("codex")
     if codex is not None:
@@ -207,12 +212,10 @@ def validate_record(record: dict) -> list[str]:
                 errors.append(f"stats.{key}: not a count")
         if not isinstance(stats["refreshed_at"], str) or not STAMP_RE.match(stats["refreshed_at"]):
             errors.append("stats.refreshed_at: not an RFC3339 UTC stamp")
-    texts = [(f, record[f]) for f in ("name", "description", "path", "ref", "version", "license")]
+    texts = [(f, record[f]) for f in ("name", "description", "license")]
     texts.append(("homepage", record["homepage"]))
     if isinstance(keywords, list):
         texts.append(("keywords", "".join(k for k in keywords if isinstance(k, str))))
-    if isinstance(codex, dict):
-        texts += [(f"codex.{k}", codex.get(k)) for k in ("ref", "version")]
     if isinstance(author, dict):
         texts += [(f"author.{k}", v) for k, v in author.items() if k in ("name", "email", "url")]
     for field, value in texts:

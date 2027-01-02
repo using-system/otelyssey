@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -23,10 +22,9 @@ EMPTY = "_No response_"
 HOSTS = ("github.com", "www.github.com", "raw.githubusercontent.com")
 BAD_URL = (
     "plugin.json URL: the URL of plugin.json on GitHub, as GitHub shows it "
-    "(https://github.com/owner/repo/blob/main/plugin.json), on a branch or tag without a slash"
+    "(https://github.com/owner/repo/blob/main/plugin.json), on a branch or tag without a slash, "
+    f"in a directory whose path has {store.PLAIN_RULE}"
 )
-# no control character, no backtick: the path stands in backticks on the line the review rules on
-SEGMENT_RE = re.compile(r"^[^\x00-\x1f\x7f`/]+$")
 
 
 def parse_form(body: str) -> dict[str, str]:
@@ -73,7 +71,7 @@ def parse_url(url: str) -> tuple[str, str]:
     repository = repository[:-4] if repository.endswith(".git") else repository
     path_segments = rest[ref_length:-1]
     if not store.REPO_RE.match(repository) or any(
-        s in (".", "..") or not SEGMENT_RE.match(s) for s in path_segments
+        s in (".", "..") or not store.PLAIN_RE.match(s) for s in path_segments
     ):
         raise ValueError(BAD_URL)
     return repository, "/".join(path_segments)
