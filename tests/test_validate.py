@@ -223,3 +223,26 @@ def test_validate_reports_the_hooks_whatever_the_schema(tmp_path: Path, monkeypa
 def test_the_assets_directory_is_an_entry_of_the_format(tmp_path: Path):
     (plugin_1_1(tmp_path) / "assets").mkdir()
     assert validate.check_layout(tmp_path) == []
+
+
+def test_case_collisions_refuse_files_and_dirs_differing_only_by_case():
+    assert validate.check_case_collisions(["hooks/run.sh", "skills/a/SKILL.md"]) == []
+    errors = validate.check_case_collisions(["hooks/Run.sh", "hooks/run.sh"])
+    assert len(errors) == 1
+    assert "hooks/Run.sh" in errors[0] and "hooks/run.sh" in errors[0]
+    errors = validate.check_case_collisions(["skills/a/SKILL.md", "Skills/b/SKILL.md"])
+    assert len(errors) == 1
+    assert "Skills" in errors[0] and "skills" in errors[0]
+
+
+def test_case_collisions_check_plugin_directory_in_repository():
+    paths = [
+        "plugins/my-plugin/plugin.json",
+        "plugins/My-Plugin/README.md",
+        "other/File.txt",
+        "other/file.txt",
+    ]
+    errors = validate.check_case_collisions(paths, prefix="plugins/my-plugin")
+    assert len(errors) == 1
+    assert "plugins/My-Plugin" in errors[0] and "plugins/my-plugin" in errors[0]
+

@@ -155,6 +155,83 @@ def check_layout(plugin_dir: Path) -> list[str]:
     return notes
 
 
+def check_case_collisions(paths: list[str], prefix: str = "") -> list[str]:
+    """Refuse two paths that differ only by case (e.g. `hooks/Run.sh` and `hooks/run.sh`,
+    or `skills/` and `Skills/`): some systems open both as one file.
+
+    When `prefix` is given (the plugin's own directory in its repository), also check the
+    prefix's own path segments for case collisions against `paths`.
+    """
+    errors: list[str] = []
+    # Map parent_casefold -> {child_casefold -> set of actual child names}
+    children_by_parent: dict[str, dict[str, set[str]]] = {}
+
+    def record(rel_path: str) -> None:
+        parts = [p for p in rel_path.strip("/").split("/") if p]
+        for i, part in enumerate(parts):
+            parent = "/".join(parts[:i]).casefold()
+            bucket = children_by_parent.setdefault(parent, {})
+            bucket.setdefault(part.casefold(), set()).add(part)
+
+    for p in paths:
+        record(p)
+
+    # Check the plugin directory's own segments if requested
+    prefix_parts = [p for p in prefix.strip("/").split("/") if p]
+    if prefix_parts:
+        for i, part in enumerate(prefix_parts):
+            parent = "/".join(prefix_parts[:i]).casefold()
+            names = children_by_parent.get(parent, {}).get(part.casefold(), set())
+            if len(names) > 1:
+                ordered = sorted(names)
+                base = "/".join(prefix_parts[:i])
+                left = f"{base}/{ordered[0]}" if base else ordered[0]
+                right = f"{base}/{ordered[1]}" if base else ordered[1]
+                msg = f"case: {left!r} and {right!r} differ only by case"
+                if msg not in errors:
+                    errors.append(msg)
+        # Also check entries inside the plugin directory
+        target = "/".join(prefix_parts).casefold()
+        for parent, bucket in sorted(children_by_parent.items()):
+            if parent == target or parent.startswith(target + "/"):
+                for names in bucket.values():
+                    if len(names) > 1:
+                        ordered = sorted(names)
+                        left = f"{parent}/{ordered[0]}" if parent else ordered[0]
+                        right = f"{parent}/{ordered[1]}" if parent else ordered[1]
+                        msg = f"case: {left!r} and {right!r} differ only by case"
+                        if msg not in errors:
+                            errors.append(msg)
+    else:
+        for parent, bucket in sorted(children_by_parent.items()):
+            for names in bucket.values():
+                if len(names) > 1:
+                    ordered = sorted(names)
+                    left = f"{parent}/{ordered[0]}" if parent else ordered[0]
+                    right = f"{parent}/{ordered[1]}" if parent else ordered[1]
+                    msg = f"case: {left!r} and {right!r} differ only by case"
+                    if msg not in errors:
+                        errors.append(msg)
+    return errors
+
+
+def _repo_paths(checkout: Path) -> list[str]:
+    """All tracked paths in a checkout (via git ls-tree so case-insensitive filesystems
+    still see both entries), falling back to walking the directory when not a git repo."""
+    if (checkout / ".git").exists():
+        try:
+            out = gitrepo._git(["ls-tree", "-r", "-z", "--name-only", "HEAD"], cwd=checkout)
+            return [p for p in out.split("\0") if p]
+        except gitrepo.RepositoryError:
+            pass
+    paths: list[str] = []
+    for entry in checkout.rglob("*"):
+        if ".git" in entry.parts:
+            continue
+        paths.append(entry.relative_to(checkout).as_posix())
+    return paths
+
+
 def check_hooks(plugin_dir: Path) -> list[str]:
     """A hooks.json at the plugin's root, which 1.1.0 makes a component: commands a client runs
     on its own during a session. Nothing in the intake, the review or the pages shows them yet
@@ -238,7 +315,12 @@ def validate(
     result["manifest"] = manifest
     result["skills"] = skills
     result["mcp"] = mcp
-    result["errors"] = errors + mcp_errors + check_hooks(plugin_dir)
+    result["errors"] = (
+        errors
+        + mcp_errors
+        + check_hooks(plugin_dir)
+        + check_case_collisions(_repo_paths(checkout), path)
+    )
     result["notes"] = check_layout(plugin_dir)
     return result
 
