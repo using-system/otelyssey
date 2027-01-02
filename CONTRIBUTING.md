@@ -68,7 +68,7 @@ comments under your name. In short:
 - **Run what CI runs** before opening the pull request:
 
   ```bash
-  uvx ruff@0.16.4 check scripts tests && uvx ruff@0.16.4 format --check scripts tests
+  uvx ruff@0.17.8 check scripts tests && uvx ruff@0.17.8 format --check scripts tests
   uv run --no-project --with pytest pytest -q
   python3 -m scripts.store --check
   python3 -m scripts.build --check
