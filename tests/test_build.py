@@ -530,3 +530,30 @@ def test_claude_code_gets_the_subdirectory_and_the_root_catalog_keeps_the_url(tm
     assert {**claude, "source": None} == {**shared, "source": None}
     at_the_root = {**records()["oddyssey"], "path": ""}
     assert build.claude_source_of(at_the_root) == build.source_of(at_the_root)
+
+
+def test_claude_code_gets_the_servers_with_its_own_variables():
+    remote = {"type": "streamable-http", "url": "https://example.com/mcp"}
+    local = {
+        "type": "stdio",
+        "command": "./bin/server",
+        "args": ["--data", "${PLUGIN_DATA}/db", "${API_URL}"],
+        "env": {"ROOT": "${PLUGIN_ROOT}"},
+    }
+    record = {**records()["oddyssey"], "mcp": {"remote": remote, "local": local}}
+    servers = {
+        "remote": remote,
+        "local": {
+            "type": "stdio",
+            "command": "${CLAUDE_PLUGIN_ROOT}/bin/server",
+            "args": ["--data", "${CLAUDE_PLUGIN_DATA}/db", "${API_URL}"],
+            "env": {"ROOT": "${CLAUDE_PLUGIN_ROOT}"},
+        },
+    }
+    assert build.claude_mcp(record) == servers
+    [entry] = build.claude_marketplace_json({"oddyssey": record})["plugins"]
+    assert entry["mcpServers"] == servers
+    [shared] = build.marketplace_json({"oddyssey": record})["plugins"]
+    assert "mcpServers" not in shared
+    [bare] = build.claude_marketplace_json({"oddyssey": {**record, "mcp": {}}})["plugins"]
+    assert "mcpServers" not in bare

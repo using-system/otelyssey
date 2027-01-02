@@ -87,7 +87,8 @@ workflows only. A human edits the store for one reason: withdrawing a
 plugin, by deleting its record in a PR. `marketplace.json`,
 `.claude-plugin/marketplace.json` (the same entries: Copilot CLI, VS Code
 and APM look at the root first, Claude Code in `.claude-plugin/`, with a
-`git-subdir` source for a plugin in a subdirectory),
+`git-subdir` source for a plugin in a subdirectory and each plugin's MCP
+servers),
 `.agents/plugins/marketplace.json` (Codex's catalog, git-backed
 sources, each at the last release Codex reads),
 `.grok-plugin/marketplace.json` (the same shape at the current releases,
