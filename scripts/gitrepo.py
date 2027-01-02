@@ -165,18 +165,15 @@ def _check_size(checkout: Path) -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
     ) as git:
-        try:
-            for line in git.stdout:
-                entries += 1
-                blob = line.split(b"\t", 1)[0].split()[-1]  # "-" for a directory
-                size += int(blob) if blob.isdigit() else 0
-                if entries > MAX_ENTRIES or size > MAX_BYTES:
-                    raise RepositoryError(
-                        f"larger than {MAX_BYTES >> 30} GB or {MAX_ENTRIES:,} files and directories"
-                    )
-        except BaseException:
-            git.kill()
-            raise
+        for line in git.stdout:
+            entries += 1
+            blob = line.split(b"\t", 1)[0].split()[-1]  # "-" for a directory
+            size += int(blob) if blob.isdigit() else 0
+            if entries > MAX_ENTRIES or size > MAX_BYTES:
+                # leaving the block closes the pipe, which ends git
+                raise RepositoryError(
+                    f"larger than {MAX_BYTES >> 30} GB or {MAX_ENTRIES:,} files and directories"
+                )
     if git.returncode:
         raise RepositoryError("the commit's files cannot be listed")
 

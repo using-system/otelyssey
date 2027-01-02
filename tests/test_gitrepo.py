@@ -172,6 +172,12 @@ def test_a_repository_over_a_limit_is_not_checked_out(
     assert [p.name for p in (tmp_path / "x").iterdir()] == [".git"]
 
 
+def test_a_commit_that_cannot_be_listed_is_a_repository_error(repository, tmp_path: Path):
+    # nothing was fetched: there is no FETCH_HEAD
+    with pytest.raises(gitrepo.RepositoryError, match="cannot be listed"):
+        gitrepo._check_size(tmp_path / "source")
+
+
 def test_git_leaves_the_lfs_files_as_pointers():
     alias = "alias.skip=!echo $GIT_LFS_SKIP_SMUDGE"
     assert gitrepo._git(["-c", alias, "skip"]).strip() == "1"

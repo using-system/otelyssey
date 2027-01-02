@@ -218,6 +218,24 @@ def test_untagged_broken_head_with_a_version_bump_is_a_failure(tmp_path: Path, m
     )
 
 
+def test_untagged_head_that_cannot_be_checked_out_is_a_failure(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    branch_record(root)
+    untagged(monkeypatch, "4" * 40)
+    refused = {
+        "sha": "4" * 40,
+        "manifest": {},
+        "skills": False,
+        "mcp": {},
+        "errors": ["repository: larger than 1 GB"],
+        "notes": [],
+    }
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(refused, at="4" * 40))
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert (result["status"], result["ref"]) == ("failed", "main")
+    assert result["errors"] == ["repository: larger than 1 GB"]
+
+
 def test_untagged_updated_when_the_manifest_version_changed(tmp_path: Path, monkeypatch):
     root = store_with(tmp_path)
     branch_record(root)
@@ -498,6 +516,17 @@ def test_an_error_on_one_plugin_is_its_own_failure(tmp_path: Path, monkeypatch, 
 
     result = two_plugins(tmp_path, monkeypatch, first)
     assert result["first"]["errors"][0].startswith(f"follow: {type(error).__name__}")
+
+
+def test_a_directory_that_cannot_be_read_is_its_plugins_failure(tmp_path: Path, monkeypatch):
+    closed, plugin_dir = tmp_path / "closed", tmp_path / "plugin"
+    closed.mkdir(mode=0)
+    plugin_dir.mkdir()
+    (plugin_dir / "skills").symlink_to(closed)
+    result = two_plugins(
+        tmp_path, monkeypatch, lambda: releases.validate.check_components(plugin_dir)
+    )
+    assert result["first"]["errors"][0].startswith("follow: PermissionError")
 
 
 def test_an_error_before_the_release_is_known_names_the_records_ref(tmp_path: Path, monkeypatch):

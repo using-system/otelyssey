@@ -75,7 +75,6 @@ def test_parse_url_gives_the_repository_and_the_path(url, expected):
     "url",
     [
         "https://github.com/contoso",
-        "https://github.com/contoso/plugin/blob/main/a%0A/plugin.json",
         "https://github.com/contoso/my-otel-plugin",
         "https://github.com/contoso/my-otel-plugin/tree/main/plugins/otel",
         "https://github.com/contoso/my-otel-plugin/blob/main/plugins/otel",

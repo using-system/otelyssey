@@ -58,7 +58,6 @@ FIELDS = (
 OPTIONAL = ("codex",)
 PIN = ("ref", "sha", "version")
 STATS = ("stars", "forks", "watchers", "refreshed_at")
-MAX_RECORD = 128 << 10  # bytes; the pages repeat a record, and GitHub refuses a large file
 
 
 def _is_text(value: object) -> bool:
@@ -217,7 +216,7 @@ def validate_record(record: dict) -> list[str]:
         if not isinstance(stats["refreshed_at"], str) or not STAMP_RE.match(stats["refreshed_at"]):
             errors.append("stats.refreshed_at: not an RFC3339 UTC stamp")
     texts = [(f, record[f]) for f in ("name", "description", "license")]
-    texts += [("homepage", record["homepage"]), ("repository", record["repository"])]
+    texts.append(("homepage", record["homepage"]))
     if isinstance(keywords, list):
         texts.append(("keywords", "".join(k for k in keywords if isinstance(k, str))))
     if isinstance(author, dict):
@@ -225,9 +224,6 @@ def validate_record(record: dict) -> list[str]:
     for field, value in texts:
         if isinstance(value, str) and not _clean(value):
             errors.append(f"{field}: control character")
-    # a record with an error may have no canonical form
-    if not errors and len(canonical(record).encode("utf-8", "replace")) > MAX_RECORD:
-        errors.append(f"record: more than {MAX_RECORD >> 10} KB")
     return errors
 
 

@@ -104,6 +104,9 @@ def _follow_one(
         return unchanged
     name = record["name"]
     check = validate.validate(record["repository"], sha, record["path"], name, "", workdir)
+    if any(error.startswith("repository:") for error in check["errors"]):
+        # not checked out, too large among others: nothing is known of its version
+        return _failed(ref, check["errors"])
     version = check["manifest"].get("version")
     if not tagged and version is None and record["ref"] != ref:
         # the record was on a tag, and the plugin is at neither the latest tag nor the head
