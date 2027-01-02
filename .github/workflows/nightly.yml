@@ -14,10 +14,64 @@ permissions:
   contents: read
 
 jobs:
-  refresh:
+  # a job that installs on the hosts needs nothing else, and each job gets only what it uses:
+  # here a read-only token, no secret, no cache
+  installs:
     runs-on: ubuntu-26.04
-    timeout-minutes: 45 # a run takes one or two; the app's token, which pushes, lives an hour
+    timeout-minutes: 45 # a run takes one or two
+    cache-mode: none
+    outputs:
+      installs: ${{ steps.releases.outputs.installs }}
     steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # no token on disk: the plugins are cloned in both jobs; the push authenticates through
+        # gh at the end, once the plugin checkouts are gone
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Install the hosts
+        timeout-minutes: 5 # over it the job fails; over its own limit it would be cancelled
+        run: |
+          npm install -g @github/copilot@1.0.129 @anthropic-ai/claude-code@2.1.352 @openai/codex@0.180.0 @xai-official/grok@1.0.122
+          copilot --version
+          claude --version
+          codex --version
+          grok --version
+      - name: Releases, installed
+        id: releases
+        timeout-minutes: 35
+        run: |
+          python3 -m scripts.releases --workdir work --smoke --installs work-installs.json --json
+          printf 'installs=%s\n' "$(cat work-installs.json)" >> "$GITHUB_OUTPUT"
+  # reads the releases itself and takes what the hosts said as data: it can hold a release back
+  refresh:
+    needs: installs
+    if: ${{ !cancelled() }} # also after a job over its limit; not after a run someone cancels
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45 # a run takes one or two
+    steps:
+      - *checkout
+      - name: Statistics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.stats --failures work-stats.json
+      - name: What the hosts said
+        # an output too long for the environment fails this step alone: no install was run
+        continue-on-error: true
+        env:
+          INSTALLS: ${{ needs.installs.outputs.installs }}
+        run: printf '%s' "$INSTALLS" > work-installs.json
+      - name: Releases
+        env:
+          GH_TOKEN: ${{ github.token }} # the repository metadata a re-pin reads, the API's rate
+        run: python3 -m scripts.releases --workdir work --installs work-installs.json --json > work-releases.json
+      - name: Derived fields, read again on request
+        if: inputs.resync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # a record it leaves as it was is named on the run, and holds no other back
+        run: python3 -m scripts.resync --workdir work/_resync || echo "::warning::some records were not fully read again, see above"
       - name: App token
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
@@ -26,35 +80,6 @@ jobs:
           private-key: ${{ secrets.OTELYSSEY_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-issues: write
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        # no token on disk: the plugins are cloned and installed in this job; the push
-        # authenticates through gh at the end, once the plugin checkouts are gone
-        with:
-          ref: main
-          persist-credentials: false
-      - name: Statistics
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: python3 -m scripts.stats --failures work-stats.json
-      - name: Install the hosts
-        run: |
-          npm install -g @github/copilot@1.0.129 @anthropic-ai/claude-code@2.1.352 @openai/codex@0.180.0 @xai-official/grok@1.0.122
-          copilot --version
-          claude --version
-          codex --version
-          grok --version
-      - name: Releases
-        # the token is for the repository metadata a re-pin reads (the API's rate); the
-        # smoke hands the hosts an explicit environment, the token is not in it
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: python3 -m scripts.releases --workdir work --smoke --json > work-releases.json
-      - name: Derived fields, read again on request
-        if: inputs.resync
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        # a record it leaves as it was is named on the run, and holds no other back
-        run: python3 -m scripts.resync --workdir work/_resync || echo "::warning::some records were not fully read again, see above"
       - name: Issues for the releases that failed
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -138,7 +163,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          rm -rf work work-releases.json work-stats.json
+          rm -rf work work-installs.json work-releases.json work-stats.json
           python3 -m scripts.build
           git config user.name "otelyssey-bot[bot]"
           git config user.email "otelyssey-bot[bot]@users.noreply.github.com"

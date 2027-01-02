@@ -138,3 +138,10 @@ def test_main_exits_1_when_something_was_kept_or_skipped(tmp_path: Path, monkeyp
     assert resync.main(["--root", str(root), "--workdir", str(tmp_path / "w2")]) == 1
     out = capsys.readouterr()
     assert out.out == "nothing to rewrite\n" and out.err == "skipped: my-otel-plugin (gone)\n"
+
+
+def test_a_reason_is_plain_text_on_one_line_of_the_log(tmp_path: Path, monkeypatch, capsys):
+    skipped = {"otel": "keys a\n::group::b ##[group]c"}
+    monkeypatch.setattr(resync, "resync_store", lambda *a: ([], {}, skipped))
+    assert resync.main(["--workdir", str(tmp_path)]) == 1
+    assert capsys.readouterr().err == "skipped: otel (keys a ::group::b # [group]c)\n"

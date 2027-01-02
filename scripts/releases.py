@@ -16,7 +16,7 @@ from pathlib import Path
 
 from scripts import derive, gitrepo, hooks, smoke, stats, store, validate
 
-SmokeFn = Callable[[str, Path, Path], dict[str, dict]]
+SmokeFn = Callable[[str, str, Path, Path], dict[str, dict] | None]
 PLUGIN_SECONDS = 300  # a whole nightly takes under two minutes
 
 
@@ -41,7 +41,8 @@ def _failed(ref: str, errors: list[str]) -> dict:
     """The errors quote the plugin: kept to a few printable lines, which the nightly can hand
     to the command that opens the issue."""
     lines = ["".join(c if c.isprintable() else " " for c in e[:500]) for e in errors[:20]]
-    return {"status": "failed", "ref": ref, "errors": lines}
+    # a log reads `##[` as a command, wherever it stands in the line
+    return {"status": "failed", "ref": ref, "errors": [e.replace("##[", "# [") for e in lines]}
 
 
 def _install_errors(result: dict[str, dict]) -> list[str]:
@@ -76,7 +77,8 @@ def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[s
     the record keeps its commit. A record on a tag whose plugin is at neither the latest tag
     nor the head is a failure: the plugin vanished.
     With smoke_fn, a release that validates is also installed on the hosts (the intake's
-    smoke replayed on the checkout) and is re-pinned only when every host passes.
+    smoke replayed on the checkout, or what it gave in another job, None when it was not run
+    at this commit) and is re-pinned only when every host passes.
     A re-pin reads the derived fields again from the new manifest, the repository's
     metadata filling the gaps as the intake does; a field neither gives keeps its value, and
     the record's values stand in for the repository's when its API cannot be read.
@@ -146,7 +148,8 @@ def _follow_one(
     if smoke_fn is not None:
         checkout = workdir / "checkout"
         plugin_dir = checkout / record["path"] if record["path"] else checkout
-        errors = _install_errors(smoke_fn(name, plugin_dir, workdir / "smoke"))
+        hosts = smoke_fn(name, sha, plugin_dir, workdir / "smoke")
+        errors = ["install: not run at this commit"] if hosts is None else _install_errors(hosts)
         if errors:
             return _failed(ref, errors)
     repinned = {**record, "ref": ref, "sha": sha, "version": version}
@@ -175,9 +178,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default=".")
     parser.add_argument("--workdir", required=True)
     parser.add_argument("--smoke", action="store_true", help="also install a release on the hosts")
+    parser.add_argument(
+        "--installs", type=Path, help="what the hosts said: written with --smoke, read without"
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
-    result = follow(Path(args.root), Path(args.workdir), smoke.smoke if args.smoke else None)
+    answers = smoke.said(args.installs) if args.installs and not args.smoke else {}
+
+    def install(name: str, sha: str, plugin_dir: Path, workdir: Path) -> dict[str, dict]:
+        hosts = smoke.smoke(name, plugin_dir, workdir)
+        # a job's output is small: the end of each text, whose last line is the one reported
+        said = {host: {**r, "output": r["output"].strip()[-500:]} for host, r in hosts.items()}
+        answers[name] = {"sha": sha, "hosts": said}
+        return hosts
+
+    def heard(name: str, sha: str, plugin_dir: Path, workdir: Path) -> dict[str, dict] | None:
+        manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
+        return smoke.heard(answers.get(name), sha, manifest)
+
+    smoke_fn = install if args.smoke else heard if args.installs else None
+    result = follow(Path(args.root), Path(args.workdir), smoke_fn)
+    if args.installs and args.smoke:
+        args.installs.write_text(json.dumps(answers, ensure_ascii=False), encoding="utf-8")
     if args.json:
         print(json.dumps(result, indent=2))
     else:

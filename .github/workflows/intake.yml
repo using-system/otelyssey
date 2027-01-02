@@ -12,29 +12,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gates:
+  # a job that installs on the hosts needs nothing else, and each job gets only what it uses:
+  # here a read-only token, no secret, no cache
+  installs:
     if: contains(github.event.issue.labels.*.name, 'submission')
     runs-on: ubuntu-26.04
-    timeout-minutes: 30 # a run takes one or two; four slow hosts alone, twenty
+    timeout-minutes: 45 # over the sum of its steps' limits: a step fails, the job is never cancelled
+    cache-mode: none
+    outputs:
+      smoke: ${{ steps.smoke.outputs.smoke }}
     steps:
-      - name: App token
-        id: app-token
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        with:
-          client-id: ${{ vars.OTELYSSEY_APP_CLIENT_ID }}
-          private-key: ${{ secrets.OTELYSSEY_APP_PRIVATE_KEY }}
-          permission-issues: write
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install the hosts
+        timeout-minutes: 5 # over it the job fails; over its own limit it would be cancelled
         run: |
           npm install -g @github/copilot@1.0.129 @anthropic-ai/claude-code@2.1.352 @openai/codex@0.180.0 @xai-official/grok@1.0.122
           copilot --version
           claude --version
           codex --version
           grok --version
-      - name: Parse the form
+      - &parse
+        name: Parse the form
         env:
           BODY: ${{ github.event.issue.body }}
           ISSUE: ${{ github.event.issue.number }}
@@ -42,7 +43,8 @@ jobs:
           mkdir -p work
           printf '%s' "$BODY" > work/body.md
           python3 -m scripts.intake --body-file work/body.md --issue "$ISSUE" --json > work/candidate.json || true
-      - name: Validate at the commit
+      - &validate
+        name: Validate at the commit
         run: |
           python3 - <<'PY'
           import json, subprocess, sys
@@ -61,11 +63,44 @@ jobs:
           )
           open("work/validation.json", "w").write(out.stdout)
           PY
+      - name: Install on the hosts
+        id: smoke
+        timeout-minutes: 20 # four slow hosts
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          try:
+              v = json.load(open("work/validation.json"))
+          except (OSError, ValueError):
+              sys.exit(0)
+          if v["errors"]:
+              sys.exit(0)
+          path = json.load(open("work/candidate.json"))["candidate"]["path"]
+          plugin_dir = os.path.join("work/validate/checkout", path)
+          out = subprocess.run(
+              [sys.executable, "-m", "scripts.smoke", "--name", v["manifest"]["name"],
+               "--plugin-dir", plugin_dir, "--workdir", "work/smoke", "--json"],
+              stdout=subprocess.PIPE, text=True,
+          )
+          said = {"sha": v["sha"], "hosts": json.loads(out.stdout)}
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"smoke={json.dumps(said, ensure_ascii=False)}\n")
+          PY
+  # reads the plugin itself, takes what the hosts said as data, and always answers the issue
+  gates:
+    needs: installs
+    if: ${{ !cancelled() && contains(github.event.issue.labels.*.name, 'submission') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30 # a run takes one
+    steps:
+      - *checkout
+      - *parse
+      - *validate
       - name: Derive the record
-        # the manifest first, the repository's metadata next (public read, the app's token
+        # the manifest first, the repository's metadata next (public read, the token
         # for the rate); an unreadable API leaves no file, which the report says
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
           import json, os, subprocess, sys
@@ -85,28 +120,12 @@ jobs:
           if out.returncode != 0 and out.stderr:
               print(out.stderr)
           PY
-      - name: Install on the hosts
-        run: |
-          python3 - <<'PY'
-          import json, os, subprocess, sys
-          if not os.path.exists("work/derived.json"):
-              sys.exit(0)
-          try:
-              d = json.load(open("work/derived.json"))
-          except ValueError:
-              sys.exit(0)
-          if d["errors"]:
-              sys.exit(0)
-          r = d["record"]
-          checkout = "work/validate/checkout"
-          plugin_dir = os.path.join(checkout, r["path"]) if r["path"] else checkout
-          out = subprocess.run(
-              [sys.executable, "-m", "scripts.smoke", "--name", r["name"], "--plugin-dir", plugin_dir,
-               "--workdir", "work/smoke", "--json"],
-              capture_output=True, text=True,
-          )
-          open("work/smoke.json", "w").write(out.stdout)
-          PY
+      - name: What the hosts said
+        # an output too long for the environment fails this step alone: the install is not run
+        continue-on-error: true
+        env:
+          SMOKE: ${{ needs.installs.outputs.smoke }}
+        run: printf '%s' "$SMOKE" > work/smoke.json
       - name: Report
         id: report
         run: |
@@ -114,6 +133,13 @@ jobs:
             --validation work/validation.json --derived work/derived.json \
             --smoke work/smoke.json --out work/comment.md)
           echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+      - name: App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.OTELYSSEY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.OTELYSSEY_APP_PRIVATE_KEY }}
+          permission-issues: write
       - name: Comment and label
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}

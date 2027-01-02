@@ -235,8 +235,12 @@ The pipeline chains workflows through events (a label, a pull request)
 that GitHub never emits for the repository's own `GITHUB_TOKEN`. A
 GitHub App installed on this repository (Contents, Issues and Pull
 requests read and write, Checks read, Metadata read) mints a short-lived
-installation token in the first step of `intake.yml`, `admission.yml` and
-`nightly.yml` and signs the agentic workflows' safe outputs. Its client
+installation token for `intake.yml`, `admission.yml` and `nightly.yml`
+and signs the agentic workflows' safe outputs. `admission.yml` mints it
+first; the two others only in the job that writes, once the plugin's own
+checks are done. Their job `installs` runs the hosts with a read-only
+token, no secret and no cache: what it says reaches the other job as
+data, which can hold a release back and never changes a record. Its client
 id is the repository variable `OTELYSSEY_APP_CLIENT_ID`; its private
 key is the secret `OTELYSSEY_APP_PRIVATE_KEY`, the only secret, and no
 value of it is ever written down. The `main` ruleset requires a pull

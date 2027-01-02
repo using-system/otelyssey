@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
 
-from scripts import report, store
+import pytest
+
+from scripts import report, smoke, store
 
 CANDIDATE = {
     "repository": "contoso/my-otel-plugin",
@@ -221,3 +223,46 @@ def test_the_servers_outside_mcp_json_stand_in_backticks_for_the_review():
     assert verdict == "format-ok"
     stated = "`a` in `.mcp.json`, `b` in `.claude-plugin/plugin.json`"
     assert f"{line}: {stated}, `skills/c/agents/openai.yaml`" in body.splitlines()
+
+
+def intake(tmp_path: Path, said: str | None) -> str:
+    """The comment of a plugin that validates, and what its installs' job said, if it did."""
+    files = {
+        "candidate": json.dumps({"candidate": CANDIDATE, "errors": []}),
+        "validation": json.dumps(VALIDATION),
+        "derived": json.dumps(DERIVED),
+        "smoke": said,
+    }
+    args = ["--out", str(tmp_path / "comment.md")]
+    for name, text in files.items():
+        args += [f"--{name}", str(tmp_path / name)]
+        if text is not None:
+            (tmp_path / name).write_text(text)
+    assert report.main(args) == 0
+    return (tmp_path / "comment.md").read_text()
+
+
+def said(sha: str, status: str = "pass", output: str = "ok") -> str:
+    hosts = {host: {"status": status, "output": output} for host in smoke.HOSTS}
+    return json.dumps({"sha": sha, "hosts": hosts})
+
+
+@pytest.mark.parametrize("answer", [None, "", "{", "[" * 100_000, said("2" * 40), said("1", "ok")])
+def test_without_an_answer_of_the_hosts_the_comment_says_not_run(tmp_path, capsys, answer):
+    body = intake(tmp_path, answer)
+    assert capsys.readouterr().out == "infra-error\n"
+    assert "**Install**: not run\n" in body
+
+
+def test_an_output_stays_in_its_block():
+    smoke = {**SMOKE, "claude": {"status": "fail", "output": "no\n```\n**Form**: `x`"}}
+    body, _ = report.render(CANDIDATE, [], VALIDATION, DERIVED, smoke)
+    assert "\n```text\nno\n'''\n**Form**: 'x'\n```\n" in body
+    assert body.count("```") == 2
+
+
+def test_what_the_hosts_said_gives_the_verdict(tmp_path, capsys):
+    assert "**Install on grok**: pass\n" in intake(tmp_path, said("1" * 40))
+    assert report.CANDIDATE_MARK not in intake(tmp_path, said("1" * 40, "fail", "x\ud800" * 9000))
+    assert capsys.readouterr().out == "format-ok\nneeds-changes\n"
+    assert len((tmp_path / "comment.md").read_text()) < 20_000  # a comment holds 65,536
