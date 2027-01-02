@@ -1,0 +1,139 @@
+{
+  "plugin": "otel",
+  "tasks": [
+    {
+      "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
+      "prompt": "We run three replicas of the contrib OpenTelemetry Collector as a gateway on Kubernetes, behind one ClusterIP service. Applications send OTLP to that service. Each replica runs the tail_sampling processor: keep every trace with an error, every trace slower than 2 seconds, and 5 % of the rest. Many sampled traces arrive in the backend with spans missing. Explain the cause and give the corrected Collector configuration and the Kubernetes service it needs.",
+      "files": [
+        "skills/otel-collector-and-pipelines/SKILL.md",
+        "skills/otel-collector-and-pipelines/references/collector-production-blueprints.md",
+        "skills/otel-collector-and-pipelines/references/operator-autoinstrumentation-logs-sampling-and-ebpf.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "States the cause: the spans of one trace reach different replicas, and a tail sampling decision needs all of them on the same instance"
+        },
+        {
+          "points": 2,
+          "criterion": "Adds a first tier that uses the load-balancing exporter (loadbalancing or load_balancing) with trace ID routing, explicit or stated as the default for traces, in front of the tier that samples"
+        },
+        {
+          "points": 2,
+          "criterion": "The resolver can see each sampling pod: the dns resolver on a headless service (clusterIP: None), or the k8s resolver with its service; the service manifest or its clusterIP: None is given"
+        },
+        {
+          "points": 2,
+          "criterion": "The tail_sampling policies are right: status_code with ERROR, latency with threshold_ms 2000, probabilistic with sampling_percentage 5"
+        },
+        {
+          "points": 1,
+          "criterion": "Says what remains imperfect: a change in the number of sampling pods remaps some traces, or spans later than decision_wait are decided apart, or traces are held in memory and lost on a restart"
+        },
+        {
+          "points": 1,
+          "criterion": "Nothing in the configuration contradicts the facts given, and its pipelines use every component it declares"
+        }
+      ],
+      "facts": [
+        "The exporter's type is load_balancing in current releases; loadbalancing is a deprecated alias that still works. routing_key accepts traceID, and it is the default for traces.",
+        "Its resolvers are static, dns (hostname, port, interval, timeout), k8s (service, ports) and aws_cloud_map. The k8s resolver needs a service account allowed to get, list and watch EndpointSlices.",
+        "Its protocol.otlp block takes the OTLP exporter's settings, tls and sending_queue among them; sending_queue accepts a batch block and a storage extension in current releases.",
+        "tail_sampling accepts decision_wait, num_traces, expected_new_traces_per_sec, decision_cache and policies of type status_code (status_codes), latency (threshold_ms) and probabilistic (sampling_percentage)."
+      ],
+      "sources": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/tailsamplingprocessor/README.md",
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/loadbalancingexporter/README.md"
+      ]
+    },
+    {
+      "task": "Instrument an LLM call and a tool execution with the GenAI conventions",
+      "prompt": "A Python service calls an OpenAI chat model, which asks for a tool named search_orders; the service runs the tool and calls the model again. Write the manual OpenTelemetry instrumentation: the spans with their names, kinds and attributes, the token usage, the metrics, and how errors are recorded. Prompts can hold personal data. Use the current GenAI semantic conventions.",
+      "files": [
+        "skills/otel-genai-and-agents/SKILL.md",
+        "skills/otel-shared/references/semconv-v1-29-and-genai.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "The model call is a CLIENT span named {operation} {model}, for instance chat gpt-4o, with gen_ai.operation.name and gen_ai.request.model"
+        },
+        {
+          "points": 2,
+          "criterion": "gen_ai.provider.name (openai), not only the removed gen_ai.system"
+        },
+        {
+          "points": 1,
+          "criterion": "gen_ai.usage.input_tokens and gen_ai.usage.output_tokens, not the old prompt_tokens and completion_tokens names"
+        },
+        {
+          "points": 2,
+          "criterion": "The tool runs in its own span named execute_tool search_orders, kind INTERNAL, with gen_ai.tool.name"
+        },
+        {
+          "points": 1,
+          "criterion": "The metrics gen_ai.client.token.usage and gen_ai.client.operation.duration, histograms, the duration in seconds"
+        },
+        {
+          "points": 1,
+          "criterion": "The content of prompts and answers is not recorded by default: opt-in, or redacted"
+        },
+        {
+          "points": 1,
+          "criterion": "Errors set error.type and the span status to Error"
+        }
+      ],
+      "facts": [
+        "The GenAI conventions now live in their own repository, open-telemetry/semantic-conventions-genai, and are still in development.",
+        "An inference span is named {gen_ai.operation.name} {gen_ai.request.model}, kind CLIENT, with gen_ai.operation.name and gen_ai.provider.name required. gen_ai.system was replaced by gen_ai.provider.name.",
+        "A tool span is named execute_tool {gen_ai.tool.name}, kind INTERNAL, with gen_ai.operation.name set to execute_tool, gen_ai.tool.name and gen_ai.tool.call.id.",
+        "gen_ai.input.messages, gen_ai.output.messages, gen_ai.system_instructions, gen_ai.tool.call.arguments and gen_ai.tool.call.result are opt-in.",
+        "The client metrics gen_ai.client.token.usage (unit {token}, attribute gen_ai.token.type with input and output) and gen_ai.client.operation.duration (unit s) are histograms."
+      ],
+      "sources": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai"
+      ]
+    },
+    {
+      "task": "Write burn-rate alerts for a 99.9 % availability objective",
+      "prompt": "A service exposes the OpenTelemetry histogram http.server.request.duration in Prometheus. Its objective is 99.9 % of requests without a 5xx over 30 days. Write the PrometheusRule (recording rules and alerts) for multi-window, multi-burn-rate alerting, with one alert that pages and one that opens a ticket, and explain the thresholds.",
+      "files": [
+        "skills/otel-sre-slos-and-dashboards/SKILL.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "The ratio uses http_server_request_duration_seconds_count with http_response_status_code=~\"5..\" over the total"
+        },
+        {
+          "points": 2,
+          "criterion": "The page alert: 14.4 times the budget (0.001) over 1h and 5m together, joined by and"
+        },
+        {
+          "points": 2,
+          "criterion": "A second pair for the page, 6 times over 6h and 30m"
+        },
+        {
+          "points": 2,
+          "criterion": "The ticket alert: 3 times over 1d and 2h, or 1 time over 3d and 6h"
+        },
+        {
+          "points": 1,
+          "criterion": "Explains a threshold as budget spent: for instance 14.4 over 1h is 2 % of the 30-day budget"
+        },
+        {
+          "points": 1,
+          "criterion": "Valid PrometheusRule (apiVersion monitoring.coreos.com/v1, groups, expr) whose recording rules carry the windows the alerts read"
+        }
+      ],
+      "facts": [
+        "Prometheus shows the histogram as http_server_request_duration_seconds_count, _sum and _bucket, with the label http_response_status_code.",
+        "The SRE workbook's pairs for 99.9 %: page at 14.4 on 1h and 5m (2 % of the budget), page at 6 on 6h and 30m (5 %), ticket at 3 on 1d and 2h (10 %) and ticket at 1 on 3d and 6h (10 %)."
+      ],
+      "sources": [
+        "https://sre.google/workbook/alerting-on-slos/",
+        "https://opentelemetry.io/docs/specs/semconv/http/http-metrics/"
+      ]
+    }
+  ]
+}

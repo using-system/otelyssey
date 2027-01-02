@@ -1,0 +1,135 @@
+{
+  "plugin": "sentry",
+  "tasks": [
+    {
+      "task": "Send several services from one Collector to their own Sentry projects",
+      "prompt": "Twelve services send OTLP traces and logs to one contrib OpenTelemetry Collector. Each must land in its own Sentry project. Some projects do not exist yet, and the service api-service must go to the project backend-api. Write the Collector configuration, say what rights the token needs, and what data can be lost.",
+      "files": [
+        "skills/sentry-otel-exporter-setup/SKILL.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "Uses the contrib sentry exporter with url, org_slug and auth_token, the token from the environment"
+        },
+        {
+          "points": 2,
+          "criterion": "Routing by service.name, with routing.attribute_to_project_mapping (and project_from_attribute, its default) for api-service to backend-api"
+        },
+        {
+          "points": 2,
+          "criterion": "auto_create_projects: true for the missing projects"
+        },
+        {
+          "points": 1,
+          "criterion": "The token's scopes: org:read and project:read, project:write (or more) to create"
+        },
+        {
+          "points": 2,
+          "criterion": "Names a real loss: the first data of a project being created is dropped, or resources without the attribute are dropped, or a batch over several projects is not retried"
+        },
+        {
+          "points": 1,
+          "criterion": "Traces and logs pipelines, no metrics through this exporter, and keys that agree with the facts given"
+        }
+      ],
+      "facts": [
+        "The exporter's keys are url, org_slug, auth_token, auto_create_projects, routing (project_from_attribute, attribute_to_project_mapping), http, timeout and sending_queue. It supports traces and logs.",
+        "The token needs org:read and project:read, and project:write or more to create projects.",
+        "While a missing project is being created its data is dropped; a resource without the routing attribute is dropped with a warning; a batch over several projects is not retried."
+      ],
+      "sources": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/sentryexporter/README.md"
+      ]
+    },
+    {
+      "task": "Make the minified stack traces of a web application readable",
+      "prompt": "Our single-page application is built by Vite in GitHub Actions and served from a CDN. In Sentry, its stack traces show minified names. Give the working setup in the build and the CI, explain how Sentry matches a file with its source map, keep the source maps off the CDN, and say how to check that it works.",
+      "files": [
+        "skills/sentry-fix-stack-traces/SKILL.md",
+        "skills/sentry-fix-stack-traces/references/debug-artifacts/index.md",
+        "skills/sentry-fix-stack-traces/references/debug-artifacts/javascript.md",
+        "skills/sentry-fix-stack-traces/references/debug-artifacts/matching.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "The Vite plugin @sentry/vite-plugin with build.sourcemap on, or the CLI's inject then upload steps on the build directory"
+        },
+        {
+          "points": 2,
+          "criterion": "Explains debug IDs: injected in the file and in its map, which are matched by them, not by the release or the URL"
+        },
+        {
+          "points": 1,
+          "criterion": "The order: inject and upload before the deployment, and deploy exactly the files that were injected"
+        },
+        {
+          "points": 2,
+          "criterion": "Keeps the maps off the CDN: deleted after the upload (filesToDeleteAfterUpload or a delete step), or hidden source maps"
+        },
+        {
+          "points": 1,
+          "criterion": "The token is a CI secret, never in the client bundle"
+        },
+        {
+          "points": 2,
+          "criterion": "A real check: a new test error after the deployment, the debugId comment in the served file, or the project's source map settings; and old events are not fixed after the fact"
+        }
+      ],
+      "facts": [
+        "Debug IDs match a file with its map whatever the release or URL. The bundler plugins inject and upload by themselves.",
+        "The commands are sentry-cli sourcemaps inject and sentry-cli sourcemaps upload, and in the newer CLI sentry sourcemap inject and sentry sourcemap upload.",
+        "@sentry/vite-plugin accepts org, project, authToken and sourcemaps.filesToDeleteAfterUpload. Vite's build.sourcemap accepts true and hidden."
+      ],
+      "sources": [
+        "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/vite/",
+        "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/cli/"
+      ]
+    },
+    {
+      "task": "Track releases and deployments in Sentry from the CI",
+      "prompt": "We want Sentry to say which release brought an error and which commit is the suspect. Our Node.js service is deployed by GitHub Actions to staging then production. Give the workflow steps and the SDK options, and explain what each brings and the mistakes that make it silently fail.",
+      "files": [
+        "skills/sentry-setup-releases/SKILL.md",
+        "skills/sentry-setup-releases/references/releases/index.md",
+        "skills/sentry-setup-releases/references/releases/ci-pipeline.md",
+        "skills/sentry-setup-releases/references/releases/troubleshooting.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "The SDK's release equals the release created in the CI, character for character, with one source such as the commit sha"
+        },
+        {
+          "points": 2,
+          "criterion": "Creates the release with its commits: the CLI's releases new, set-commits --auto and finalize, or the official getsentry/action-release"
+        },
+        {
+          "points": 1,
+          "criterion": "The checkout has the history: fetch-depth 0"
+        },
+        {
+          "points": 2,
+          "criterion": "A deployment recorded for each environment, staging and production, and the SDK's environment set to the same names"
+        },
+        {
+          "points": 1,
+          "criterion": "Suspect commits need the repository integration or code mappings, or stack frames with readable paths"
+        },
+        {
+          "points": 2,
+          "criterion": "Names two silent failures, for instance a different release string, a shallow clone, a missing token scope, or a missing integration"
+        }
+      ],
+      "facts": [
+        "The commands are sentry-cli releases new, set-commits --auto, finalize and deploys new -e, and the newer CLI has sentry release equivalents. The action is getsentry/action-release, and it can set the environment.",
+        "Uploading source maps with a release name does not create the release."
+      ],
+      "sources": [
+        "https://docs.sentry.io/product/releases/",
+        "https://docs.sentry.io/product/releases/associate-commits/"
+      ]
+    }
+  ]
+}

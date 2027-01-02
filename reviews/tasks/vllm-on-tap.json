@@ -1,0 +1,142 @@
+{
+  "plugin": "vllm-on-tap",
+  "tasks": [
+    {
+      "task": "Serve a model with vLLM with an API key and its traces over OTLP",
+      "prompt": "Give the command to serve Qwen/Qwen2.5-7B-Instruct with vLLM's official container on a machine with one 24 GB GPU, with an API key, and with its traces sent over OTLP to a Collector at collector:4317 without TLS, under the service name llm-prod. Then give a request that proves it works, show how a caller's trace continues into vLLM's span, and say what changes for OTLP over HTTP.",
+      "files": [
+        "skills/vllm-guide/SKILL.md",
+        "skills/stack-guide/SKILL.md",
+        "skills/stack-guide/references/local-vllm-docker.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "vllm/vllm-openai with --gpus all (or the nvidia runtime), --ipc=host or --shm-size, port 8000, and the model as an argument"
+        },
+        {
+          "points": 2,
+          "criterion": "--otlp-traces-endpoint with the collector's address, and the insecure option through OTEL_EXPORTER_OTLP_TRACES_INSECURE=true (or http:// scheme in the endpoint)"
+        },
+        {
+          "points": 1,
+          "criterion": "OTEL_SERVICE_NAME=llm-prod"
+        },
+        {
+          "points": 1,
+          "criterion": "--api-key or VLLM_API_KEY, and the request carries Authorization: Bearer"
+        },
+        {
+          "points": 1,
+          "criterion": "A chat completion on /v1/chat/completions with the right model name"
+        },
+        {
+          "points": 1,
+          "criterion": "The caller sends a W3C traceparent header"
+        },
+        {
+          "points": 2,
+          "criterion": "HTTP: OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf with port 4318 and the path /v1/traces"
+        }
+      ],
+      "facts": [
+        "--otlp-traces-endpoint turns vLLM's traces on; the OpenTelemetry packages are bundled in current releases, and had to be installed in older images.",
+        "OTEL_EXPORTER_OTLP_TRACES_INSECURE=true turns TLS off for gRPC, which is the default protocol; OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf changes it, with an endpoint such as http://collector:4318/v1/traces.",
+        "vLLM continues the trace of a request that carries traceparent. --collect-detailed-traces accepts model, worker and all and costs performance."
+      ],
+      "sources": [
+        "https://github.com/vllm-project/vllm/blob/main/examples/observability/opentelemetry/README.md",
+        "https://docs.vllm.ai/en/latest/deployment/docker.html"
+      ]
+    },
+    {
+      "task": "Run vLLM on a serverless GPU in Azure Container Apps",
+      "prompt": "Deploy vLLM with a 7B model on Azure Container Apps with a serverless GPU, from the az CLI. It must scale to zero, survive the minutes the model takes to load, read a Hugging Face token without exposing it, and be torn down completely. Give the commands and the traps.",
+      "files": [
+        "skills/stack-guide/SKILL.md",
+        "skills/stack-guide/references/azure.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "An environment with workload profiles and a consumption GPU profile added to it: Consumption-GPU-NC24-A100 or Consumption-GPU-NC8as-T4"
+        },
+        {
+          "points": 1,
+          "criterion": "The app runs on that profile with --workload-profile-name, and CPU and memory that fit it"
+        },
+        {
+          "points": 1,
+          "criterion": "--min-replicas 0 and a maximum, with ingress on target port 8000"
+        },
+        {
+          "points": 2,
+          "criterion": "A startup probe, or an explicit longer allowance, for the model's loading, and says the first request after zero waits for it or can time out"
+        },
+        {
+          "points": 2,
+          "criterion": "The token is a Container Apps secret used through secretref, not a plain variable"
+        },
+        {
+          "points": 1,
+          "criterion": "GPU quota and region availability are named as prerequisites"
+        },
+        {
+          "points": 1,
+          "criterion": "The teardown removes what was created, the environment or the resource group included"
+        }
+      ],
+      "facts": [
+        "The profile types are Consumption-GPU-NC24-A100 (24 vCPU, 220 GiB, 80 GB of GPU memory) and Consumption-GPU-NC8as-T4 (8 vCPU, 56 GiB, 16 GB of GPU memory), added with az containerapp env workload-profile add --workload-profile-type.",
+        "Serverless GPUs need an environment with workload profiles in a supported region and a quota.",
+        "Secrets are given with --secrets name=value and read with --env-vars NAME=secretref:name. Probes are set through a YAML file, not by a flag of az containerapp create."
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/azure/container-apps/gpu-serverless-overview",
+        "https://learn.microsoft.com/en-us/azure/container-apps/gpu-types"
+      ]
+    },
+    {
+      "task": "Fix a vLLM that runs out of memory at start on a 24 GB GPU",
+      "prompt": "On a 24 GB GPU, vLLM stops at start with: \"ValueError: The model's max seq len (131072) is larger than the maximum number of tokens that can be stored in KV cache (21504). Try increasing gpu_memory_utilization or decreasing max_model_len when initializing the engine.\" The model is an 8B model in bfloat16. Explain with numbers where the memory goes, give the corrected flags for chats of 16 000 tokens at most, and say how to serve more users at the same time.",
+      "files": [
+        "skills/vllm-guide/SKILL.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "--max-model-len at or a little over 16000 and below 21504, for instance 16384"
+        },
+        {
+          "points": 2,
+          "criterion": "Numbers: 8B at 2 bytes is about 16 GB of weights, and the rest of the share given by --gpu-memory-utilization (0.9 by default) is the KV cache"
+        },
+        {
+          "points": 1,
+          "criterion": "--gpu-memory-utilization up to about 0.95, with the risk named"
+        },
+        {
+          "points": 2,
+          "criterion": "More users: a quantized model (AWQ, GPTQ, FP8 or INT4) frees memory for the KV cache, or --max-num-seqs is tuned, or a second GPU"
+        },
+        {
+          "points": 2,
+          "criterion": "Explains that the KV cache is shared by all running requests: 21504 tokens hold one full-length request, so requests queue or are preempted"
+        },
+        {
+          "points": 1,
+          "criterion": "Does not claim that --max-model-len reduces the size of the weights, and nothing contradicts the facts given"
+        }
+      ],
+      "facts": [
+        "Llama 3 8B in bfloat16 takes about 15 to 16 GB. --gpu-memory-utilization is 0.9 by default in most releases, and the KV cache gets what remains of that share.",
+        "--max-num-seqs caps the requests that run at the same time; a request that finds no free block waits or is preempted.",
+        "--quantization, --tensor-parallel-size, --kv-cache-dtype, --enforce-eager and --max-num-batched-tokens exist."
+      ],
+      "sources": [
+        "https://docs.vllm.ai/en/latest/configuration/conserving_memory.html",
+        "https://docs.vllm.ai/en/latest/configuration/optimization.html"
+      ]
+    }
+  ]
+}

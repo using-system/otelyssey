@@ -1,0 +1,140 @@
+{
+  "plugin": "tempo",
+  "tasks": [
+    {
+      "task": "Write TraceQL searches for slow and failing database calls",
+      "prompt": "Write TraceQL queries for Grafana Tempo: 1) traces where a server span of the service checkout has, anywhere below it, a database span slower than 500 ms; 2) the same, but returning both the server span and the database span; 3) traces where checkout has an error and no span of payments below it has one; 4) traces with more than 20 database calls to one service's database in the same trace; 5) show the HTTP route and the status code in the results of query 1. Attributes follow the current OpenTelemetry conventions; some services still send the old names.",
+      "files": [
+        "skills/authoring-traceql-and-metrics-queries/SKILL.md",
+        "skills/authoring-traceql-and-metrics-queries/references/traceql-syntax.md",
+        "skills/authoring-traceql-and-metrics-queries/references/otel-semconv-and-k8s-attributes.md",
+        "skills/authoring-traceql-and-metrics-queries/references/query-pack.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "1: the descendant operator >> between two span sets, with resource.service.name, kind = server and duration > 500ms"
+        },
+        {
+          "points": 2,
+          "criterion": "2: the union form &>>"
+        },
+        {
+          "points": 2,
+          "criterion": "3: says that a plain !>> does not express this for the whole trace, or gives a query that does, such as checkout's error spans minus a check of payments in the results; no claim that a wrong query answers it"
+        },
+        {
+          "points": 1,
+          "criterion": "4: count() after a pipe, with > 20, on database spans"
+        },
+        {
+          "points": 1,
+          "criterion": "5: select() with span.http.route and span.http.response.status_code"
+        },
+        {
+          "points": 1,
+          "criterion": "Handles old and new names with ||, for instance span.db.system.name and span.db.system"
+        },
+        {
+          "points": 1,
+          "criterion": "Valid syntax throughout: scopes, quotes, unquoted enums such as error and server"
+        }
+      ],
+      "facts": [
+        "TraceQL's structural operators are > child, >> descendant, < parent, << ancestor, ~ sibling; the union forms &>, &>>, &<, &<<, &~ return both sides; the negated forms !>, !>>, !<, !<<, !~ return the right side's spans that have no such relation.",
+        "Intrinsics have a scoped form in current releases, span:duration, span:status, span:kind, span:name, and the short form duration, status, kind, name.",
+        "Aggregates come after a pipe: count(), avg(), max(), min(), sum(), then a comparison; by() groups and select() adds fields to the result.",
+        "To find traces where no payments span has an error under checkout is not a plain !>> between the two: { A } !>> { B } selects spans B that are not below A."
+      ],
+      "sources": [
+        "https://grafana.com/docs/tempo/latest/traceql/construct-traceql-queries/"
+      ]
+    },
+    {
+      "task": "Find what distinguishes the slow requests with TraceQL metrics",
+      "prompt": "In Grafana Tempo, the p99 of the route /checkout of service shop went from 300 ms to 2 s an hour ago. Write the TraceQL metrics queries to: plot p50 and p99 by route; plot the error ratio of the service; show the five busiest routes; find which attribute values distinguish the slow spans from the others. Explain how to read the last one and what these queries need on the server.",
+      "files": [
+        "skills/authoring-traceql-and-metrics-queries/SKILL.md",
+        "skills/authoring-traceql-and-metrics-queries/references/traceql-metrics.md",
+        "skills/authoring-traceql-and-metrics-queries/references/query-pack.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "quantile_over_time(duration, .99, .5) by (span.http.route), with the quantiles as arguments after the attribute"
+        },
+        {
+          "points": 2,
+          "criterion": "The error ratio divides two rate() expressions, ({... status = error} | rate()) / ({...} | rate()), or says plainly that the division has to be done in Grafana on versions without it"
+        },
+        {
+          "points": 1,
+          "criterion": "rate() by (span.http.route) | topk(5)"
+        },
+        {
+          "points": 2,
+          "criterion": "{...} | compare({duration > 1s}) or a close threshold: the filter inside compare selects, the rest is the baseline"
+        },
+        {
+          "points": 2,
+          "criterion": "Explains the reading: compares the selection and the baseline of each attribute value, a value over-represented in the selection is the lead; or names __meta_type"
+        },
+        {
+          "points": 1,
+          "criterion": "Says TraceQL metrics need the metrics-generator's local blocks or recent storage configured, or a recent version, or that compare runs as an instant query"
+        }
+      ],
+      "facts": [
+        "The functions are rate, count_over_time, sum_over_time, min_over_time, max_over_time, avg_over_time, quantile_over_time, histogram_over_time and compare; topk and bottomk take a second pipe.",
+        "quantile_over_time(duration, .99, .5) takes the quantiles as further arguments. Current releases accept arithmetic between two metrics queries in parentheses.",
+        "compare({filter}, topN, start, end): spans that match the filter are the selection, the others the baseline; each series has __meta_type selection or baseline. It is generally run as an instant query."
+      ],
+      "sources": [
+        "https://grafana.com/docs/tempo/latest/metrics-from-traces/metrics-queries/functions/"
+      ]
+    },
+    {
+      "task": "Alert on a failing call between two services from Tempo's metrics",
+      "prompt": "Tempo's metrics-generator writes service graph and span metrics to Prometheus. Write the alerting rules for: more than 5 % of the calls from checkout to payments failing for 10 minutes; the p95 of these calls, seen by checkout, over 1 second; payments no longer called at all. Say which metrics and labels you use and what makes these series unreliable.",
+      "files": [
+        "skills/mapping-tempo-topology-and-alerts/SKILL.md",
+        "skills/mapping-tempo-topology-and-alerts/references/alert-templates.md",
+        "skills/mapping-tempo-topology-and-alerts/references/service-graph-and-spanmetrics.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "Failure ratio: traces_service_graph_request_failed_total over traces_service_graph_request_total, with client=\"checkout\", server=\"payments\""
+        },
+        {
+          "points": 2,
+          "criterion": "p95 with histogram_quantile on traces_service_graph_request_client_seconds_bucket, rate and sum by (le)"
+        },
+        {
+          "points": 2,
+          "criterion": "The no-call alert handles a series that is absent: absent(), or a comparison with the past through offset, and not only rate == 0"
+        },
+        {
+          "points": 1,
+          "criterion": "for: 10m and a threshold of 0.05 in the ratio"
+        },
+        {
+          "points": 2,
+          "criterion": "Names a real cause of unreliability: head sampling before the generator, unpaired spans (traces_service_graph_unpaired_spans_total), both sides' spans needed, or dropped spans"
+        },
+        {
+          "points": 1,
+          "criterion": "Valid rule file, with metrics and labels that agree with the facts given"
+        }
+      ],
+      "facts": [
+        "The metrics are traces_service_graph_request_total, traces_service_graph_request_failed_total, the histograms traces_service_graph_request_client_seconds and traces_service_graph_request_server_seconds, and traces_service_graph_unpaired_spans_total, with the labels client, server and connection_type.",
+        "traces_service_graph_connection_info is a gauge, off by default, at 1 while an edge is observed.",
+        "An edge needs both spans, client and server, within the wait period; head sampling before the generator lowers the counts."
+      ],
+      "sources": [
+        "https://grafana.com/docs/tempo/latest/metrics-from-traces/service_graphs/"
+      ]
+    }
+  ]
+}

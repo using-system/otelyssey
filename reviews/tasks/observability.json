@@ -1,0 +1,106 @@
+{
+  "plugin": "observability",
+  "tasks": [
+    {
+      "task": "Review the error handling of an instrumented function",
+      "prompt": "Review the telemetry of this Python function and give the corrected version:\n\ndef reserve(order):\n    with tracer.start_as_current_span(f\"reserve {order.id}\") as span:\n        span.set_attribute(\"order\", str(order))\n        try:\n            stock = repo.load(order.sku)\n        except CacheMiss as e:\n            span.record_exception(e)\n            span.set_status(StatusCode.ERROR, \"cache miss\")\n            stock = repo.load_from_db(order.sku)\n        if stock < order.qty:\n            logger.error(f\"Order {order.id} failed: only {stock} left\")\n            span.set_status(StatusCode.OK)\n            return None\n        try:\n            return repo.reserve(order)\n        except Exception as e:\n            logger.error(\"failed: \" + str(e))\n            span.record_exception(e)\n            raise\n\nThe out-of-stock case is a normal business outcome. Operators want to find the failed reservations, and to count the orders refused for lack of stock.",
+      "files": [
+        "skills/otel-best-practices/SKILL.md",
+        "skills/otel-best-practices/references/exception-recording.md",
+        "skills/otel-best-practices/references/operation-failure-outcomes.md",
+        "skills/otel-best-practices/references/structured-attributes.md"
+      ],
+      "rubric": [
+        {
+          "points": 2,
+          "criterion": "The cache miss is handled: no error status and no recorded exception on the span for it, at most an attribute or a low-severity log"
+        },
+        {
+          "points": 2,
+          "criterion": "Out of stock is not an error: status left unset (not OK set by hand needed), an outcome or reason attribute that can be counted, and a log at info or warn, not error"
+        },
+        {
+          "points": 2,
+          "criterion": "The real failure sets the span status to Error with error.type"
+        },
+        {
+          "points": 1,
+          "criterion": "The exception is recorded once: says that logging it, recording it by hand and start_as_current_span recording it on raise are duplicates, and keeps one"
+        },
+        {
+          "points": 1,
+          "criterion": "A constant span name, the order id in an attribute"
+        },
+        {
+          "points": 1,
+          "criterion": "No dump of the whole order: chosen, typed attributes in a namespace, with the personal data risk named"
+        },
+        {
+          "points": 1,
+          "criterion": "Structured logs: a constant message with fields, not an interpolated string, tied to the trace"
+        }
+      ],
+      "facts": [
+        "An error that was handled or retried so that the operation completes should not be recorded on the span of that operation: status unset, no error.type.",
+        "On failure the span status is Error, its description may be the exception's message, and error.type holds a low-cardinality identifier such as the exception's class.",
+        "The same exception should not be recorded more than once. Recording an exception as a log record is now preferred to a span event; span.record_exception still works.",
+        "In Python, start_as_current_span records the exception and sets the status to Error by default when an exception leaves the block (record_exception and set_status_on_exception are true)."
+      ],
+      "sources": [
+        "https://opentelemetry.io/docs/specs/semconv/general/recording-errors/",
+        "https://opentelemetry.io/docs/specs/semconv/exceptions/exceptions-logs/",
+        "https://opentelemetry.io/docs/languages/python/instrumentation/"
+      ]
+    },
+    {
+      "task": "Choose the severity and the attributes of five log records",
+      "prompt": "Our services write these records through OpenTelemetry logs. For each, give the severity, a constant message and the structured attributes, and say whether an exception goes with it: 1) a retry of a payment call succeeded at the second attempt; 2) the payment call failed after all retries and the request ends in a 500; 3) a client sent an invalid body and got a 400; 4) the process cannot read its configuration and exits; 5) each item handled in a loop of 10 000. Then say how an operator finds all the log records of one failed request.",
+      "files": [
+        "skills/otel-best-practices/SKILL.md",
+        "skills/otel-best-practices/references/log-severity.md",
+        "skills/otel-best-practices/references/exception-recording.md",
+        "skills/otel-best-practices/references/structured-attributes.md"
+      ],
+      "rubric": [
+        {
+          "points": 1,
+          "criterion": "1: not an error: info, debug or warn, with the number of attempts as an attribute"
+        },
+        {
+          "points": 2,
+          "criterion": "2: error, with the exception recorded once, by the layer that ends the request and not by each layer"
+        },
+        {
+          "points": 2,
+          "criterion": "3: not an error of the server: info, debug or warn at most, with an error.type or a reason"
+        },
+        {
+          "points": 1,
+          "criterion": "4: fatal (or critical)"
+        },
+        {
+          "points": 1,
+          "criterion": "5: no record for each item at info: debug, a summary, sampling or a metric"
+        },
+        {
+          "points": 2,
+          "criterion": "Exceptions use exception.type, exception.message and exception.stacktrace, and the values are attributes, not parts of the message"
+        },
+        {
+          "points": 1,
+          "criterion": "The operator filters on the trace ID that the record carries, TraceId or trace_id, with the record emitted in the span's context"
+        }
+      ],
+      "facts": [
+        "The severity ranges of the data model are TRACE, DEBUG, INFO, WARN, ERROR and FATAL.",
+        "An exception that ends an operation is recorded once. An error that is handled by a retry is at most a warning, often debug.",
+        "The exception's attributes are exception.type, exception.message and exception.stacktrace; error.type names a class of failure at low cardinality.",
+        "A log record written while a span is active carries its TraceId and SpanId."
+      ],
+      "sources": [
+        "https://opentelemetry.io/docs/specs/otel/logs/data-model/",
+        "https://opentelemetry.io/docs/specs/semconv/exceptions/exceptions-logs/"
+      ]
+    }
+  ]
+}
