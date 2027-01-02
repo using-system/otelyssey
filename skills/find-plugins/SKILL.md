@@ -59,7 +59,7 @@ does the same steps in this order.
 ```bash
 gh issue list --state all --author @me --label enhancement --search 'plugin search in:title' --limit 5 --json number,title,state
 gh issue view REPORT --json body --jq .body > "$W/report.md"
-gh issue create --title 'chore(skills): plugin search of DATE' --label enhancement --body-file "$W/report.md"
+gh issue create --title 'chore(skills): plugin search of DATE' --label enhancement --assignee @me --body-file "$W/report.md"
 gh issue list --label submission --state open --json number,title,author,labels --jq '.[]|[.number,.author.login,.title,([.labels[].name]|join(","))]|@tsv'
 jq -r '[.repository, (if .path=="" then "" else .path+"/" end)+"plugin.json"]|@tsv' .store/*.json > "$W/known.tsv"
 gh issue list --label submission --state all --limit 500 --json body --jq '.[].body|capture("github.com/(?<r>[^/]+/[^/]+)/blob/[^/]+/(?<f>[^\\s]*plugin.json)")|[.r,.f]|@tsv' >> "$W/known.tsv"
