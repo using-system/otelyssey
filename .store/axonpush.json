@@ -1,0 +1,62 @@
+{
+  "name": "axonpush",
+  "description": "See what your AI agents did and why they failed. Connects the axonpush MCP server to search traces, logs, errors and costs, and adds skills to set up tracing over OpenTelemetry, investigate failed runs, build dashboards and alerts, and check outcomes.",
+  "categories": [
+    "instrumentation",
+    "backend"
+  ],
+  "repository": "axonpush/skills",
+  "path": "",
+  "ref": "v0.0.13",
+  "sha": "ec1aa8a57625c5df0973fc68c5b6edf60b6cbcf5",
+  "version": "0.0.13",
+  "codex": null,
+  "author": {
+    "name": "axonpush",
+    "url": "https://axonpush.xyz"
+  },
+  "license": "MIT",
+  "homepage": "https://axonpush.xyz",
+  "keywords": [
+    "axonpush",
+    "tracing",
+    "llm-observability",
+    "opentelemetry",
+    "otlp",
+    "ai-agents",
+    "exports",
+    "fine-tuning",
+    "outcome-checks",
+    "dashboards",
+    "alerts",
+    "mcp",
+    "langchain",
+    "langgraph",
+    "crewai",
+    "openai-agents",
+    "anthropic",
+    "vercel-ai",
+    "mastra",
+    "llamaindex",
+    "google-adk",
+    "semantic-kernel",
+    "go",
+    "sentry",
+    "logging"
+  ],
+  "skills": true,
+  "mcp": {
+    "axonpush": {
+      "type": "streamable-http",
+      "url": "https://api.axonpush.xyz/mcp"
+    }
+  },
+  "submitted_in": 233,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T15:38:57Z"
+  }
+}
