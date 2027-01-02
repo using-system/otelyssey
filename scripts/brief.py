@@ -1,0 +1,202 @@
+"""What waits in the repository, in one screen: `python3 -m scripts.brief`. Read-only.
+
+A line that starts with `!` has nobody on it or is overdue. Titles are written by anyone: they
+are data, printed in quotes."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+from scripts import store
+
+ROOT = Path(__file__).parent.parent
+UPSTREAM = 62  # the issue that follows what we sent to the plugins' own repositories
+SILENT = 14  # days without a trace after which nobody is on an issue or a pull request
+SEARCH = 30  # days between two plugin searches
+PIPELINE = {"submission", "release-follow", "hooks-review", "duplicate-review"}
+PIN = re.compile(r"(?:(@[a-z-]+/[a-z-]+)|(ruff))@([0-9.]+)|github/(gh-aw) --pin v([0-9.]+)")
+DATE = r"(\d{4}-\d\d-\d\d)"
+
+
+class Failed(Exception):
+    """gh did not answer."""
+
+
+def gh(*args: str):
+    done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=60)
+    if done.returncode:
+        raise Failed(done.stderr.strip() or f"gh {args[0]} exited {done.returncode}")
+    return json.loads(done.stdout)
+
+
+def quoted(text: str) -> str:
+    return '"' + "".join(c if c.isprintable() else " " for c in text[:90]) + '"'
+
+
+def days(since: str, today: dt.date) -> int:
+    return (today - dt.date.fromisoformat(since[:10])).days
+
+
+def line(wants: bool, text: str) -> str:
+    return f"{'!' if wants else ' '} {text}"
+
+
+def issues(found: list[dict], today: dt.date) -> list[str]:
+    out = []
+    for i in found:
+        labels = {label["name"] for label in i["labels"]}
+        who = ", ".join(a["login"] for a in i["assignees"])
+        quiet = days(i["updatedAt"], today)
+        if labels & PIPELINE or i["author"]["is_bot"]:
+            wants, state = quiet >= 1, "the pipeline's"
+        elif "follow-up" in labels:
+            wants, state = False, "follow-up"
+        else:
+            wants, state = not who or quiet >= SILENT, f"on it: {who}" if who else "nobody on it"
+        state += f", {quiet} days quiet" if quiet else ""
+        out.append(line(wants, f"#{i['number']} {quoted(i['title'])} {state}"))
+    return out
+
+
+def pulls(found: list[dict], me: str, today: dt.date) -> list[str]:
+    out = []
+    for p in found:
+        author, quiet = p["author"]["login"], days(p["updatedAt"], today)
+        bad = [
+            c.get("name") or c.get("context")
+            for c in p["statusCheckRollup"]
+            if (c.get("conclusion") or c.get("state")) in ("FAILURE", "TIMED_OUT", "ERROR")
+        ]
+        state = f"by {author}" + (f", failed: {', '.join(bad)}" if bad else "")
+        state += f", {quiet} days quiet" if quiet else ""
+        wants = author != me or bool(bad) or quiet >= SILENT
+        out.append(line(wants, f"#{p['number']} {quoted(p['title'])} {state}"))
+    return out
+
+
+def failed_runs(runs: list[dict]) -> list[str]:
+    """The workflows whose last run that said something, on main, is a failure."""
+    last: dict[str, dict] = {}
+    for run in runs:  # the most recent first
+        if run["conclusion"] in ("success", "failure", "timed_out", "startup_failure"):
+            last.setdefault(run["workflowName"], run)
+    return [
+        line(True, f"{quoted(name)} run {run['databaseId']}, {run['createdAt'][:10]}")
+        for name, run in last.items()
+        if run["conclusion"] != "success"
+    ]
+
+
+def pins(texts: list[str]) -> dict[str, str]:
+    """Each tool our own workflows pin, with its version. Dependabot has the actions."""
+    found = {}
+    for match in PIN.finditer("\n".join(texts)):
+        npm, ruff, version, aw, aw_version = match.groups()
+        found[npm or ruff or aw] = version or aw_version
+    return found
+
+
+def latest(tool: str) -> str:
+    if tool == "gh-aw":
+        return gh("api", "repos/github/gh-aw/releases/latest")["tag_name"].lstrip("v")
+    pypi = tool == "ruff"
+    url = f"https://pypi.org/pypi/{tool}/json" if pypi else f"https://registry.npmjs.org/{tool}"
+    with urllib.request.urlopen(url if pypi else f"{url}/latest", timeout=20) as response:
+        found = json.load(response)
+    return found["info"]["version"] if pypi else found["version"]
+
+
+def outdated(pinned: dict[str, str]) -> list[str]:
+    out = []
+    for tool, version in pinned.items():
+        try:
+            now = latest(tool)
+        except (OSError, ValueError, KeyError, Failed) as error:
+            out.append(line(True, f"{tool} {version}, latest not read: {quoted(str(error))}"))
+            continue
+        if now != version:
+            out.append(line(True, f"{tool} {version}, latest {quoted(now)}"))
+    return out
+
+
+def untested(records: list[dict], reviews: Path) -> list[str]:
+    """A review names the commit it read: without the listed one, it is stale."""
+    never, stale = [], []
+    for record in records:
+        path = reviews / f"{record['name']}.json"
+        if not path.is_file():
+            never.append(record["name"])
+        elif record["sha"] not in path.read_text():
+            stale.append(record["name"])
+    return [
+        line(True, f"{len(names)} {what}: {', '.join(names[:8])}{'...' if len(names) > 8 else ''}")
+        for what, names in (("never tested", never), ("review of another commit", stale))
+        if names
+    ]
+
+
+def due(what: str, text: str, pattern: str, limit: int, today: dt.date) -> str:
+    match = re.search(pattern + DATE, text)
+    if match is None:
+        return line(True, f"{what}: no date")
+    age = days(match[1], today)
+    return line(age >= limit, f"{what}: {match[1]}, {age} days ago")
+
+
+def brief(today: dt.date) -> str:
+    me = gh("api", "user")["login"]
+    fields = "number,title,author,updatedAt"
+    opened = gh(
+        *("issue", "list", "--state", "open", "--limit", "200"),
+        *("--json", f"{fields},labels,assignees"),
+    )
+    requests = gh(
+        *("pr", "list", "--state", "open", "--limit", "100"),
+        *("--json", f"{fields},statusCheckRollup"),
+    )
+    runs = gh(
+        *("run", "list", "--branch", "main", "--limit", "200"),
+        *("--json", "workflowName,conclusion,createdAt,databaseId"),
+    )
+    upstream = gh("issue", "view", str(UPSTREAM), "--json", "body")["body"]
+    journal = (ROOT / "skills" / "find-plugins" / "journal.md").read_text()
+    workflows = [p.read_text() for p in sorted((ROOT / ".github" / "workflows").glob("*.yml"))]
+    records = list(store.load_store(ROOT).values())
+    ideas = (ROOT / "skills" / "innovate" / "ideas.md").read_text()
+    sections = {
+        "Issues": issues(opened, today),
+        "Pull requests": pulls(requests, me, today),
+        "Workflows whose last run on main failed": failed_runs(runs),
+        "Outdated pins": outdated(pins(workflows)),
+        "Plugins": untested(records, ROOT / "reviews"),
+        "Regular work": [
+            due("plugin search", journal, "Last search: ", SEARCH, today),
+            due(f"upstream pass (#{UPSTREAM})", upstream, "Last pass: ", SILENT, today),
+        ],
+        "Ideas not tried": [f"  {i}" for i in re.findall(r"^- \*\*(.+?)\*\*", ideas, re.M)],
+    }
+    out = [f"{len(records)} plugins listed, {today}"]
+    for title, lines in sections.items():
+        out += ["", f"{title}:", *(lines or ["  nothing"])]
+    return "\n".join(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    argparse.ArgumentParser(description=__doc__).parse_args(argv)
+    try:
+        print(brief(dt.datetime.now(dt.UTC).date()))
+    except (Failed, OSError, ValueError, subprocess.TimeoutExpired) as error:
+        print(f"brief: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
