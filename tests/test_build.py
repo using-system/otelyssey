@@ -201,6 +201,19 @@ def test_readme_install_block_carries_the_pack_url():
     assert build.HERMES_PACK_URL in readme
 
 
+def test_readme_prompt_points_at_the_catalog_and_the_pages():
+    # a visitor pastes it into an agent, outside any clone: a moved file would break it silently
+    root = FIXTURES.parent.parent
+    head = (root / "README.md").read_text(encoding="utf-8").split(build.LIST_START)[0]
+    raw = f"https://raw.githubusercontent.com/{build.MARKETPLACE_REPO}/main/"
+    prompt = head.split("## Not sure which one? Ask your agent")[1].split("```")[1]
+    paths = [word.removeprefix(raw) for word in prompt.split() if word.startswith(raw)]
+    assert paths == ["marketplace.json", "marketplace/<name>/README.md"]
+    for name in store.load_store(root):
+        for path in paths:
+            assert (root / path.replace("<name>", name)).is_file()
+
+
 def test_readme_list_groups_the_plugins_by_category_with_live_badges():
     text = build.readme_list(records())
     # listed once, under the principal category; the other named in the line
