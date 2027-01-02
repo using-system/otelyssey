@@ -1634,6 +1634,32 @@
           "url": "https://mcp.wizelens.com"
         }
       }
+    },
+    {
+      "name": "zabbix-ai-skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/initMAX/zabbix-ai-skills.git",
+        "ref": "v2.0.2",
+        "sha": "b8fdc6dc98826d1300abe920c2523ae71bcaeb10"
+      },
+      "strict": true,
+      "description": "Zabbix workflows as skills: status, incident history, investigation, graphs, reports, capacity, audits, maintenance, onboarding. They work through the Zabbix MCP Server.",
+      "version": "2.0.2",
+      "category": "backend",
+      "keywords": [
+        "zabbix",
+        "monitoring",
+        "mcp",
+        "sre",
+        "devops"
+      ],
+      "license": "Apache-2.0",
+      "author": {
+        "name": "initMAX s.r.o.",
+        "url": "https://www.initmax.com"
+      },
+      "homepage": "https://github.com/initMAX/zabbix-ai-skills"
     }
   ]
 }

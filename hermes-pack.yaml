@@ -125,3 +125,5 @@ plugins:
   - repo: wizeworksllc/wizelens-plugins
     subdir: "openai"
     ref: "d87a3a71724f39da1f4ce8794ff5d1bda9728821"
+  - repo: initMAX/zabbix-ai-skills
+    ref: "b8fdc6dc98826d1300abe920c2523ae71bcaeb10"
