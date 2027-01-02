@@ -354,3 +354,26 @@ def test_validate_has_no_hooks_to_carry(tmp_path: Path, monkeypatch):
 def test_validate_refuses_hooks_that_cannot_be_shown(tmp_path: Path, monkeypatch):
     result = validated(tmp_path, monkeypatch, lambda plugin: (plugin / ".lsp`.json").mkdir())
     assert [e.split(":")[0] for e in result["errors"]] == ["hooks.locations"]
+
+
+@pytest.mark.parametrize("hooked", [True, False])
+def test_validate_refuses_hooks_whose_files_git_rewrites(tmp_path: Path, monkeypatch, hooked):
+    def fill(plugin: Path) -> None:
+        (plugin / ("hooks.json" if hooked else "notes.json")).write_text('{"hooks": {"Stop": []}}')
+        (plugin / ".gitattributes").write_text("*.json eol=crlf\n")
+        identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+        for args in (["add", "-A"], [*identity, "commit", "-q", "--no-gpg-sign", "-m", "c"]):
+            validate.gitrepo._git(args, cwd=plugin)
+
+    result = validated(tmp_path, monkeypatch, fill)
+    assert bool(result["hooks"]) == hooked
+    assert [e.split(":")[0] for e in result["errors"]] == ["'plugins/x/hooks.json'"] * hooked
+
+
+def test_validate_reports_attributes_that_cannot_be_read(tmp_path: Path, monkeypatch):
+    def rewritten(checkout: Path, plugin_dir: Path) -> list[str]:
+        raise validate.gitrepo.RepositoryError("no")
+
+    monkeypatch.setattr(validate.gitrepo, "rewritten", rewritten)
+    fill = lambda plugin: (plugin / "hooks.json").write_text("{}")  # noqa: E731
+    assert validated(tmp_path, monkeypatch, fill)["errors"] == ["repository: no"]

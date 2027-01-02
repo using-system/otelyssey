@@ -194,3 +194,24 @@ def list_paths(checkout: Path) -> list[str]:
     """Every file of the checkout as git holds it, links included: a disk may make one of two."""
     listing = _git(["ls-files", "-z"], cwd=checkout)
     return [path for path in listing.split("\0") if path]
+
+
+def rewritten(checkout: Path, plugin_dir: Path) -> list[str]:
+    """The files git installs, or archives, with another text than the one GitHub shows.
+
+    The plugin's, or the repository's when a link of the plugin leads out of it. The attributes
+    are the commit's: on disk, .gitattributes may be rewritten too, or a link.
+    """
+    root = os.path.realpath(plugin_dir)
+    real = (Path(os.path.realpath(plugin_dir / path)) for path in list_paths(plugin_dir))
+    scope = plugin_dir if all(path.is_relative_to(root) for path in real) else checkout
+    windows = [f":(exclude)*.{extension}" for extension in ("bat", "cmd", "ps1")]
+    found = []
+    for specs in (
+        [":(exclude,attr:!working-tree-encoding)"],  # whatever its value
+        [":(attr:export-subst)", ":(attr:ident)"],
+        [":(attr:eol=crlf)", *windows],
+    ):
+        command = ["--attr-source=HEAD", "ls-files", "-z", "--full-name", "--", *specs]
+        found += _git(command, cwd=scope).split("\0")
+    return [path for path in found if path]

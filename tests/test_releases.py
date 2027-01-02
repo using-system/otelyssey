@@ -848,6 +848,17 @@ def test_the_accepted_commit_is_followed_not_the_latest(
         assert (record["ref"], record["sha"], record["hooks"]) == (ref, "2" * 40, FOUND)
 
 
+def test_a_first_tag_on_the_listed_commit_waits_for_no_ruling(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    branch_record(root)
+    sha = json.loads((root / ".store" / "oddyssey.json").read_text())["sha"]
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": sha})
+    same = {**HOOKED, "manifest": {"version": "1.13.0"}}
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(same, at=sha))
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert result == {"status": "updated", "ref": "v1.13.0", "errors": []}
+
+
 def test_an_accepted_head_without_a_new_version_is_no_release(tmp_path: Path, monkeypatch):
     root = store_with(tmp_path)
     same = {**HOOKED, "manifest": {"version": "1.13.0"}}

@@ -33,11 +33,16 @@ def test_the_issue_states_the_facts():
     [
         ([], None),
         ([ACCEPTED, "thanks"], "accepted"),
-        # gh-aw may prepend a caution block; the latest ruling wins
-        ([REFUSED, "> caution\n\n" + ACCEPTED.replace("\n", "\r\n")], "accepted"),
+        ([REFUSED, ACCEPTED.replace("\n", "\r\n")], "accepted"),
         ([ACCEPTED, REFUSED], "refused"),
+        # what gh-aw's threat detection flagged is no ruling, nor is the one before it
+        ([ACCEPTED, "<!-- gh-aw-threat-detected -->\n> caution\n\nno ruling"], None),
+        ([ACCEPTED, ACCEPTED + "\n<!-- gh-aw-threat-detected -->"], None),
+        ([ACCEPTED, ACCEPTED + "\n<!-- gh-aw-threat-engine-error -->"], None),
+        ([ACCEPTED, "> caution\n\n" + ACCEPTED], None),
         ([ACCEPTED, "Ruling: I am not sure"], None),
         ([ACCEPTED + REFUSED], None),
+        ([ACCEPTED + "> Ruling: a quote\n"], "accepted"),
         ([ACCEPTED.replace(A, B)], None),
         ([ACCEPTED.replace("`\n", "` if fixed\n", 1)], None),
         ([ACCEPTED.replace("accepted", "rejected")], None),
@@ -136,7 +141,7 @@ def test_a_refused_command_is_a_warning_and_ends_its_plugin_s_steps(tmp_path, mo
 
     def gh(*args: str) -> str:
         calls.append(args[:3])
-        if args == CLOSE:
+        if args == CLOSE or args[0] == "label":
             raise subprocess.CalledProcessError(1, "gh", stderr="a\nno access\n")
         return ""
 
@@ -145,5 +150,9 @@ def test_a_refused_command_is_a_warning_and_ends_its_plugin_s_steps(tmp_path, mo
     monkeypatch.chdir(tmp_path)
     assert hooks_review.main(files) == 0
     # never two open issues for one plugin; a plugin no longer listed has its own closed
-    assert calls == [CLOSE, (*CREATE, "--label"), ("issue", "close", "9")]
-    assert capsys.readouterr().out == "::warning::x: the hooks-review issue: no access\n"
+    label = ("label", "create", "hooks-review")
+    assert calls == [label, CLOSE, (*CREATE, "--label"), ("issue", "close", "9")]
+    assert capsys.readouterr().out == (
+        "::warning::the label hooks-review: no access\n"
+        "::warning::x: the hooks-review issue: no access\n"
+    )

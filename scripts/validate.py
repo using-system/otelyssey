@@ -227,6 +227,19 @@ def check_components(plugin_dir: Path) -> tuple[bool, dict, list[str]]:
     return has_skills, mcp, errors
 
 
+def check_text(checkout: Path, plugin_dir: Path) -> list[str]:
+    """The review of the hooks reads the files as GitHub shows them: what is installed is that."""
+    try:
+        files = gitrepo.rewritten(checkout, plugin_dir)
+    except gitrepo.RepositoryError as error:
+        return [f"repository: {error}"]
+    return [
+        f"{file!a}: .gitattributes installs another text than the file's, "
+        "which the review of the hooks cannot read"
+        for file in files[:1]
+    ]
+
+
 def validate(
     repository: str,
     ref: str,
@@ -271,6 +284,8 @@ def validate(
     result["mcp"] = mcp
     result["servers_elsewhere"], servers_errors = servers.read(plugin_dir, mcp)
     result["hooks"], hooks_errors = hooks.read(checkout, path)
+    if result["hooks"]:
+        hooks_errors += check_text(checkout, plugin_dir)
     result["errors"] = errors + mcp_errors + servers_errors + hooks_errors + check_case(paths, path)
     result["notes"] = check_layout(plugin_dir)
     return result

@@ -163,7 +163,8 @@ def _follow_one(
     if check["errors"]:
         return _failed(ref, check["errors"])
     repinned = {**record, "ref": ref, "sha": sha, "version": version}
-    if check["hooks"] and not accepted:
+    # a first tag on the listed commit brings no hook the store has not
+    if check["hooks"] and not accepted and sha != record["sha"]:
         if errors := store.validate_record(repinned):
             return _failed(ref, [f"plugin.json: {error}" for error in errors])
         ask = hooks_review.request(repinned, check["hooks"])

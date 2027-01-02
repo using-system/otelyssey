@@ -208,3 +208,62 @@ def test_list_paths_gives_the_files_as_git_holds_them(tmp_path: Path):
     for entry in (f"120000,{blob},A/x", f"100644,{blob},b\udcff"):
         gitrepo._git(["update-index", "--add", "--cacheinfo", entry], cwd=tmp_path)
     assert gitrepo.list_paths(tmp_path) == ["A/x", "a/caf\u00e9 x.md", r"b\xff"]
+
+
+def commit_all(source: Path) -> None:
+    git(source, "init", "-q")
+    git(source, "add", "-A")
+    git(source, "commit", "-q", "-m", "c")
+
+
+@pytest.mark.parametrize(
+    "attributes,expected",
+    [
+        ("*.sh eol=crlf\n*.ps1 eol=crlf", ["p/hooks/a.sh"]),
+        ("*.sh working-tree-encoding=UTF-16LE", ["p/hooks/a.sh"]),
+        ("*.sh export-subst", ["p/hooks/a.sh"]),
+        ("*.sh ident", ["p/hooks/a.sh"]),
+        ("[attr]windows eol=crlf\n*.sh windows", ["p/hooks/a.sh"]),
+        ("* text=auto eol=lf\n*.png binary\n*.zip filter=lfs -text", []),
+        ("/other.sh ident", []),
+    ],
+)
+@pytest.mark.parametrize("link", [False, True])
+def test_the_files_git_rewrites_are_named(tmp_path: Path, attributes, expected, link):
+    source, hooks = tmp_path / "source", tmp_path / "source" / "p" / "hooks"
+    hooks.mkdir(parents=True)
+    for file in (hooks / "a.sh", hooks / "a.ps1", source / "other.sh"):
+        file.write_text("echo $Id:a$\n")
+    # git checks out with the attributes of a link's own text
+    attributes_file = source / ".gitattributes"
+    if link:
+        attributes_file.symlink_to(attributes)
+    else:
+        attributes_file.write_text(attributes)
+    commit_all(source)
+    assert gitrepo.rewritten(source, source / "p") == expected
+
+
+def test_attributes_that_git_rewrites_still_count(tmp_path: Path, monkeypatch):
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "a.sh").write_text("x\n")
+    commit_all(source)
+    text = ".gitattributes working-tree-encoding=UTF-16\n*.sh eol=crlf\n"
+    blob = git(source, "hash-object", "-w", "--stdin", stdin=text)
+    git(source, "update-index", "--add", "--cacheinfo", f"100644,{blob},.gitattributes")
+    git(source, "commit", "-q", "-m", "c")
+    monkeypatch.setattr(gitrepo, "repo_url", lambda repository: source.as_uri())
+    checkout = tmp_path / "x"
+    gitrepo.clone_at("contoso/plugin", git(source, "rev-parse", "HEAD"), checkout)
+    assert (checkout / "a.sh").read_bytes() == b"x\r\n"
+    assert gitrepo.rewritten(checkout, checkout) == [".gitattributes", "a.sh"]
+
+
+def test_a_link_out_of_the_plugin_brings_the_repository_s_files(tmp_path: Path):
+    (tmp_path / "p").mkdir()
+    (tmp_path / "other.sh").write_text("x\n")
+    (tmp_path / "p" / "a.sh").symlink_to("../other.sh")
+    (tmp_path / ".gitattributes").write_text("other.sh eol=crlf\n")
+    commit_all(tmp_path)
+    assert gitrepo.rewritten(tmp_path, tmp_path / "p") == ["other.sh"]

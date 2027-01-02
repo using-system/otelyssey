@@ -17,6 +17,10 @@ from pathlib import Path
 from scripts import report
 
 LABEL = "hooks-review"
+CREATE_LABEL = (
+    *("label", "create", LABEL, "--color", "5319E7", "--force"),
+    *("--description", "the review rules on a listed plugin's hooks"),
+)
 APP = "otelyssey-bot[bot]"
 ASKED_RE = re.compile(
     r"^\*\*Plugin\*\*: (?P<facts>`(?P<name>[^`\n]+)` `(?P<version>[^`\n]+)` of .+ at "
@@ -37,11 +41,13 @@ def request(plugin: dict, found: dict) -> dict:
 
 
 def verdict(comments: list[str], facts: str) -> str | None:
-    """`accepted` or `refused` from the latest comment with a ruling; None unless it is its only
-    one, on these facts."""
+    """`accepted` or `refused` from the latest comment with a ruling; None unless it is its first
+    line and its only one, on these facts."""
     for comment in reversed(comments):
+        if "<!-- gh-aw-threat-" in comment:
+            return None  # gh-aw posts what its threat detection flagged, or could not check
         if lines := re.findall(r"^Ruling:.*", comment, re.MULTILINE):
-            ruling = RULING_RE.fullmatch(lines[0])
+            ruling = RULING_RE.fullmatch(comment.split("\n", 1)[0])
             return ruling[1] if ruling and ruling[2] == facts and len(lines) == 1 else None
     return None
 
@@ -107,14 +113,18 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(getattr(error, "stderr", None) or error, file=sys.stderr)
         return 2
+    todo = {f"the label {LABEL}": [CREATE_LABEL]}
     for name in sorted({*results, *reviews}):
+        # a plugin no longer listed has no result: its issue is over
+        result = results.get(name, {"status": "unlisted"})
+        todo[f"{name}: the {LABEL} issue"] = steps(result, reviews.get(name))
+    for what, commands in todo.items():
         try:
-            # a plugin no longer listed has no result: its issue is over
-            for step in steps(results.get(name, {"status": "unlisted"}), reviews.get(name)):
-                _gh(*step)
+            for command in commands:
+                _gh(*command)
         except subprocess.CalledProcessError as error:
             last = (error.stderr.strip().splitlines() or [""])[-1]
-            print(f"::warning::{name}: the hooks-review issue: {last}")
+            print(f"::warning::{what}: {last}")
     return 0
 
 
