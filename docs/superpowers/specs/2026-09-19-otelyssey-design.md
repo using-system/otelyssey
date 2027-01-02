@@ -61,7 +61,7 @@ store.
   observability backend that ingests OpenTelemetry telemetry, over OTLP
   or through a Collector exporter. A backend plugin need not name
   OpenTelemetry: the backend's compatibility, from the plugin's text or
-  the vendor registry at opentelemetry.io, is the criterion, and the
+  OpenTelemetry's vendor registry, is the criterion, and the
   rule names no vendor. A plugin whose subject is neither is rejected,
   with the reason.
 - **Releases are followed automatically.** The nightly workflow reads
@@ -302,12 +302,10 @@ tag, sha), the plugin at the sha (`plugin.json`, the README, every
 the manifest, the README, the `SKILL.md` files and `mcp.json` leave
 the relevance unsettled: Markdown and JSON under the skill's directory
 only, at most twenty files, two hundred lines and 64 KB each), the
-store, the open and closed submission issues, and the vendor registry
-read with the `web_fetch` tool (the shell's allowlist has no `curl`: on
-#103 and #112 a `curl` was refused and the agent asked the contributor
-instead; the page's source, `data/ecosystem/vendors.yaml` of
-`open-telemetry/opentelemetry.io`, read through GitHub by its path and
-only when the page cannot be fetched, is the fallback). The agent:
+store, the open and closed submission issues, and the vendor registry,
+`data/ecosystem/vendors.yaml` of `open-telemetry/opentelemetry.io`, read
+through the GitHub tools by its path (its page on opentelemetry.io now
+redirects to a site that lists no vendor, #212). The agent:
 
 - rules on **relevance** to OpenTelemetry in the broad sense, from the
   plugin's own description, skills, `mcp.json` and README, and states the
