@@ -126,8 +126,8 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 
 The record is written by the pipeline only: the admission pull request
 creates it, the nightly workflow updates `ref`, `sha`, `version`,
-`codex`, the fields derived from the manifest, and `stats`. A human
-edits it only to withdraw a plugin (delete the file).
+`codex`, the fields derived from the manifest, and `stats`. It is edited
+by hand only to withdraw a plugin (delete the file).
 
 ### Generated artifacts
 
