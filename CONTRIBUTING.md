@@ -55,7 +55,10 @@ path, and you remain responsible for what your agent commits, opens or
 comments under your name. In short:
 
 - **An issue first.** Every pull request references an existing issue
-  (`Closes #N`); open the issue when none exists.
+  (`Closes #N`); open the issue when none exists. An assigned issue is
+  taken, and so is one somebody took in a comment less than two weeks
+  ago. Otherwise, say on it that you take it before you start: it is
+  yours for two weeks.
 - **A branch, never `main`.** `type/short-description`. Commit messages
   and pull request titles follow
   [Conventional Commits](https://www.conventionalcommits.org/),
