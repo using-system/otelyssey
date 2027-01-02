@@ -1,0 +1,36 @@
+{
+  "name": "impact-sdk-setup",
+  "description": "Connect your app to Impact AI with Codex. Set up supported model and tool tracing, preserve existing telemetry, and verify your first Trace.",
+  "categories": [
+    "instrumentation",
+    "backend"
+  ],
+  "repository": "Impact-AI/foundry-agents",
+  "path": "plugins/impact-sdk-setup",
+  "ref": "v0.1.0",
+  "sha": "6f38fd2dabcda48dafb135d221aef34e12944d4b",
+  "version": "0.1.0-rc.7",
+  "author": {
+    "name": "Impact AI",
+    "url": "https://impact.ai"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://docs.impact.ai/quickstart",
+  "keywords": [
+    "telemetry",
+    "opentelemetry",
+    "sdk",
+    "instrumentation"
+  ],
+  "skills": true,
+  "mcp": {},
+  "hooks": null,
+  "submitted_in": 299,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T17:48:08Z"
+  }
+}
