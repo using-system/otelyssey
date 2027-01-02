@@ -70,6 +70,9 @@ plugins:
   - repo: rknightion/otel-instrumentation-skills
     subdir: "plugins/otel-instrumentation-skills"
     ref: "6c8c173ad90c5e5f7b28e5511bc7f7053651e92b"
+  - repo: using-system/otelyssey
+    subdir: "plugins/otelyssey-guide"
+    ref: "6db51694d379dde92d24e9f558d938e9ef86b1ee"
   - repo: omarmhaimdat/pepe
     ref: "8bee11618ef52dd1873b3d77b26a086aa8aeb209"
   - repo: DataDog/pup
