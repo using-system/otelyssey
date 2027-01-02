@@ -12,8 +12,8 @@ It looks at your languages, the OpenTelemetry already there, your Collector's co
 names two or three plugins at most, why each one fits, what it needs, and the command that installs it in your agent.
 When nothing fits, it says so.
 
-- **otelyssey learns nothing about your project.** The catalogue is downloaded whole, and your own agent makes the
-  comparison.
+- **Your project is not sent to otelyssey.** Your own agent makes the comparison: it downloads the whole catalogue, then
+  the file of each plugin it would keep.
 - **It does not look for secrets.** The name of a variable is enough; `.env` and configuration files stay closed.
 - **Nothing is installed without your yes.**
 - **One skill, nothing else**: no hook, no server, no script.

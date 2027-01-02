@@ -9,11 +9,13 @@ from pathlib import Path
 import pytest
 
 from scripts import build, validate
+from tests import test_site
 
 ROOT = Path(__file__).parent.parent
 PLUGIN = ROOT / "plugins" / "otelyssey-guide"
 SKILL = PLUGIN / "skills" / "recommend-plugins" / "SKILL.md"
 SITE = "https://using-system.github.io/otelyssey/api/plugins.json"
+ONE = "https://using-system.github.io/otelyssey/api/plugins/<name>.json"
 RAW = f"https://raw.githubusercontent.com/{build.MARKETPLACE_REPO}/main"
 COMMANDS = [
     line.strip()
@@ -60,6 +62,7 @@ def test_the_skill_fetches_the_catalogue_and_nothing_else():
     text = SKILL.read_text()
     assert set(re.findall(r"https?://[^\s`'\"?)]+", text)) == {
         SITE,
+        ONE,
         f"{RAW}/marketplace.json",
         f"{RAW}/marketplace/<name>/README.md",
     }
@@ -75,27 +78,37 @@ def test_the_fallback_lists_every_plugin(tmp_path):
 
 
 @pytest.mark.skipif(shutil.which("jq") is None, reason="needs jq")
-def test_the_site_filters_read_its_catalogue(tmp_path):
-    review = {"of_listed_version": True, "best_for": "b", "score_without": 3, "score_with": 7}
-    plugin = {
-        "name": "one",
-        "categories": ["backend"],
-        "needs": [],
-        "hooks": "none",
-        "hooks_detail": "No hooks",
-        "publisher_text": {"author": "a", "description": "d", "keywords": []},
-        "skill_list": [{"name": "s", "description": "d", "compatibility": "Python"}],
-        "install": {"codex": {"label": "Codex CLI", "steps": []}},
-        "review": review,
-    }
-    (tmp_path / "api.json").write_text(json.dumps({"plugins": [plugin]}))
-    listing, steps = (c.split(" | ", 1)[1] for c in COMMANDS if c.startswith(f"curl -fsSL {SITE}"))
-    out = json.loads(run(f"{listing} < api.json", tmp_path))
-    assert (out["author"], out["review"]["score_with"]) == ("a", 7)
-    steps = steps.replace("<name>", "one").replace("<agent>", "codex")
-    kept = json.loads(run(f"{steps} < api.json", tmp_path))
-    assert kept["install"]["label"] == "Codex CLI" and kept["review"] == review
-    assert kept["skill_list"] == plugin["skill_list"]
+def test_the_site_filters_read_what_the_site_writes(tmp_path):
+    small = {"usefulness": 2, "accuracy": 4, "clarity": 4, "setup": 3}
+    trials = [{"task": "t", "without": 5, "with": 6.9, "why": ""}]
+    records = [test_site.record(), test_site.record("earlier")]
+    reviews = [
+        test_site.review(sha=records[0]["sha"], ratings=small, trials=trials),
+        test_site.review("earlier", sha="2" * 40),  # of another release than the listed one
+    ]
+    written = test_site.built(tmp_path, records, reviews)
+
+    def read(address: str, name: str = "") -> list[dict]:
+        fetch, query = command(f"curl -fsSL {address} ").split(" | ", 1)
+        path = fetch.rpartition("/otelyssey/")[2].replace("<name>", name)
+        (tmp_path / "answer.json").write_text(written[path])
+        query = query.replace("<agent>", "codex").replace("jq '", "jq -c '")
+        out = run(f"{query} < answer.json", tmp_path)
+        return [json.loads(line) for line in out.splitlines()]
+
+    listed = {plugin["name"]: plugin for plugin in read(SITE)}
+    assert listed["alpha"]["description"] == records[0]["description"]
+    assert listed["alpha"]["review"] == {"effect": "none", "best_for": reviews[0]["best_for"]}
+    (kept,) = read(ONE, "alpha")
+    assert kept["review"]["effect"] == "none" and kept["install"]["steps"]
+    assert {"needs", "hooks_detail", "skill_list"} <= set(kept)
+    (earlier,) = read(ONE, "earlier")
+    assert listed["earlier"]["review"] is None and earlier["review"] is None
+
+
+def test_the_skill_holds_no_bound_of_its_own():
+    # the website says what a review shows, and the guide repeats it
+    assert not re.search(r"score_|\d points?\b", SKILL.read_text())
 
 
 CONFIGURATION = {
