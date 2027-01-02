@@ -60,6 +60,12 @@ def test_valid_record_has_no_errors():
         ("repository", "using-system/oddyssey\n", "repository"),
         ("repository", "not-a-repo", "repository"),
         ("sha", "abc", "sha"),
+        ("sha", "0" * 40 + "\n", "sha"),
+        ("name", "oddyssey\n", "name: not"),
+        ("homepage", "https://example.com\n", "homepage: not"),
+        ("admitted_at", "2026-09-19\n", "admitted_at"),
+        ("stats", {**RECORD["stats"], "refreshed_at": "2026-09-19T00:00:00Z\n"}, "refreshed_at"),
+        ("mcp", {"x\n": {"type": "sse", "url": "https://example.com"}}, "mcp"),
         ("stats", {"stars": 1}, "stats"),
         ("homepage", "javascript:alert(1)", "homepage"),
         ("homepage", "https://contoso.example/a b", "homepage"),
@@ -119,6 +125,41 @@ def test_write_and_load_round_trip(tmp_path: Path):
     assert path == tmp_path / ".store" / "oddyssey.json"
     assert json.loads(path.read_text()) == RECORD
     assert store.load_store(tmp_path) == {"oddyssey": RECORD}
+
+
+def test_a_write_that_fails_keeps_the_record(tmp_path: Path):
+    path = store.write_record(tmp_path, RECORD)
+    with pytest.raises(ValueError):
+        store.write_record(tmp_path, {**RECORD, "description": "\ud800"})
+    assert json.loads(path.read_text()) == RECORD
+
+
+def test_a_write_cut_short_keeps_the_record(tmp_path: Path, monkeypatch):
+    path = store.write_record(tmp_path, RECORD)
+    write = Path.write_bytes
+
+    def full(self, data):
+        write(self, data[:10])
+        raise OSError("no space left")
+
+    monkeypatch.setattr(Path, "write_bytes", full)
+    with pytest.raises(OSError):
+        store.write_record(tmp_path, {**RECORD, "version": "9.9.9"})
+    assert json.loads(path.read_text()) == RECORD
+    assert list(path.parent.iterdir()) == [path]
+
+
+def test_a_write_in_progress_is_not_a_record(tmp_path: Path, monkeypatch):
+    seen = []
+    replace = store.os.replace
+
+    def reading(source, target):
+        seen.append((Path(source).exists(), store.load_store(tmp_path)))
+        replace(source, target)
+
+    monkeypatch.setattr(store.os, "replace", reading)
+    store.write_record(tmp_path, RECORD)
+    assert seen == [(True, {})]
 
 
 def test_write_is_canonical(tmp_path: Path):
@@ -186,6 +227,7 @@ def test_mcp_servers_of_the_schemas_shape_are_valid():
         # the schema's cwd: the plugin's root or data directory, never the user's
         ({"s": {"type": "stdio", "command": "x", "cwd": "work"}}, "not a stdio"),
         ({"s": {"type": "stdio", "command": "x", "cwd": "../x"}}, "not a stdio"),
+        ({"s": {"type": "stdio", "command": "x", "cwd": "${PLUGIN_ROOT}\n"}}, "not a stdio"),
         # a backtick would close the code block the page puts the servers in
         ({"s": {"type": "stdio", "command": "x", "args": ["```"]}}, "backtick"),
         ({"s": {"type": "streamable-http", "url": "https://x.example/\n"}}, "control"),

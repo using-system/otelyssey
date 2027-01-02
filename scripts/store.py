@@ -4,23 +4,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 CATEGORIES = ("instrumentation", "collector", "backend", "observability")
-NAME_RE = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
+NAME_RE = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\Z")
 REPO_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+\Z")
-SHA_RE = re.compile(r"^[0-9a-f]{40}$")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
-URL_RE = re.compile(r"^https://[^\s()<>\[\]]+$")  # no whitespace, no markdown link character
+SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\Z")
+STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z")
+URL_RE = re.compile(r"^https://[^\s()<>\[\]]+\Z")  # no whitespace, no markdown link character
 # plain characters only, in a version, a segment of the path, a segment of the ref
 PLAIN = r"[A-Za-z0-9._@+-]+"
 PLAIN_RE = re.compile(rf"^{PLAIN}\Z")
 PLAIN_PATH_RE = re.compile(rf"^{PLAIN}(?:/{PLAIN})*\Z")
 PLAIN_RULE = "only letters, digits and . _ @ + -"
-MCP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+MCP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 MCP_KEYS = {
     "stdio": {"type", "command", "args", "env", "cwd"},
     "streamable-http": {"type", "url", "headers"},
@@ -28,7 +29,7 @@ MCP_KEYS = {
 }
 MCP_TYPES = tuple(MCP_KEYS)  # a tuple: `in` compares, where a dict would hash a list
 # the schema's cwd: plugin-relative, or rooted at the plugin's root or data directory
-MCP_CWD_RE = re.compile(r"^(?:\./|\$\{PLUGIN_ROOT\}(?:/|$)|\$\{PLUGIN_DATA\}(?:/|$))")
+MCP_CWD_RE = re.compile(r"^(?:\./|\$\{PLUGIN_ROOT\}(?:/|\Z)|\$\{PLUGIN_DATA\}(?:/|\Z))")
 # OpenCode substitutes these in its configuration, where the page puts the servers: a
 # plugin's value must not make it read the user's environment or files beyond ${VAR}'s
 OPENCODE_SUBSTITUTION_RE = re.compile(r"\{(?:env|file):")
@@ -242,7 +243,13 @@ def write_record(root: Path, record: dict) -> Path:
     directory = root / ".store"
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{record['name']}.json"
-    path.write_text(canonical(record), encoding="utf-8")
+    # a write that fails leaves the record as it was, and nothing beside it
+    temporary = path.with_suffix(".tmp")
+    try:
+        temporary.write_bytes(canonical(record).encode("utf-8"))
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
     return path
 
 

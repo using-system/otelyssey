@@ -7,13 +7,41 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
+import shutil
+import signal
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from scripts import derive, gitrepo, smoke, stats, store, validate
 
 SmokeFn = Callable[[str, Path, Path], dict[str, dict]]
+PLUGIN_SECONDS = 300  # a whole nightly takes under two minutes
+
+
+class TooSlow(Exception):
+    """Not an OSError, which the code it interrupts would take for a failure of its own."""
+
+
+@contextmanager
+def _at_most(seconds: int) -> Iterator[None]:
+    def stop(signum, frame):
+        raise TooSlow(f"not done after {seconds} s")
+
+    signal.signal(signal.SIGALRM, stop)
+    signal.alarm(seconds)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+
+
+def _failed(ref: str, errors: list[str]) -> dict:
+    """The errors quote the plugin: kept to a few printable lines, which the nightly can hand
+    to the command that opens the issue."""
+    lines = ["".join(c if c.isprintable() else " " for c in e[:500]) for e in errors[:20]]
+    return {"status": "failed", "ref": ref, "errors": lines}
 
 
 def _install_errors(result: dict[str, dict]) -> list[str]:
@@ -41,62 +69,79 @@ def follow(root: Path, workdir: Path, smoke_fn: SmokeFn | None = None) -> dict[s
     the record's values stand in for the repository's when its API cannot be read.
     A release whose schema Codex does not read leaves Codex on the record's previous one,
     until a release it reads.
+    Any error on one plugin, or PLUGIN_SECONDS spent on it, is its own failure: the others go on.
     """
     result: dict[str, dict] = {}
     for name, record in store.load_store(root).items():
+        ref = record["ref"]
         try:
-            ref, sha, tagged = gitrepo.release(record["repository"], record["path"])
+            with _at_most(PLUGIN_SECONDS):
+                ref, sha, tagged = gitrepo.release(record["repository"], record["path"])
+                result[name] = _follow_one(root, workdir / name, record, ref, sha, tagged, smoke_fn)
         except gitrepo.RepositoryError as error:
-            errors = [f"repository: unreadable ({error})"]
-            result[name] = {"status": "failed", "ref": record["ref"], "errors": errors}
-            continue
-        if ref == record["ref"] and (tagged or sha == record["sha"]):
-            result[name] = {"status": "unchanged", "ref": ref, "errors": []}
-            continue
-        check = validate.validate(
-            record["repository"], sha, record["path"], name, "", workdir / name
-        )
-        version = check["manifest"].get("version")
-        if not tagged and version is None and record["ref"] != ref:
-            # the record was on a tag, and the plugin is at neither the latest tag nor the head
-            errors = ["plugin.json: at neither the latest release tag nor the default branch"]
-            result[name] = {"status": "failed", "ref": ref, "errors": errors + check["errors"]}
-            continue
-        if not tagged and version in (record["version"], None):
-            # the head moved without a release: a work-in-progress commit, valid or not
-            result[name] = {"status": "unchanged", "ref": ref, "errors": []}
-            continue
-        if check["errors"]:
-            result[name] = {"status": "failed", "ref": ref, "errors": check["errors"]}
-            continue
-        if smoke_fn is not None:
-            checkout = workdir / name / "checkout"
-            plugin_dir = checkout / record["path"] if record["path"] else checkout
-            errors = _install_errors(smoke_fn(name, plugin_dir, workdir / name / "smoke"))
-            if errors:
-                result[name] = {"status": "failed", "ref": ref, "errors": errors}
-                continue
-        repinned = {**record, "ref": ref, "sha": sha, "version": version}
-        if validate.codex_reads(check["manifest"]):
-            repinned.pop("codex", None)
-        else:
-            repinned.setdefault("codex", {key: record[key] for key in store.PIN})
-        try:
-            meta = derive.fetch_metadata(record["repository"], stats.token_from_env())
-        except (OSError, http.client.HTTPException, ValueError):
-            # the record's values stand in for the repository's: an unreadable API neither
-            # holds a release back nor empties what the repository had given
-            meta = derive.from_record(record)
-        repinned, _ = derive.resync(repinned, check, meta)
-        try:
-            store.write_record(root, repinned)
-        except ValueError as error:
-            # the value the store refuses is the plugin's: the contributor fixes the file named
-            source = "mcp.json" if str(error).startswith("mcp") else "plugin.json"
-            result[name] = {"status": "failed", "ref": ref, "errors": [f"{source}: {error}"]}
-            continue
-        result[name] = {"status": "updated", "ref": ref, "errors": []}
+            result[name] = _failed(ref, [f"repository: unreadable ({error})"])
+        except Exception as error:
+            # whatever one plugin does, the others are followed
+            result[name] = _failed(ref, [f"follow: {type(error).__name__}: {error}"])
+        finally:
+            # its checkout and its installs: the disk is the next plugin's
+            shutil.rmtree(workdir / name, ignore_errors=True)
     return result
+
+
+def _follow_one(
+    root: Path,
+    workdir: Path,
+    record: dict,
+    ref: str,
+    sha: str,
+    tagged: bool,
+    smoke_fn: SmokeFn | None,
+) -> dict:
+    """The result of one record (see follow), its repository's release being ref at sha."""
+    unchanged = {"status": "unchanged", "ref": ref, "errors": []}
+    if ref == record["ref"] and (tagged or sha == record["sha"]):
+        return unchanged
+    name = record["name"]
+    check = validate.validate(record["repository"], sha, record["path"], name, "", workdir)
+    if any(error.startswith("repository:") for error in check["errors"]):
+        # not checked out, too large among others: nothing is known of its version
+        return _failed(ref, check["errors"])
+    version = check["manifest"].get("version")
+    if not tagged and version is None and record["ref"] != ref:
+        # the record was on a tag, and the plugin is at neither the latest tag nor the head
+        errors = ["plugin.json: at neither the latest release tag nor the default branch"]
+        return _failed(ref, errors + check["errors"])
+    if not tagged and version in (record["version"], None):
+        # the head moved without a release: a work-in-progress commit, valid or not
+        return unchanged
+    if check["errors"]:
+        return _failed(ref, check["errors"])
+    if smoke_fn is not None:
+        checkout = workdir / "checkout"
+        plugin_dir = checkout / record["path"] if record["path"] else checkout
+        errors = _install_errors(smoke_fn(name, plugin_dir, workdir / "smoke"))
+        if errors:
+            return _failed(ref, errors)
+    repinned = {**record, "ref": ref, "sha": sha, "version": version}
+    if validate.codex_reads(check["manifest"]):
+        repinned.pop("codex", None)
+    else:
+        repinned.setdefault("codex", {key: record[key] for key in store.PIN})
+    try:
+        meta = derive.fetch_metadata(record["repository"], stats.token_from_env())
+    except (OSError, http.client.HTTPException, ValueError):
+        # the record's values stand in for the repository's: an unreadable API neither
+        # holds a release back nor empties what the repository had given
+        meta = derive.from_record(record)
+    repinned, _ = derive.resync(repinned, check, meta)
+    try:
+        store.write_record(root, repinned)
+    except ValueError as error:
+        # the value the store refuses is the plugin's: the contributor fixes the file named
+        source = "mcp.json" if str(error).startswith("mcp") else "plugin.json"
+        return _failed(ref, [f"{source}: {error}"])
+    return {"status": "updated", "ref": ref, "errors": []}
 
 
 def main(argv: list[str] | None = None) -> int:

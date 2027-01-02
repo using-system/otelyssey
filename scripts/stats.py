@@ -7,7 +7,6 @@ import datetime as dt
 import json
 import os
 import sys
-import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -51,7 +50,7 @@ def refresh(root: Path, token: str | None) -> tuple[list[str], dict[str, str]]:
     for name, record in store.load_store(root).items():
         try:
             new = counts(fetch_raw(record["repository"], token))
-        except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as error:
+        except Exception as error:
             failed[name] = f"{record['repository']}: {error}"
             continue
         if any(new[key] != record["stats"][key] for key in COUNTS):

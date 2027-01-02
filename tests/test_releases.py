@@ -1,4 +1,6 @@
 import json
+import signal
+import time
 from pathlib import Path
 
 import pytest
@@ -216,6 +218,24 @@ def test_untagged_broken_head_with_a_version_bump_is_a_failure(tmp_path: Path, m
         "main",
         ["plugin.json: not JSON"],
     )
+
+
+def test_untagged_head_that_cannot_be_checked_out_is_a_failure(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    branch_record(root)
+    untagged(monkeypatch, "4" * 40)
+    refused = {
+        "sha": "4" * 40,
+        "manifest": {},
+        "skills": False,
+        "mcp": {},
+        "errors": ["repository: larger than 1 GB"],
+        "notes": [],
+    }
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(refused, at="4" * 40))
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert (result["status"], result["ref"]) == ("failed", "main")
+    assert result["errors"] == ["repository: larger than 1 GB"]
 
 
 def test_untagged_updated_when_the_manifest_version_changed(tmp_path: Path, monkeypatch):
@@ -469,3 +489,111 @@ def test_the_codex_pin_holds_until_a_release_codex_reads(tmp_path: Path, monkeyp
     assert follow_to(root, monkeypatch, releases.validate.SCHEMA_1_1_URL)["codex"] == pin
     path.write_text(json.dumps(before))
     assert "codex" not in follow_to(root, monkeypatch, releases.validate.SCHEMA_URL)
+
+
+def two_plugins(tmp_path: Path, monkeypatch, first) -> dict[str, dict]:
+    """The follow of a store of two, both with a new release: `first` stands for the
+    validation of the first one, the second one validates."""
+    root = store_with(tmp_path)
+    record = json.loads((root / ".store" / "oddyssey.json").read_text())
+    (root / ".store" / "first.json").write_text(json.dumps({**record, "name": "first"}))
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+
+    def validate(repository, ref, path, name, version, workdir):
+        return first() if name == "first" else PASSING
+
+    monkeypatch.setattr(releases.validate, "validate", validate)
+    result = releases.follow(root, tmp_path / "work")
+    assert json.loads((root / ".store" / "first.json").read_text())["ref"] == "v1.13.0"
+    assert json.loads((root / ".store" / "oddyssey.json").read_text())["ref"] == "v1.14.0"
+    assert (result["first"]["status"], result["first"]["ref"]) == ("failed", "v1.14.0")
+    assert result["oddyssey"]["status"] == "updated"
+    return result
+
+
+@pytest.mark.parametrize("error", [RecursionError("too deep"), UnicodeError("bytes"), KeyError()])
+def test_an_error_on_one_plugin_is_its_own_failure(tmp_path: Path, monkeypatch, error):
+    def first():
+        raise error
+
+    result = two_plugins(tmp_path, monkeypatch, first)
+    assert result["first"]["errors"][0].startswith(f"follow: {type(error).__name__}")
+
+
+def test_a_directory_that_cannot_be_read_is_its_plugins_failure(tmp_path: Path, monkeypatch):
+    closed, plugin_dir = tmp_path / "closed", tmp_path / "plugin"
+    closed.mkdir(mode=0)
+    plugin_dir.mkdir()
+    (plugin_dir / "skills").symlink_to(closed)
+    result = two_plugins(
+        tmp_path, monkeypatch, lambda: releases.validate.check_components(plugin_dir)
+    )
+    assert result["first"]["errors"][0].startswith("follow: PermissionError")
+
+
+def test_an_error_before_the_release_is_known_names_the_records_ref(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+
+    def failing(repository):
+        raise UnicodeError("bytes")
+
+    monkeypatch.setattr(releases.gitrepo, "list_tags", failing)
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert (result["status"], result["ref"]) == ("failed", "v1.13.0")
+
+
+def test_a_slow_plugin_is_its_own_failure(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(releases, "PLUGIN_SECONDS", 1)
+    started = time.monotonic()
+    result = two_plugins(tmp_path, monkeypatch, lambda: time.sleep(10))
+    assert time.monotonic() - started < 5
+    assert result["first"]["errors"] == ["follow: TooSlow: not done after 1 s"]
+
+
+def test_the_time_limit_is_not_taken_for_an_unreadable_api(tmp_path: Path, monkeypatch):
+    # the metadata's reader goes on without the API on an OSError: the limit is not one
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases, "PLUGIN_SECONDS", 1)
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+    monkeypatch.setattr(releases.validate, "validate", fake_validate(PASSING))
+    monkeypatch.setattr(releases.derive, "fetch_metadata", lambda *a: time.sleep(10))
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert (result["status"], result["errors"]) == (
+        "failed",
+        ["follow: TooSlow: not done after 1 s"],
+    )
+    assert json.loads((root / ".store" / "oddyssey.json").read_text())["ref"] == "v1.13.0"
+
+
+def test_the_time_limit_ends_with_the_plugin(tmp_path: Path, monkeypatch):
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: {"v1.13.0": "1" * 40})
+    releases.follow(root, tmp_path / "work")
+    assert signal.alarm(0) == 0
+
+
+def test_the_errors_reported_are_bounded_printable_lines(tmp_path: Path, monkeypatch):
+    errors = ["plugin.json: unknown keys a\x00b\ud800c\nd", "x" * 200_000] + ["y"] * 10_000
+    failing = {**PASSING, "errors": errors}
+    reported = two_plugins(tmp_path, monkeypatch, lambda: failing)["first"]["errors"]
+    assert reported[0] == "plugin.json: unknown keys a b c d"
+    assert all(e.isprintable() for e in reported)
+    assert len("\n".join(reported)) < 20_000
+
+
+@pytest.mark.parametrize("outcome", ["updated", "failed", "error"])
+def test_nothing_of_a_plugin_stays_on_disk_once_it_is_done(tmp_path: Path, monkeypatch, outcome):
+    root = store_with(tmp_path)
+    monkeypatch.setattr(releases.gitrepo, "list_tags", lambda repository: TAGS)
+
+    def validate(repository, ref, path, name, version, workdir):
+        (workdir / "checkout").mkdir(parents=True)
+        (workdir / "checkout" / "file").write_text("x")
+        if outcome == "error":
+            raise KeyError("x")
+        return {**PASSING, "errors": ["plugin.json: no"] if outcome == "failed" else []}
+
+    monkeypatch.setattr(releases.validate, "validate", validate)
+    result = releases.follow(root, tmp_path / "work")["oddyssey"]
+    assert result["status"] == ("updated" if outcome == "updated" else "failed")
+    assert not (tmp_path / "work" / "oddyssey").exists()
