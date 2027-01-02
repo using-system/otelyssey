@@ -68,8 +68,9 @@ store.
   content, not a protection against a malicious author (#209).
 - **Releases are followed automatically.** The nightly workflow reads
   each admitted plugin's latest release (a tag, or a new version on the
-  default branch while the latest tag lacks the plugin), replays the format
-  and install validation on it, and re-pins the marketplace only when it
+  default branch when there is no tag or the latest one lacks the
+  plugin), replays the format and install validation on it, and re-pins
+  the marketplace only when it
   passes; a failure opens an issue for the contributor. The
   contributor never re-submits for a new version.
 - **Two layers, one owner each.** What the format fixes is
@@ -116,7 +117,7 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 | `categories` | a non-empty ordered list of distinct values among instrumentation, collector, backend, observability, the principal first, ruled by the review from the plugin's content (every category a named skill justifies) |
 | `repository` | `owner/repo`, public GitHub |
 | `path` | the plugin's directory inside the repository, empty at the root; plain characters only, letters, digits and `. _ @ + -` between slashes, as in `ref` and `version` |
-| `ref` | the release tag admitted or last followed, or the default branch when the latest tag lacks the plugin |
+| `ref` | the release tag admitted or last followed, or the default branch when there is no tag or the latest one lacks the plugin |
 | `sha` | the 40-hex commit `ref` resolved to when admitted or last followed |
 | `version` | `plugin.json`'s version at that sha |
 | `codex` | optional, present when Codex does not read the schema of that release (1.1.0, openai/codex#68670): the `ref`, `sha` and `version` of the last release it reads, or null when the store never had one |
@@ -300,13 +301,13 @@ cannot be told from the path: the ref is one segment (or GitHub's
    agent never sees it: the GitHub MCP server strips HTML comments and
    escapes quotes in every body it returns (settled by the first run,
    #5), so the comment also states in backticks what the review rules
-   on - name, version, repository, path, tag, full sha - and the agent
+   on - name, version, repository, path, ref, full sha - and the agent
    never re-derives what the gates established.
 
 ### review (gh-aw, engine copilot, on `format-ok` labelled)
 
 Inputs: the intake comment's facts (name, version, repository, path,
-tag, sha), the plugin at the sha (`plugin.json`, the README, every
+ref, sha), the plugin at the sha (`plugin.json`, the README, every
 `SKILL.md`, `mcp.json` when it exists, the other files the comment
 names for their servers, and a skill's annex files when
 the manifest, the README, the `SKILL.md` files and `mcp.json` leave
@@ -344,7 +345,8 @@ redirects to a site that lists no vendor, #212). The agent:
   ruling's first line, an enum the admission reads and bounds.
 
 Bounds: `max-ai-credits` per run, one comment at most per run, a
-read-only shell, network limited to GitHub, the contributor's content
+read-only shell, network limited to gh-aw's defaults, GitHub,
+agent-plugins.org and opentelemetry.io, the contributor's content
 treated as untrusted (the agentic workflows read below gh-aw's
 `approved` integrity on purpose, since a submission is external by
 definition; no shell execution of plugin content).
