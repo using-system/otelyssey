@@ -24,11 +24,8 @@ SINGLE_RE = re.compile(r"'((?:[^']|'')*)'")
 
 def one_line(value: str, limit: int) -> str:
     """One line of printable characters, cut at a word when it is longer than the limit."""
-    line = " ".join("".join(c if c.isprintable() else " " for c in value).split())
-    if len(line) <= limit:
-        return line
-    # the character at the cut too: a word that ends right there stays whole
-    return (line[:limit].rpartition(" ")[0] or line[: limit - 1]).rstrip(" ,;:.") + "…"
+    line = "".join(c if c.isprintable() else " " for c in value)
+    return store.cut(" ".join(line.split()), limit)
 
 
 def _unescaped(escape: re.Match) -> str:

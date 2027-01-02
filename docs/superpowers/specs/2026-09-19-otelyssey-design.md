@@ -130,6 +130,16 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 | `admitted_at` | UTC date |
 | `stats` | `stars`, `forks`, `watchers`, `refreshed_at` |
 
+The plugin formats bound none of these texts, the store does (#307), well
+above what the listed plugins use, so that one plugin cannot fill the
+pages and the catalogs: `description` 1000 characters, `license` and the
+author's name 100, `homepage` and the author's url 500, the author's email
+254, 50 `keywords` of 64. `derive.py` keeps to them: it cuts a
+text at a word and leaves out a link, an address or a keyword that is too
+long, so none holds a submission or a release back. What cannot be cut
+without changing what is installed is refused: a `version` over 100
+characters, `mcp` over 20,000 as JSON.
+
 The record is written by the pipeline only: the admission pull request
 creates it, the nightly workflow updates `ref`, `sha`, `version`,
 `codex`, the fields derived from the plugin, and `stats`. It is edited

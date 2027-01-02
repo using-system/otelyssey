@@ -104,20 +104,6 @@ def test_a_frontmatter_never_closed_or_not_text_says_nothing(tmp_path: Path):
     assert [s["description"] for s in read(write(tmp_path, files))] == [""] * 4
 
 
-@pytest.mark.parametrize(
-    "value,cut",
-    [
-        ("a" * 10, "a" * 10),
-        ("one two three", "one two\u2026"),
-        ("one two, three", "one two\u2026"),
-        ("a" * 11, "a" * 9 + "\u2026"),
-        ("one seven four", "one seven\u2026"),
-    ],
-)
-def test_a_long_text_is_cut_at_a_word(value, cut):
-    assert skills.one_line(value, 10) == cut
-
-
 def test_the_list_and_its_texts_are_bounded(tmp_path: Path):
     front = f"---\ndescription: {'word ' * 99}\ncompatibility: {'x' * 600}\n---\n"
     found = read(write(tmp_path, {f"skills/s{i:03}/SKILL.md": front for i in range(101)}))
