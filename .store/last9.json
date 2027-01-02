@@ -1,0 +1,45 @@
+{
+  "name": "last9",
+  "description": "Investigate production telemetry and manage Last9 observability resources.",
+  "categories": [
+    "backend",
+    "instrumentation"
+  ],
+  "repository": "last9/last9-mcp-server",
+  "path": "plugins/openai",
+  "ref": "v0.29.0",
+  "sha": "f063a779b7a6e0227e1b2906be3eea4b4b402c56",
+  "version": "0.1.0",
+  "author": {
+    "name": "Last9"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://last9.io/mcp",
+  "keywords": [
+    "ai",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "gemini-cli-extension",
+    "gemini-cli-extensions",
+    "mcp",
+    "monitoring",
+    "observability",
+    "vibe-coding"
+  ],
+  "skills": true,
+  "mcp": {
+    "last9": {
+      "type": "streamable-http",
+      "url": "https://app.last9.io/api/mcp?ref=openai&toolsets=investigate"
+    }
+  },
+  "submitted_in": 201,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T14:33:02Z"
+  }
+}
