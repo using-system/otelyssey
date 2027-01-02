@@ -63,7 +63,9 @@ store.
   OpenTelemetry: the backend's compatibility, from the plugin's text or
   OpenTelemetry's vendor registry, is the criterion, and the
   rule names no vendor. A plugin whose subject is neither is rejected,
-  with the reason.
+  with the reason. So is a plugin without a skill that only declares
+  remote servers for a backend its author does not make: a criterion of
+  content, not a protection against a malicious author (#209).
 - **Releases are followed automatically.** The nightly workflow reads
   each admitted plugin's latest tag, replays the format and install
   validation on that tag, and re-pins the marketplace only when it
