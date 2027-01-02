@@ -78,8 +78,10 @@ jobs:
                   errors = [r["stats_error"]]
                   opening = "The nightly refresh could not read the repository's statistics:"
                   closing = "The listing keeps the last counts read until the repository answers again."
+              # the open issues only: a closed one is a failure that is over, and a plugin
+              # followed by its branch keeps the same title for every later failure
               search = subprocess.run(
-                  ["gh", "issue", "list", "--label", "release-follow", "--state", "all",
+                  ["gh", "issue", "list", "--label", "release-follow", "--state", "open",
                    "--search", f'"{title}" in:title', "--json", "number", "--jq", "length"],
                   capture_output=True, text=True, check=False,
               )
