@@ -15,7 +15,9 @@ needs a public GitHub repository, a `plugin.json` in the
 [Agent Plugins](https://agent-plugins.org/) format, and OpenTelemetry as
 its subject: instrumentation, the Collector, a backend that ingests
 OpenTelemetry telemetry, or observability on top of it. Competing plugins
-are all listed; the marketplace never arbitrates between them.
+are all listed; the marketplace never arbitrates between them. A plugin
+without a skill that only points to a remote server is accepted from the
+maker of the backend alone: from anyone else, it brings nothing of its own.
 
 Once listed, the repository follows your releases every night: your
 latest `X.Y.Z` or `vX.Y.Z` tag when it carries the plugin, otherwise a
