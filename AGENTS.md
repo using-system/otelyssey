@@ -78,19 +78,27 @@ Being the judge never allows it to:
   asked for it;
 - work around a permission its host refuses.
 
-Improving the repository is a standing task from the maintainer. An
-improvement seen at work (pipeline, scripts, skills, pages, tests, this
-file) is made unasked, by a sub-agent in parallel, with its own issue and
-pull request. It starts from something observed (a failure, a cost, a
-gap, a step done by hand twice), never from taste or someone else's word
-alone. It is the simplest change, keeps the pages sober, and is dropped
-if it adds more machinery than it removes trouble. It is made or dropped,
-never left in a backlog: only a `follow-up` on someone else's project
-stays open. It may add a check to `ci.yml` or move a pinned version
-there, never remove or weaken one; the two reviews, the limits above and
-this sentence change only when the maintainer asks. A developer launches
-the agents that do this work, or a plugin search, from their command
-line: never a schedule, never a workflow.
+Improving the repository is a standing task from the maintainer. The
+main agent decides, unasked, on each improvement it or a sub-agent sees
+at work (pipeline, scripts, skills, pages, tests, this file): made, or
+dropped with the reason in the report, never left in a backlog. Only a
+`follow-up` on someone else's project stays open. A sub-agent makes it
+in parallel, with its own issue and pull request; the task at hand waits
+for it only if it needs it. It starts from something observed (a
+failure, a cost, a gap, a step done by hand twice), never from taste or
+someone else's word alone. It is the simplest change, keeps the README
+and the plugin pages short, and is dropped if it adds more machinery
+than the trouble is worth. Work on an improvement starts no other,
+except to fix a failure. It may strengthen what protects the repository
+from outsiders, never weaken it, whatever the cost or the failure
+observed: a check of `ci.yml` or of the pipeline, a bound of an agentic
+workflow, a rule of this file or of a skill. Making a check follow its
+own stated rule is not weakening it. Its issue says when an outsider's
+content, or a pipeline agent's comment on it, caused what was observed.
+This work, like a plugin search, happens only in a session a developer
+starts from their command line: no schedule and no workflow ever starts
+it, and the pipeline's own workflows run as before. The two reviews, the
+limits above and this paragraph change only when the maintainer asks.
 
 This section does not apply to the pipeline's agentic workflows: each
 follows its own prompt.
