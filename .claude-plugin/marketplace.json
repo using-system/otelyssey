@@ -691,6 +691,36 @@
       }
     },
     {
+      "name": "neatlogs",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/neatlogs/skills.git",
+        "path": "plugins/neatlogs",
+        "ref": "main",
+        "sha": "a722b57945ca4b0faa0640bfe55359d5653c343e"
+      },
+      "strict": true,
+      "description": "Set up application tracing and verify finalized traces in NeatLogs.",
+      "version": "1.2.44",
+      "category": "backend",
+      "keywords": [],
+      "license": "MIT",
+      "author": {
+        "name": "neatlogs",
+        "url": "https://github.com/neatlogs"
+      },
+      "mcpServers": {
+        "NeatLogs": {
+          "type": "stdio",
+          "command": "sh",
+          "args": [
+            "-c",
+            "if [ -n \"$NEATLOGS_SETUP_CLI_ENTRY\" ]; then exec \"$NEATLOGS_SETUP_CLI_NODE\" \"$NEATLOGS_SETUP_CLI_ENTRY\" mcp-proxy; fi; f=\"${XDG_CONFIG_HOME:-$HOME/.config}/neatlogs/cli-entry\"; if [ -r \"$f\" ]; then { read -r n; read -r e; } < \"$f\"; if [ -x \"$n\" ] && [ -f \"$e\" ]; then exec \"$n\" \"$e\" mcp-proxy; fi; fi; echo \"NeatLogs CLI not found. Run setup once with the NeatLogs CLI (see its README), then restart the agent.\" >&2; exit 1"
+          ]
+        }
+      }
+    },
+    {
       "name": "new-relic",
       "source": {
         "source": "url",

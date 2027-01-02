@@ -50,6 +50,9 @@ plugins:
     ref: "f352b02e46c4203157313d7d8b4c8147e14894f0"
   - repo: LogPacer/logpacer-marketplace
     ref: "e1d62893fe420523e50eadecbd1d882adb795a67"
+  - repo: neatlogs/skills
+    subdir: "plugins/neatlogs"
+    ref: "a722b57945ca4b0faa0640bfe55359d5653c343e"
   - repo: newrelic-partners/Github-Copilot-plugin
     ref: "20232c0f125f0fd9939677c4c249e46c612ac583"
   - repo: BastiDood/skills

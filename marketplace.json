@@ -571,6 +571,26 @@
       "homepage": "https://logpacer.com"
     },
     {
+      "name": "neatlogs",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/neatlogs/skills.git",
+        "path": "plugins/neatlogs",
+        "ref": "main",
+        "sha": "a722b57945ca4b0faa0640bfe55359d5653c343e"
+      },
+      "strict": true,
+      "description": "Set up application tracing and verify finalized traces in NeatLogs.",
+      "version": "1.2.44",
+      "category": "backend",
+      "keywords": [],
+      "license": "MIT",
+      "author": {
+        "name": "neatlogs",
+        "url": "https://github.com/neatlogs"
+      }
+    },
+    {
       "name": "new-relic",
       "source": {
         "source": "url",

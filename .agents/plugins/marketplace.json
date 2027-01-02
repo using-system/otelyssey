@@ -561,6 +561,28 @@
       "homepage": "https://logpacer.com"
     },
     {
+      "name": "neatlogs",
+      "description": "Set up application tracing and verify finalized traces in NeatLogs.",
+      "version": "1.2.44",
+      "keywords": [],
+      "author": {
+        "name": "neatlogs",
+        "url": "https://github.com/neatlogs"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/neatlogs/skills.git",
+        "path": "./plugins/neatlogs",
+        "ref": "main",
+        "sha": "a722b57945ca4b0faa0640bfe55359d5653c343e"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends"
+    },
+    {
       "name": "new-relic",
       "description": "Use New Relic directly in GitHub Copilot through the hosted New Relic MCP server. Query telemetry with NRQL, investigate errors, alerts, and deployments, and explore logs, traces, and dashboards in natural language.",
       "version": "0.3.0",
