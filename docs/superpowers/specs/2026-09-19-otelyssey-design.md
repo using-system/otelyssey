@@ -114,7 +114,7 @@ skills/<skill>/SKILL.md              instructions for the maintainer's agents, l
 | `description` | `plugin.json`'s, else the repository's description; neither is a `needs-changes` |
 | `categories` | a non-empty ordered list of distinct values among instrumentation, collector, backend, observability, the principal first, ruled by the review from the plugin's content (every category a named skill justifies) |
 | `repository` | `owner/repo`, public GitHub |
-| `path` | the plugin's directory inside the repository, empty at the root |
+| `path` | the plugin's directory inside the repository, empty at the root; plain characters only, letters, digits and `. _ @ + -` between slashes, as in `ref` and `version` |
 | `ref` | the admitted tag |
 | `sha` | the 40-hex commit the tag resolved to when admitted or last followed |
 | `version` | `plugin.json`'s version at that sha |

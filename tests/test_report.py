@@ -67,6 +67,13 @@ def test_green_report_states_the_facts_the_review_reads_in_backticks():
     assert "in `contoso/my-otel-plugin` at `plugins/my-otel-plugin`" in body
 
 
+def test_a_note_holds_plain_characters_only():
+    notes = ["'a&#10;b<x>`c`': not an entry the Agent Plugins format defines"]
+    body, verdict = report.render(CANDIDATE, [], {**VALIDATION, "notes": notes}, DERIVED, SMOKE)
+    assert verdict == "format-ok"
+    assert "- 'a?#10;b?x??c?': not an entry the Agent Plugins format defines" in body.splitlines()
+
+
 def test_the_report_says_which_fields_the_repository_filled():
     derived = {**DERIVED, "from_repository": ["description", "keywords"]}
     body, verdict = report.render(CANDIDATE, [], VALIDATION, derived, SMOKE)

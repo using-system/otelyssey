@@ -56,10 +56,10 @@ def test_parse_form_maps_labels_to_values():
             "https://raw.githubusercontent.com/contoso/skills/refs/heads/main/plugin.json",
             ("contoso/skills", ""),
         ),
-        # a percent-encoded path is decoded; the store accepts a space, the pages quote it
+        # a percent-encoded path is decoded; the plain characters are all accepted
         (
-            "https://github.com/contoso/skills/blob/main/my%20plugins/otel/plugin.json",
-            ("contoso/skills", "my plugins/otel"),
+            "https://github.com/contoso/skills/blob/main/.github/My_plugins%2B/otel%401.0-a/plugin.json",
+            ("contoso/skills", ".github/My_plugins+/otel@1.0-a"),
         ),
         (
             "  https://github.com/contoso/my-otel-plugin/blob/main/plugin.json  ",
@@ -92,6 +92,15 @@ def test_parse_url_gives_the_repository_and_the_path(url, expected):
         "https://github.com/contoso/my-otel-plugin/blob/main/%2Fetc/plugin.json",
         # a backtick would forge the line the review rules on
         "https://github.com/contoso/my-otel-plugin/blob/main/x%60%20in%20%60evil/plugin.json",
+        # a path holds plain characters only
+        "https://github.com/contoso/skills/blob/main/my%20plugins/otel/plugin.json",
+        "https://github.com/contoso/skills/blob/main/plugins/otel%3Cx%3E/plugin.json",
+        "https://github.com/contoso/skills/blob/main/plugins/otel%26x/plugin.json",
+        "https://github.com/contoso/skills/blob/main/a..b/plugin.json",
+        "https://github.com/contoso/skills/blob/main/plugins/otel%E2%80%8B/plugin.json",
+        "https://github.com/contoso/skills/blob/main/plugins/%C3%B4tel/plugin.json",
+        "https://github.com/contoso/skills/blob/main/plugins/otel%0A/plugin.json",
+        "https://github.com/contoso/skills%0A/blob/main/plugin.json",
         "https://github.com/contoso/my-otel-plugin/blob/main/plugin.json?raw=true",
         "https://github.com/contoso/skills/raw/refs/heads/plugin.json",
         "",

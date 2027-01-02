@@ -43,6 +43,21 @@ def test_valid_record_has_no_errors():
         ("ref", "v1.0.0`x", "ref"),
         ("version", "1.0.0`x", "version"),
         ("keywords", ["otel", "a`b"], "keywords"),
+        # plain characters only
+        ("path", "plugins/otel<x>", "path"),
+        ("path", "plugins/otel\u200b", "path"),
+        ("path", "my plugins/otel", "path"),
+        ("path", "plugins/otel\n", "path"),
+        ("path", "/plugins", "path"),
+        ("path", "plugins//otel", "path"),
+        ("path", "plugins/../otel", "path"),
+        ("ref", "main<x>", "ref"),
+        ("ref", "main\u200b", "ref"),
+        ("ref", "", "ref"),
+        ("version", "1.0.0<x>", "version"),
+        ("version", "1.0.0\u200b", "version"),
+        ("version", "", "version"),
+        ("repository", "using-system/oddyssey\n", "repository"),
         ("repository", "not-a-repo", "repository"),
         ("sha", "abc", "sha"),
         ("stats", {"stars": 1}, "stats"),
@@ -53,11 +68,11 @@ def test_valid_record_has_no_errors():
         ("author", {"name": "x", "email": ""}, "author.email"),
         ("author", {"name": "x", "url": 1}, "author.url"),
         ("author", {"name": "x", "email": None}, "author.email"),
-        ("ref", "v1.0.0\n", "ref: control character"),
-        ("version", "1.0.0\nx", "version: control character"),
+        ("ref", "v1.0.0\n", "ref: the release tag"),
+        ("version", "1.0.0\nx", "version: only"),
         ("description", "a \x1b[31mred", "description: control character"),
         ("name", "a\x7fb", "name: control character"),
-        ("path", "a\tb", "path: control character"),
+        ("path", "a\tb", "path: a relative"),
         ("license", "MIT\r", "license: control character"),
         ("homepage", "https://e.example/\x01", "homepage: control character"),
         ("keywords", ["ok", "bad\n"], "keywords: control character"),
@@ -75,6 +90,22 @@ def test_valid_record_has_no_errors():
 def test_invalid_field_is_named(field, value, fragment):
     errors = store.validate_record({**RECORD, field: value})
     assert errors and any(fragment in e for e in errors)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("path", ""),
+        ("path", ".github/plugins/a_b+c@1.0-x"),
+        ("ref", "0.1.25"),
+        ("ref", "release/1.x"),
+        ("ref", "@scope/plugin@1.2.0+build.5"),
+        ("version", "1.2.0-rc.1+build.5"),
+        ("version", "2026.12.2800"),
+    ],
+)
+def test_plain_characters_are_accepted(field, value):
+    assert store.validate_record({**RECORD, field: value}) == []
 
 
 def test_missing_field_is_named():
@@ -193,10 +224,10 @@ def test_the_codex_pin_is_optional():
         ({"ref": "v1.12.0"}, "codex: "),
         ({**PIN, "path": "x"}, "codex: "),
         ({**PIN, "ref": "v`"}, "codex.ref"),
-        ({**PIN, "ref": "v1\n"}, "codex.ref: control character"),
+        ({**PIN, "ref": "v1\n"}, "codex.ref: the release tag"),
         ({**PIN, "sha": "main"}, "codex.sha"),
         ({**PIN, "version": ""}, "codex.version"),
-        ({**PIN, "version": "1\nx"}, "codex.version: control character"),
+        ({**PIN, "version": "1\nx"}, "codex.version: only"),
     ],
 )
 def test_a_broken_codex_pin_is_named(pin, fragment):

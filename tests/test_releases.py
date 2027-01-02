@@ -404,7 +404,7 @@ def test_a_record_the_store_refuses_is_a_failed_follow(tmp_path: Path, monkeypat
     monkeypatch.setattr(releases.validate, "validate", fake_validate(tainted))
     result = releases.follow(root, tmp_path / "work")["oddyssey"]
     assert (result["status"], result["ref"]) == ("failed", "v1.14.0")
-    assert any("control character" in e for e in result["errors"])
+    assert any("version: only" in e for e in result["errors"])
     assert json.loads((root / ".store" / "oddyssey.json").read_text())["ref"] == "v1.13.0"
 
 
