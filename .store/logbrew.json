@@ -1,0 +1,47 @@
+{
+  "name": "logbrew",
+  "description": "Error tracking, logs, distributed traces, metrics, OpenTelemetry (OTLP), and product analytics your AI agent can read. Connects the hosted LogBrew MCP server and adds 4 skills to debug a production error, add error tracking to an app, read product analytics, and check a release.",
+  "categories": [
+    "backend",
+    "instrumentation"
+  ],
+  "repository": "LogBrewCo/observability",
+  "path": "plugins/logbrew",
+  "ref": "v0.3.26",
+  "sha": "f352b02e46c4203157313d7d8b4c8147e14894f0",
+  "version": "0.3.26",
+  "author": {
+    "name": "LogBrew",
+    "email": "support@logbrew.co",
+    "url": "https://logbrew.co"
+  },
+  "license": "MIT",
+  "homepage": "https://logbrew.co",
+  "keywords": [
+    "observability",
+    "error-tracking",
+    "logging",
+    "distributed-tracing",
+    "metrics",
+    "opentelemetry",
+    "product-analytics",
+    "debugging",
+    "mcp",
+    "ai-agents"
+  ],
+  "skills": true,
+  "mcp": {
+    "logbrew": {
+      "type": "streamable-http",
+      "url": "https://logbrew.co/mcp"
+    }
+  },
+  "submitted_in": 229,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T15:32:08Z"
+  }
+}
