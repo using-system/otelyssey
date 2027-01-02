@@ -417,6 +417,10 @@ def test_main_smoke_flag_passes_the_install(tmp_path: Path, monkeypatch, capsys)
     ]
 
 
+def test_an_error_is_plain_text_in_the_log():
+    assert releases._failed("v1", ["key ###[group]x"])["errors"] == ["key ## [group]x"]
+
+
 def two_jobs(tmp_path: Path, monkeypatch, output: str = "ok", **said: object) -> dict:
     """The fixture record after the nightly's two jobs on a release of its plugin.
     In the first, every host passes with this output; `said` changes its answer."""

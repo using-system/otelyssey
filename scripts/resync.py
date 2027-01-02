@@ -72,6 +72,8 @@ def main(argv: list[str] | None = None) -> int:
     for name, fields in kept.items():
         print(f"kept: {name}: {', '.join(fields)}", file=sys.stderr)
     for name, reason in skipped.items():
+        # one line, and nothing a log reads as a command
+        reason = " ".join(reason.split()).replace("##[", "# [")
         print(f"skipped: {name} ({reason})", file=sys.stderr)
     if not rewritten:
         print("nothing to rewrite")

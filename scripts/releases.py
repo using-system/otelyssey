@@ -41,7 +41,8 @@ def _failed(ref: str, errors: list[str]) -> dict:
     """The errors quote the plugin: kept to a few printable lines, which the nightly can hand
     to the command that opens the issue."""
     lines = ["".join(c if c.isprintable() else " " for c in e[:500]) for e in errors[:20]]
-    return {"status": "failed", "ref": ref, "errors": lines}
+    # a log reads `##[` as a command, wherever it stands in the line
+    return {"status": "failed", "ref": ref, "errors": [e.replace("##[", "# [") for e in lines]}
 
 
 def _install_errors(result: dict[str, dict]) -> list[str]:
