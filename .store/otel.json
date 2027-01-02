@@ -1,0 +1,51 @@
+{
+  "name": "otel",
+  "description": "OpenTelemetry (SemConv v1.29+ & GenAI), polyglot structured logging best practices, trace-log-metric correlation, PII/secret log redaction, Collector pipelines, and multi-window burn-rate SRE alerts across Python, .NET, TypeScript, Go, Java, and Kubernetes with live PostToolUse AST & Collector YAML guardrails.",
+  "categories": [
+    "instrumentation",
+    "collector",
+    "backend",
+    "observability"
+  ],
+  "repository": "Sahib-Sawhney-WH/sahibs-plugin-marketplace",
+  "path": "plugins/otel",
+  "ref": "master",
+  "sha": "de66a9c8eb3614a1297e1e737a59c53112b3bf47",
+  "version": "1.1.0",
+  "author": {
+    "name": "Sahib Sawhney",
+    "email": "sahibsawhneyprofessional@gmail.com"
+  },
+  "license": "MIT",
+  "homepage": "https://opentelemetry.io/docs/",
+  "keywords": [
+    "opentelemetry",
+    "otel",
+    "logging",
+    "structured-logging",
+    "structlog",
+    "tracing",
+    "metrics",
+    "collector",
+    "genai",
+    "sre",
+    "slo",
+    "prometheus",
+    "grafana",
+    "python",
+    "dotnet",
+    "typescript",
+    "go",
+    "java"
+  ],
+  "skills": true,
+  "mcp": {},
+  "submitted_in": 214,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T15:02:41Z"
+  }
+}
