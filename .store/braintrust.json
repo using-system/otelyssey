@@ -1,0 +1,41 @@
+{
+  "name": "braintrust",
+  "description": "Explore Braintrust traces, manage prompts and datasets, and run evaluations.",
+  "categories": [
+    "backend"
+  ],
+  "repository": "braintrustdata/braintrust-codex-plugin",
+  "path": "plugins/braintrust",
+  "ref": "v2.2.4",
+  "sha": "00451f0984327dd4a2c39a0d6a3e2fe071ec68cc",
+  "version": "2.2.4",
+  "author": {
+    "name": "Braintrust",
+    "email": "support@braintrust.dev",
+    "url": "https://www.braintrust.dev/"
+  },
+  "license": "MIT",
+  "homepage": "https://docs.braintrust.dev/integrations/developer-tools/mcp",
+  "keywords": [
+    "braintrust",
+    "evaluations",
+    "observability",
+    "mcp"
+  ],
+  "skills": false,
+  "mcp": {
+    "braintrust": {
+      "type": "streamable-http",
+      "url": "https://api.braintrust.dev/mcp"
+    }
+  },
+  "hooks": null,
+  "submitted_in": 277,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T16:52:56Z"
+  }
+}
