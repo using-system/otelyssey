@@ -356,17 +356,21 @@ definition; no shell execution of plugin content).
 `admission.yml` reads the intake comment through the REST API, writes
 `.store/<name>.json` from its candidate block plus the ruling's
 categories, `admitted_at` and zero `stats` (`scripts/admission.py`),
-refuses a record the review's latest ruling does not name (the ruling's
-first line carries the name, the version, the sha and the categories, so
-an issue edited after the ruling is not admitted, and the label alone
-admits nothing), checks the plugin still validates at its tag at the
-record's sha, pushes `admission/<name>`,
-opens the pull request labelled `admission` (`ci.yml` validates the
-record against the store schema), waits for `ci`, squash-merges, runs
-`build.py`, commits the generated artifacts to `main`, and closes the
-submission issue with `admitted` and a comment linking the plugin's
-page. One workflow chains the whole admission explicitly: no workflow
-listens to every pull request event to find the admission one.
+refuses a record the review's latest ruling is not on (the ruling's
+first line copies the name, the version, the repository, the path and
+the sha the intake states, then gives the categories, so an issue edited
+after the ruling is not admitted, and the label alone admits nothing; a
+ruling whose run was created before the intake's comment last changed is
+refused too; a refusal takes `admissible` and `format-ok` off and
+reopens the issue, which starts the intake again, once, then waits for
+an edit), checks the plugin still validates at the record's sha, pushes
+`admission/<name>`, opens the pull request labelled `admission`
+(`ci.yml` validates the record against the store schema), waits for
+`ci`, squash-merges, runs `build.py`, commits the generated artifacts to
+`main`, and closes the submission issue with `admitted` and a comment
+linking the plugin's page. One workflow chains the whole admission
+explicitly: no workflow listens to every pull request event to find the
+admission one.
 
 ## Nightly
 

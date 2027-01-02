@@ -1,9 +1,10 @@
 """The store record of an admitted submission, read back from the intake comment.
 
-The review rules and labels; this script writes. The candidate block is an HTML comment the
-agents never see (the GitHub MCP server strips it): the admission workflow reads the comment
-through the REST API, where it is intact. The one value the review contributes is the
-categories, an ordered list from an enum read from its ruling line.
+The review rules and labels; this script writes, when the ruling's line states the record's own
+facts. The candidate block is an HTML comment the agents never see (the GitHub MCP server
+strips it): the admission workflow reads the comment through the REST API, where it is intact.
+The one value the review contributes is the categories, an ordered list from an enum read from
+that line.
 """
 
 from __future__ import annotations
@@ -18,12 +19,10 @@ from pathlib import Path
 from scripts import report, store
 
 BLOCK_END = " -->"
-# the documented shape, per line, tolerant of CRLF: the categories in backticks, comma
-# separated, the principal first; a line of another shape does not match and is refused
+# the documented shape, tolerant of CRLF: the facts the intake states (report.facts), then the
+# categories in backticks, comma separated, the principal first
 RULING_RE = re.compile(
-    r"^Ruling: admissible - `[^`\n]*` `[^`\n]*` at `[^`\n]*`"
-    r" in ((?:`[^`\n]*`, )*`[^`\n]*`)[ \t\r]*$",
-    re.MULTILINE,
+    r"^Ruling: admissible - (.+) in ((?:`[^`\n]*`, )*`[^`\n]*`)[ \t\r]*$", re.MULTILINE
 )
 
 
@@ -43,19 +42,28 @@ def candidate_from_comment(body: str) -> dict:
     return candidate
 
 
-def categories_from_ruling(body: str) -> list[str]:
-    """The categories the ruling line names, the principal first, each one of the store's and
-    none twice; the last such line wins."""
-    found = RULING_RE.findall(body)
-    if not found:
-        raise ValueError("the ruling's first line names no category in the documented shape")
-    categories = re.findall(r"`([^`\n]*)`", found[-1])
+def ruled(body: str) -> tuple[str, list[str]]:
+    """The facts and the categories of the ruling's one line, the principal category first,
+    each one of the store's and none twice."""
+    found = RULING_RE.search(body)
+    if not found or len(re.findall(r"^Ruling:", body, re.MULTILINE)) != 1:
+        raise ValueError("no single ruling line, its facts then its category or categories")
+    categories = re.findall(r"`([^`\n]*)`", found[2])
     unknown = [c for c in categories if c not in store.CATEGORIES]
     if unknown:
         raise ValueError(f"the ruling's category {unknown[0]!r} is not one of the store's")
     if len(set(categories)) != len(categories):
         raise ValueError("the ruling names a category twice")
-    return categories
+    return found[1], categories
+
+
+def check_times(stated: str, began: str) -> None:
+    """ValueError unless the intake's comment was last written before the review's run began: the
+    whole review read the one the record comes from. Two RFC3339 UTC stamps, which sort."""
+    if not (store.STAMP_RE.match(stated) and store.STAMP_RE.match(began) and stated <= began):
+        raise ValueError(
+            f"the intake's comment changed after the review began ({stated!r}, {began!r})"
+        )
 
 
 def admitted(candidate: dict, issue: int, today: str, now: str, categories: list[str]) -> dict:
@@ -78,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="write the store record of an admitted submission")
     parser.add_argument("--comment-file", required=True, help="the intake comment's raw body")
     parser.add_argument("--ruling-file", required=True, help="the review's ruling, raw body")
+    parser.add_argument("--stated", required=True, help="when the intake comment last changed")
+    parser.add_argument("--began", required=True, help="when the review's run was created")
     parser.add_argument("--issue", required=True, type=int, help="the submission issue's number")
     parser.add_argument("--root", default=".", help="the repository root")
     args = parser.parse_args(argv)
@@ -89,16 +99,20 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     moment = datetime.now(UTC)
     try:
+        check_times(args.stated, args.began)
         candidate = candidate_from_comment(body)
+        facts, categories = ruled(ruling)
         record = admitted(
             candidate,
             args.issue,
             moment.strftime("%Y-%m-%d"),
             moment.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            categories_from_ruling(ruling),
+            categories,
         )
+        if facts != report.facts(record):
+            raise ValueError(f"the ruling is not on this record, {report.facts(record)}")
         path = store.write_record(Path(args.root), record)
-    except ValueError as error:
+    except (KeyError, ValueError) as error:
         print(error)
         return 1
     print(path)

@@ -33,6 +33,15 @@ def candidate_block(record: dict) -> str:
     return json.dumps(record, ensure_ascii=False).replace(">", "\\u003e")
 
 
+def facts(plugin: dict) -> str:
+    """What a ruling is on: the intake states it, the review copies it, the admission compares
+    it with the record. `/` is the repository's root, which no path of the store spells."""
+    return (
+        f"`{plugin['name']}` `{plugin['version']}` of `{plugin['repository']}` "
+        f"path `{plugin['path'] or '/'}` at `{plugin['sha']}`"
+    )
+
+
 def render(
     candidate: dict,
     errors: list[str],
@@ -55,13 +64,10 @@ def render(
     ref = candidate.get("ref", "")
     # the review reads through a sanitizer that drops HTML comments and escapes quotes: the
     # facts it rules on stand here in backticks, the full sha below, never in the block only
-    where = f"at `{candidate['path']}`" if candidate.get("path") else "at its root"
     if validation and not validation["errors"]:
-        manifest = validation["manifest"]
-        lines.append(
-            f"**Plugin**: `{manifest['name']}` `{manifest['version']}` "
-            f"in `{candidate['repository']}` {where}"
-        )
+        plugin = {**validation["manifest"], "sha": validation["sha"]}
+        plugin |= {key: candidate[key] for key in ("repository", "path")}
+        lines.append(f"**Plugin**: {facts(plugin)}")
     verdict = "format-ok"
     if validation is None:
         lines.append("**Plugin at the ref**: not run")
