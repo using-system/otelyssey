@@ -132,7 +132,9 @@ def _pin_errors(pin: dict, prefix: str = "") -> list[str]:
     """ref, sha and version stand in code spans on the pages: plain characters."""
     errors: list[str] = []
     if not isinstance(pin["ref"], str) or not PLAIN_PATH_RE.match(pin["ref"]):
-        errors.append(f"{prefix}ref: {PLAIN_RULE}, between slashes")
+        errors.append(
+            f"{prefix}ref: the release tag or the default branch, {PLAIN_RULE}, between slashes"
+        )
     if not isinstance(pin["sha"], str) or not SHA_RE.match(pin["sha"]):
         errors.append(f"{prefix}sha: not a 40-hex commit")
     if not isinstance(pin["version"], str) or not PLAIN_RE.match(pin["version"]):

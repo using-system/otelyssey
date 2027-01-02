@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -73,7 +74,9 @@ def render(
     else:
         lines.append(f"**Plugin at `{ref}`**: pass (commit `{validation['sha']}`)")
     if validation and validation.get("notes"):
-        lines += ["", "Notes (informational):"] + [f"- {one_line(n)}" for n in validation["notes"]]
+        # a note quotes a directory's name: only characters the review is shown as they are
+        notes = [re.sub(r"[&<>`]", "?", one_line(n)) for n in validation["notes"]]
+        lines += ["", "Notes (informational):"] + [f"- {n}" for n in notes]
     if verdict == "format-ok":
         if lines[-1].startswith("- "):
             lines.append("")  # closes the notes list: the next line is a paragraph, not a bullet

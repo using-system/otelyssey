@@ -71,7 +71,7 @@ def parse_url(url: str) -> tuple[str, str]:
     repository = repository[:-4] if repository.endswith(".git") else repository
     path_segments = rest[ref_length:-1]
     if not store.REPO_RE.match(repository) or any(
-        s in (".", "..") or not store.PLAIN_RE.match(s) for s in path_segments
+        s == "." or ".." in s or not store.PLAIN_RE.match(s) for s in path_segments
     ):
         raise ValueError(BAD_URL)
     return repository, "/".join(path_segments)

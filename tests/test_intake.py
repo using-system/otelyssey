@@ -96,6 +96,7 @@ def test_parse_url_gives_the_repository_and_the_path(url, expected):
         "https://github.com/contoso/skills/blob/main/my%20plugins/otel/plugin.json",
         "https://github.com/contoso/skills/blob/main/plugins/otel%3Cx%3E/plugin.json",
         "https://github.com/contoso/skills/blob/main/plugins/otel%26x/plugin.json",
+        "https://github.com/contoso/skills/blob/main/a..b/plugin.json",
         "https://github.com/contoso/skills/blob/main/plugins/otel%E2%80%8B/plugin.json",
         "https://github.com/contoso/skills/blob/main/plugins/%C3%B4tel/plugin.json",
         "https://github.com/contoso/skills/blob/main/plugins/otel%0A/plugin.json",
