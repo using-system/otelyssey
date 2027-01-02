@@ -1,8 +1,8 @@
 """The store record of an admitted submission, read back from the intake comment.
 
 The review rules and labels; this script writes, when the ruling's line states the record's own
-facts. The candidate block is an HTML comment the agents never see (the GitHub MCP server
-strips it): the admission workflow reads the comment through the REST API, where it is intact.
+facts. The candidate block is an HTML comment for this script, read through the REST API; the
+agents can see it and never rule on it.
 The one value the review contributes is the categories, an ordered list from an enum read from
 that line.
 """
