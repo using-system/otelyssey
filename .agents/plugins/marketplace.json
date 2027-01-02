@@ -139,6 +139,28 @@
       "homepage": "https://github.com/elastic/agent-plugin"
     },
     {
+      "name": "glassray",
+      "description": "Set up tracing, investigate traces, create and calibrate Glassray evaluators, test fixes and write their pull requests with your coding agent.",
+      "version": "0.6.0",
+      "keywords": [],
+      "author": {
+        "name": "Glassray"
+      },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/glassray/agent-plugin.git",
+        "path": "./plugins/glassray",
+        "ref": "main",
+        "sha": "fe6fa7708056ed4af58b2ae16f21d6756be75733"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Backends",
+      "homepage": "https://glassray.ai"
+    },
+    {
       "name": "grafana-cloud-mcp",
       "description": "For Grafana Cloud: a hosted MCP server with OAuth sign-in for dashboards, metrics, logs, traces, alerts, and incidents. Nothing to install.",
       "version": "0.3.2",

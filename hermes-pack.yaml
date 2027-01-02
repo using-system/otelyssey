@@ -12,6 +12,9 @@ plugins:
     ref: "857cecf40383335b90fffb8bf67c5b0dd2447a64"
   - repo: elastic/agent-plugin
     ref: "e08fe1d91aa19b2cd0f1e1474cc0261d935be698"
+  - repo: glassray/agent-plugin
+    subdir: "plugins/glassray"
+    ref: "fe6fa7708056ed4af58b2ae16f21d6756be75733"
   - repo: grafana/ai-marketplace
     subdir: "kiro/grafana-cloud-mcp"
     ref: "547f63fd81472e6c2326e2652b0dabf54ba6b97b"

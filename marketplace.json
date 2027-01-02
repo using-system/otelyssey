@@ -177,6 +177,26 @@
       "homepage": "https://github.com/elastic/agent-plugin"
     },
     {
+      "name": "glassray",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/glassray/agent-plugin.git",
+        "path": "plugins/glassray",
+        "ref": "main",
+        "sha": "fe6fa7708056ed4af58b2ae16f21d6756be75733"
+      },
+      "strict": true,
+      "description": "Set up tracing, investigate traces, create and calibrate Glassray evaluators, test fixes and write their pull requests with your coding agent.",
+      "version": "0.6.0",
+      "category": "backend",
+      "keywords": [],
+      "license": "MIT",
+      "author": {
+        "name": "Glassray"
+      },
+      "homepage": "https://glassray.ai"
+    },
+    {
       "name": "grafana-cloud-mcp",
       "source": {
         "source": "url",
