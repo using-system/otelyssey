@@ -25,14 +25,20 @@
     "recommendation"
   ],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "recommend-plugins",
+      "description": "Recommend the observability plugins that fit the project at hand, from the otelyssey marketplace, and install the ones the user picks. Use when the user asks which plugin, skill or MCP server to add for OpenTelemetry, tracing, metrics, logs, the Collector, monitoring or an observability backend, or…"
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 310,
   "admitted_at": "2027-01-02",
   "stats": {
-    "stars": 0,
-    "forks": 0,
+    "stars": 193,
+    "forks": 1,
     "watchers": 0,
-    "refreshed_at": "2027-01-02T18:24:12Z"
+    "refreshed_at": "2027-01-02T19:03:11Z"
   }
 }

@@ -7,8 +7,10 @@ Reads your project, its languages, OpenTelemetry SDK, Collector configuration an
 - Version: 1.0.0 (`main`, commit `6db51694d379`)
 - Author: [using-system](https://github.com/using-system)
 - License: MIT
+- Skills: `recommend-plugins`
 - Keywords: `opentelemetry`, `otel`, `observability`, `instrumentation`, `collector`, `marketplace`, `recommendation`
 - Homepage: <https://github.com/using-system/otelyssey/tree/main/plugins/otelyssey-guide>
+- Stars 193, forks 1, watchers 0 (refreshed 2027-01-02T19:03:11Z)
 
 ## Install
 

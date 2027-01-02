@@ -7,7 +7,9 @@ Prometheus and Grafana plugin with practical skills for alert-rule design, recor
 - Version: 2027.1.1-1 (`main`, commit `8272254c6311`)
 - Author: ririnto
 - License: MIT
+- Skills: `alert-rule-testing`, `alertmanager`, `dashboard-provisioning`, `grafana-dashboards`, `prometheus-alert-rules`, `promql`
 - Keywords: none
+- Stars 3, forks 0, watchers 0 (refreshed 2027-01-02T19:03:11Z)
 
 ## Install
 

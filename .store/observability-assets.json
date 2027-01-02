@@ -16,14 +16,40 @@
   "homepage": "",
   "keywords": [],
   "skills": true,
+  "skill_list": [
+    {
+      "name": "alert-rule-testing",
+      "description": "Use for promtool test rules fixtures, alert lifecycle timing, expected labels and annotations, and alert regression review."
+    },
+    {
+      "name": "alertmanager",
+      "description": "Use for Alertmanager configuration: route trees, receivers, grouping timers, inhibition, mute schedules, and notification templates."
+    },
+    {
+      "name": "dashboard-provisioning",
+      "description": "Use for Grafana dashboard provider YAML, folder and source-file mapping, file/UI drift, or dashboard delivery ownership."
+    },
+    {
+      "name": "grafana-dashboards",
+      "description": "Use for Grafana dashboard JSON, panel and query configuration, variables, field settings, stable identity, or Jsonnet and mixin generation."
+    },
+    {
+      "name": "prometheus-alert-rules",
+      "description": "Use for Prometheus alert and recording rules, firing timers, routing labels, annotations, and promtool check rules validation."
+    },
+    {
+      "name": "promql",
+      "description": "Use for PromQL query authoring, aggregation, vector matching, SLI math, or query review for alerts, dashboards, and recording rules."
+    }
+  ],
   "mcp": {},
   "hooks": null,
   "submitted_in": 313,
   "admitted_at": "2027-01-02",
   "stats": {
-    "stars": 0,
+    "stars": 3,
     "forks": 0,
     "watchers": 0,
-    "refreshed_at": "2027-01-02T18:34:14Z"
+    "refreshed_at": "2027-01-02T19:03:11Z"
   }
 }
