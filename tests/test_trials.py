@@ -86,6 +86,8 @@ def test_the_scores_follow_the_answers_and_not_their_place(tmp_path, monkeypatch
     def ask(system, prompt, model, cache, number, check=str):
         if system == trials.JUDGE_SYSTEM:
             assert model == trials.JUDGE
+            with pytest.raises(trials.TrialError):
+                check("not JSON")
             prompts.append(prompt)
             places = [word for word in prompt.split() if word in ("WITH", "BARE")]
             points = [6 if word == "WITH" else 1 for word in places]
