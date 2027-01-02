@@ -1,0 +1,49 @@
+{
+  "name": "bluebox",
+  "description": "Bluebox is the observability agent for AI-native development. It gives your coding agent runtime context: how services behave in production, what a change could affect, and the root cause of past investigations. Features and fixes get built on evidence instead of guesses.",
+  "categories": [
+    "backend",
+    "instrumentation"
+  ],
+  "repository": "bluebox-hq/skills",
+  "path": "kiro",
+  "ref": "v0.2005.0",
+  "sha": "505ef779b36c434a4dcad32a8b24180218bb0a5a",
+  "version": "1.0.0",
+  "author": {
+    "name": "Bluebox",
+    "url": "https://bluebox.ai"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://bluebox.ai",
+  "keywords": [
+    "bluebox",
+    "service health",
+    "error rate",
+    "p95 latency",
+    "root cause",
+    "check production before i ship",
+    "production context",
+    "who calls this service",
+    "bluebox investigation"
+  ],
+  "skills": true,
+  "mcp": {
+    "bluebox": {
+      "type": "streamable-http",
+      "url": "https://app.bluebox.ai/v1/mcp",
+      "headers": {
+        "X-Bluebox-Install": "kiro-power"
+      }
+    }
+  },
+  "hooks": null,
+  "submitted_in": 287,
+  "admitted_at": "2027-01-02",
+  "stats": {
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "refreshed_at": "2027-01-02T17:23:00Z"
+  }
+}
