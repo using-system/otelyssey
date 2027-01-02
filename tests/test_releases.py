@@ -871,6 +871,34 @@ def test_a_ruling_outlives_an_install_that_was_not_run(tmp_path: Path, monkeypat
         assert releases.hooks_review.steps(result, accepted["oddyssey"]) == steps
 
 
+def test_an_install_that_does_not_end_ends_the_ruling(tmp_path: Path, monkeypatch, capsys):
+    root = store_with(tmp_path)
+
+    def validate(repository, ref, path, name, version, workdir):
+        plugin = workdir / "checkout" / path
+        plugin.mkdir(parents=True)
+        (plugin / "plugin.json").write_text("{}")
+        return HOOKED
+
+    def hang(*args):
+        raise releases.TooSlow("not done after 300 s")
+
+    monkeypatch.setattr(releases.validate, "validate", validate)
+    monkeypatch.setattr(releases, "fill_hooks", lambda *args: [])
+    monkeypatch.setattr(releases.smoke, "smoke", hang)
+    accepted = review("accepted", "v1.14.0", "2" * 40)
+    (tmp_path / "reviews.json").write_text(json.dumps(accepted))
+    args = ["--root", str(root), "--workdir", str(tmp_path / "work"), "--json"]
+    args += ["--reviews", str(tmp_path / "reviews.json"), "--installs", str(tmp_path / "said.json")]
+    assert releases.main([*args, "--smoke"]) == 0
+    capsys.readouterr()
+    assert releases.main(args) == 0
+    result = json.loads(capsys.readouterr().out)["oddyssey"]
+    assert result["errors"][0] == "install on copilot: fail: the install did not end"
+    close = ("issue", "close", "7")
+    assert releases.hooks_review.steps(result, accepted["oddyssey"]) == [close]
+
+
 def test_a_first_tag_on_the_listed_commit_waits_for_no_ruling(tmp_path: Path, monkeypatch):
     root = store_with(tmp_path)
     branch_record(root)

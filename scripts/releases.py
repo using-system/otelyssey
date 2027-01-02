@@ -214,6 +214,9 @@ def main(argv: list[str] | None = None) -> int:
     answers = smoke.said(args.installs) if args.installs and not args.smoke else {}
 
     def install(name: str, sha: str, plugin_dir: Path, workdir: Path) -> dict[str, dict]:
+        # stopped over its limit, an install has failed: only one that was not run is tried again
+        stopped = {"status": "fail", "output": "the install did not end"}
+        answers[name] = {"sha": sha, "hosts": dict.fromkeys(smoke.HOSTS, stopped)}
         hosts = smoke.smoke(name, plugin_dir, workdir)
         # a job's output is small: the end of each text, whose last line is the one reported
         said = {host: {**r, "output": r["output"].strip()[-500:]} for host, r in hosts.items()}
