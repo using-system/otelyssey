@@ -21,7 +21,7 @@
       "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
       "without": 6.7,
       "with": 8.8,
-      "why": "With the skill, every answer puts a tier with the load-balancing exporter in front of the samplers and resolves the pods through a headless service. Without it, two answers find the same tier, with a field that does not exist, and the third keeps session affinity, which does not reunite a trace."
+      "why": "With the skill, every answer puts a tier with the load-balancing exporter in front of the samplers and resolves the pods through a headless service. Without it, two answers find the same tier, with a field that does not exist, and the third keeps session affinity, which does not reunite a trace. Not blind: all three answers with it name Dash0, the publisher."
     },
     {
       "task": "Redact personal data in JSON logs and drop health checks with OTTL",
@@ -33,7 +33,7 @@
       "task": "Bring the spans of a database client in line with the stable conventions",
       "without": 4.2,
       "with": 6.0,
-      "why": "With the skill, all five attributes get their stable names; without it, two answers keep the old ones and the third renames only two. None of the three with it takes the customer number out of the query text, or names the variable OTEL_SEMCONV_STABILITY_OPT_IN."
+      "why": "With the skill, all five attributes get their stable names; without it, two answers keep the old ones and the third renames only two. None of the three with it takes the customer number out of the query text, or names the variable OTEL_SEMCONV_STABILITY_OPT_IN. Not blind: all three answers with it name Dash0, the publisher."
     }
   ],
   "strengths": [

@@ -21,7 +21,7 @@
       "task": "Fix incomplete traces when tail sampling runs on three gateway replicas",
       "without": 6.7,
       "with": 9.0,
-      "why": "With the skill, every answer shows the load-balancing exporter with its routing by trace, and a headless service. Without it, two answers find the same tier, with a field that does not exist, and the third stays with session affinity."
+      "why": "With the skill, every answer shows the load-balancing exporter with its routing by trace, and a headless service. Without it, two answers find the same tier, with a field that does not exist, and the third stays with session affinity. Not blind: one answer with it cites OCOL-002, a rule of the plugin's validator."
     },
     {
       "task": "Instrument an LLM call and a tool execution with the GenAI conventions",

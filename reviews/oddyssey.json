@@ -27,7 +27,7 @@
       "task": "Write a k6 benchmark that can prove a fix",
       "without": 4.3,
       "with": 5.7,
-      "why": "Close to the noise. The thresholds get better, and two answers out of three isolate the warm-up as they should. None, with or without it, mentions dropped iterations, without which a comparison of two runs can mislead."
+      "why": "Close to the noise. The thresholds get better, and two answers out of three isolate the warm-up as they should. None, with or without it, mentions dropped iterations, without which a comparison of two runs can mislead. Not blind: all three answers with the skill carry options or fields of its replay script; one passes --run-slug to k6, which has no such option."
     },
     {
       "task": "Instrument an LLM call and a tool execution with the GenAI conventions",

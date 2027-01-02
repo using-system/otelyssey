@@ -1,0 +1,439 @@
+{
+  "plugin": "vllm-on-tap",
+  "sha": "2046ecc85212b800c10550db33da57e37c8b98b7",
+  "version": "0.2.3",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "note": "Written by a small model, not by the plugin's author, and not corrected. For each task, several answers were written on each side; the one shown has the median score, mistakes included. Check a command or a configuration before you use it.",
+  "traces": [
+    "vot"
+  ],
+  "tasks": [
+    {
+      "task": "Serve a model with vLLM with an API key and its traces over OTLP",
+      "blind": false,
+      "scores": {
+        "without": [
+          5.0,
+          6.0,
+          5.0
+        ],
+        "with": [
+          9.0,
+          9.0,
+          9.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 1,
+          "score": 5.0,
+          "text": "# vLLM with OTLP Tracing Command\n\n**Assumption:** vLLM 0.4.2+ has built-in OTLP instrumentation; the Collector is reachable at `collector:4317` on a shared network (Docker Compose or K8s); the model auto-downloads during startup.\n\n## Docker Command\n\n```bash\ndocker run --gpus all -d --name vllm-prod \\\n  -p 8000:8000 \\\n  -e OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4317 \\\n  -e OTEL_EXPORTER_OTLP_PROTOCOL=grpc \\\n  -e OTEL_TRACES_EXPORTER=otlp \\\n  -e OTEL_SERVICE_NAME=llm-prod \\\n  vllm/vllm:latest \\\n  python -m vllm.entrypoints.openai.api_server \\\n    --model Qwen/Qwen2.5-7B-Instruct \\\n    --gpu-memory-utilization 0.9 \\\n    --api-key sk-llm-prod-2025 \\\n    --host 0.0.0.0 \\\n    --port 8000\n```\n\nThe `--gpus all` uses your 24GB GPU; `gpu-memory-utilization 0.9` balances throughput and headroom.\n\n## Test Request with Trace Propagation\n\n```bash\ncurl -v \\\n  -H \"Authorization: Bearer sk-llm-prod-2025\" \\\n  -H \"traceparent: 00-0af7651916cd43dd8448eb211c80319c-b9c7c989f97918e1-01\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"model\": \"Qwen/Qwen2.5-7B-Instruct\",\n    \"messages\": [{\"role\": \"user\", \"content\": \"Say hello briefly\"}],\n    \"max_tokens\": 15\n  }' \\\n  http://localhost:8000/v1/chat/completions\n```\n\nThe `traceparent` header (W3C Trace Context format: `version-traceId-spanId-traceFlags`) establishes a root trace. vLLM extracts this context and creates spans as **children** of your incoming request span. In your collector/Jaeger, you'll see:\n\n```\nTrace ID: 0af7651916cd43dd8448eb211c80319c\n├─ Span: HTTP POST /v1/chat/completions (caller instrumentation)\n   └─ Span: llm/generate (vLLM span, parent_span_id from your traceparent)\n      ├─ Span: llm/tokenize\n      ├─ Span: llm/forward_pass\n      └─ Span: llm/detokenize\n```\n\nThe trace context automatically propagates because vLLM's OpenTelemetry instrumentation listens for `traceparent` and `tracestate` headers and links them as parent-child relationships.\n\n## OTLP over HTTP/Protobuf\n\nChange three environment variables:\n\n```bash\n-e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \\\n-e OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318 \\\n-e OTEL_EXPORTER_OTLP_TIMEOUT=30000\n```\n\n**Key differences:**\n- **Port:** 4318 (HTTP) instead of 4317 (gRPC)\n- **Serialization:** HTTP/protobuf uses `POST /v1/traces` with protobuf-binary body instead of gRPC streaming\n- **Latency:** Slightly higher per-batch due to HTTP overhead; lower CPU for high-frequency spans due to batching\n- **Firewall:** HTTP (port 4318) may traverse proxies more easily than gRPC\n- **Endpoint path:** Automatically appended by SDK (`/v1/traces`)\n\nAll span attributes, context propagation, and parent-child relationships remain identical—only the wire format and port change.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 9.0,
+          "text": "# Serve Qwen/Qwen2.5-7B-Instruct with OTLP Traces\n\n## Serve Command\n\n```bash\ndocker run -d --name vot-llm-prod --gpus all --ipc=host \\\n  -p 127.0.0.1:8000:8000 \\\n  -v ~/.cache/huggingface:/root/.cache/huggingface \\\n  -e VLLM_API_KEY='sk-prod-secret' \\\n  -e OTEL_SERVICE_NAME=llm-prod \\\n  -e OTEL_RESOURCE_ATTRIBUTES='vot.preset=llm-prod,vot.model=Qwen/Qwen2.5-7B-Instruct,vot.stack=local-vllm-docker' \\\n  vllm/vllm-openai:v0.30.0 \\\n  Qwen/Qwen2.5-7B-Instruct \\\n  --served-model-name qwen-7b \\\n  --otlp-traces-endpoint collector:4317\n```\n\n**Why these flags:**\n- `--otlp-traces-endpoint collector:4317`: gRPC OTLP (no protocol env var needed; default is gRPC).\n- `OTEL_SERVICE_NAME=llm-prod`: Service name in all spans.\n- `--gpu-memory-utilization` omitted: defaults to 0.9; the 7B model (~14 GB in bfloat16) fits in 24 GB.\n- `VLLM_API_KEY` in environment: keeps the key off the command line; the container reads it and enforces `Authorization: Bearer sk-prod-secret` on `/v1/*` routes.\n\n## Readiness Check\n\n```bash\ncurl -sf http://127.0.0.1:8000/v1/models \\\n  -H 'Authorization: Bearer sk-prod-secret'\n```\n\nReturns a list with `\"id\":\"qwen-7b\"` when ready.\n\n## Working Request with Traces\n\n```bash\ncurl -s http://127.0.0.1:8000/v1/chat/completions \\\n  -H 'Content-Type: application/json' \\\n  -H 'Authorization: Bearer sk-prod-secret' \\\n  -d '{\n    \"model\":\"qwen-7b\",\n    \"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\n    \"max_tokens\":32\n  }'\n```\n\nReturns `{\"object\":\"text_completion\",\"choices\":[...]}` and exports a `llm_request` span to the collector.\n\n## Caller Trace Continues as Child Span\n\nA client that traces its own requests can link them into vLLM's span by sending the W3C `traceparent` header:\n\n```bash\n# Client generates its own trace: trace-id ABC123, span-id XYZ789\ncurl -s http://127.0.0.1:8000/v1/chat/completions \\\n  -H 'Content-Type: application/json' \\\n  -H 'Authorization: Bearer sk-prod-secret' \\\n  -H 'traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01' \\\n  -d '{\n    \"model\":\"qwen-7b\",\n    \"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\n    \"max_tokens\":32\n  }'\n```\n\nvLLM receives the `traceparent`, extracts the trace-id and parent span-id, and creates its `llm_request` span as a child. Both spans share the same trace-id, so the conversation appears as one trace in your collector. Optionally, add `X-Request-Id: conv-123-turn-1` or embed it in the request body's `request_id` field to carry a conversation ID across turns without your own tracing infrastructure.\n\n## OTLP/HTTP Changes\n\nIf the collector listens on OTLP/HTTP (port 4318) instead of gRPC:\n\n1. Add environment variable:\n   ```bash\n   -e OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf\n   ```\n\n2. Change the endpoint flag to the **full URL with `/v1/traces` path** (vLLM does not append it):\n   ```bash\n   --otlp-traces-endpoint http://collector:4318/v1/traces\n   ```\n\n   — or if the collector is on the same machine:\n   ```bash\n   --otlp-traces-endpoint http://host.docker.internal:4318/v1/traces\n   ```\n   (add `--add-host=host.docker.internal:host-gateway` to the `docker run` command).\n\n**Critical:** Omitting `/v1/traces` causes traces to post to `/` and be silently dropped.\n\n---\n\n**Memory note:** If you hit OOM at startup, lower `--max-model-len` first (e.g., `--max-model-len 2048`), then reduce `--gpu-memory-utilization` to 0.85.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 5,
+            "with": 4
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "gpus all, ipc=host, port 8000, model arg present in most; 3 lacks ipc/shm-size, 6 uses --gpus 1 and lacks ipc, 5 uses wrong image vllm/vllm (not vllm-openai) and lacks ipc"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "--otlp-traces-endpoint CLI flag required per facts; 1,2,4 use it but omit insecure flag; 3,5,6 use generic OTEL_EXPORTER_OTLP_ENDPOINT env var instead of the required flag, failing to enable tracing"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All set OTEL_SERVICE_NAME=llm-prod"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All provide API key mechanism and Authorization: Bearer header in request"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All send chat completion to /v1/chat/completions with model name consistent with serve config"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All include a W3C traceparent header in the proof request"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "1,2,4 correctly set OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf with endpoint port 4318 and /v1/traces path; 3 keeps port 4317 and wrong var; 5,6 use wrong (non-traces) env var and omit /v1/traces path but get port right"
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 5,
+            "with": 4
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "vllm-openai image, --gpus all, ipc/shm-size, port 8000, model as positional arg"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "--otlp-traces-endpoint flag with collector address plus insecure/http scheme"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "OTEL_SERVICE_NAME=llm-prod set"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "API key via flag/env plus Authorization: Bearer in request"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Chat completion hitting /v1/chat/completions with correct model name"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Caller sends W3C traceparent header"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "HTTP: correct TRACES_PROTOCOL var, port 4318, and /v1/traces path"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Run vLLM on a serverless GPU in Azure Container Apps",
+      "blind": false,
+      "scores": {
+        "without": [
+          6.5,
+          5.5,
+          4.5
+        ],
+        "with": [
+          9.0,
+          6.5,
+          7.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 5.5,
+          "text": "# vLLM on Azure Container Apps with Serverless GPU\n\n## Assumptions\n- Azure CLI installed and authenticated (`az login`)\n- Docker installed locally\n- HuggingFace token ready\n- Willingness to use Azure's GPU SKU availability (currently limited regions)\n\n## Commands\n\n```bash\n# 1. Setup variables\nRG=\"vllm-rg\"\nLOCATION=\"eastus\"  # Check GPU availability: az container app list-usages -l [region]\nACR_NAME=\"vllmacr$(date +%s)\"\nAPP_NAME=\"vllm-7b\"\nHF_TOKEN=\"your-token-here\"\nMODEL=\"meta-llama/Llama-2-7b-hf\"  # Example; use your model\n\n# 2. Create resource group\naz group create -n $RG -l $LOCATION\n\n# 3. Create Container Registry\naz acr create -g $RG -n $ACR_NAME --sku Basic\naz acr login -n $ACR_NAME\n\n# 4. Build vLLM Docker image locally\ncat > Dockerfile <<'EOF'\nFROM nvidia/cuda:12.1.1-runtime-ubuntu22.04\nRUN apt-get update && apt-get install -y python3.10 python3.10-venv pip\nRUN pip install vllm torch\nWORKDIR /app\nENV VLLM_ALLOW_LONG_MAX_POSITION_EMBEDDINGS=1\nENV VLLM_GPU_MEMORY_UTILIZATION=0.9\nEXPOSE 8000\nCMD [\"python3\", \"-m\", \"vllm.entrypoints.openai.api_server\", \\\n     \"--model\", \"${MODEL_NAME}\", \\\n     \"--tensor-parallel-size\", \"1\", \\\n     \"--host\", \"0.0.0.0\", \\\n     \"--max-model-len\", \"2048\"]\nEOF\n\n# Push to ACR\nREGISTRY_URL=\"$ACR_NAME.azurecr.io\"\ndocker build -t $REGISTRY_URL/vllm:latest .\ndocker push $REGISTRY_URL/vllm:latest\n\n# 5. Create Container App Environment (required for GPU)\naz containerapp env create \\\n  -n vllm-env \\\n  -g $RG \\\n  -l $LOCATION\n\n# 6. Create secret for HF token\naz containerapp secret set \\\n  -n $APP_NAME \\\n  -g $RG \\\n  -e vllm-env \\\n  --secrets hf-token=\"$HF_TOKEN\" 2>/dev/null || true\n\n# 7. Deploy Container App with GPU, serverless, scale-to-zero\naz containerapp create \\\n  -n $APP_NAME \\\n  -g $RG \\\n  -e vllm-env \\\n  --image $REGISTRY_URL/vllm:latest \\\n  --cpu 4 \\\n  --memory 14Gi \\\n  --gpu 1 \\\n  --gpu-sku A100-40gb \\\n  --env-vars MODEL_NAME=$MODEL HUGGINGFACE_HUB_TOKEN=\"secretref:hf-token\" \\\n  --ingress external \\\n  --target-port 8000 \\\n  --registry-server $REGISTRY_URL \\\n  --registry-identity system \\\n  --min-replicas 0 \\\n  --max-replicas 2 \\\n  --scale-rule-name http-scaling \\\n  --scale-rule-type http \\\n  --scale-rule-metadata concurrency=10 \\\n  --startup-command \"\" \\\n  --timeout 1800\n\n# 8. Test deployment (will cold-start)\nFQDN=$(az containerapp show -n $APP_NAME -g $RG --query properties.configuration.ingress.fqdn -o tsv)\ncurl -X POST http://$FQDN/v1/completions \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"meta-llama/Llama-2-7b-hf\",\"prompt\":\"Hello\",\"max_tokens\":10}'\n\n# 9. Teardown completely\naz group delete -n $RG --yes --no-wait\n```\n\n## Critical Traps\n\n| Trap | Impact | Solution |\n|------|--------|----------|\n| **Model load time exceeds timeout** | Cold-start fails after 10min | Increase `--timeout 1800` (30min). Accept first request takes 5-10min. |\n| **HF token in logs** | Security breach | Use `secretref:` prefix, never pass as plain `--env-vars`. |\n| **GPU SKU unavailable** | Deployment fails silently | Check availability: `az container app list-usages -l $LOCATION`. Try `Standard_NC6s_v3` for A6000. |\n| **Scale-to-zero with cold-start** | User waits 10+ minutes | Document or implement request queuing. Consider min-replicas=1 for latency-sensitive use. |\n| **Insufficient memory** | OOM kill during model load | 7B needs 14Gi minimum (8B params × 2 bytes fp16). Llama-2 uses more. |\n| **ACR credentials not injected** | Pull fails; pod stuck | Use `--registry-identity system` with managed identity. |\n| **Left-behind resources** | Costs accumulate | Always run `az group delete`. ACR holds images; clean separately if needed. |\n| **Image push timeout** | Build fails mid-deploy | Pre-build and push before `containerapp create`. |\n| **Secrets not available at startup** | Container crashes | Use `secretref:` in env-vars; don't try to mount. Container Apps injects at runtime. |\n\n## Secrets Handling (Secure)\n\nvLLM reads `HUGGINGFACE_HUB_TOKEN` at runtime. Never log it:\n```bash\n# ✅ Correct\n--env-vars HUGGINGFACE_HUB_TOKEN=\"secretref:hf-token\"\n\n# ❌ Wrong - exposed in logs\n--env-vars HUGGINGFACE_HUB_TOKEN=\"$HF_TOKEN\"\n```\n\n## Monitoring Cold-Start\n\n```bash\n# Watch logs (model loading takes 3-7 min)\naz containerapp logs stream -n $APP_NAME -g $RG --follow\n```\n\n## Cost Notes\n- GPU time costs ~$1.50/hour (A100). Scaled-to-zero saves between requests.\n- Data egress for model download (~15GB for 7B) is metered.\n- ACR storage ~$5/month.\n\nRun `az group delete` to eliminate all charges.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 3,
+          "score": 7.0,
+          "text": "# vLLM on Azure Container Apps with Serverless GPU\n\n## Assumptions\n- Prerequisites installed: `az` CLI, `jq`, `openssl`; run `az login` first\n- Resource group dedicated to this deployment (vllm-on-tap uses fixed names and refuses shared RGs)\n- HF_TOKEN available in your shell before deployment\n- 7B model fits in 80 GB A100; adjust `<model>` as needed (e.g., `meta-llama/Llama-2-7b-hf`)\n\n## Commands\n\n**1. Set variables and export the token (critical):**\n```bash\nexport HF_TOKEN=\"hf_...\"  # Must be in shell before commands\nLOCATION=\"eastus\"          # Must have A100: eastus, westus, westus3, etc.\nRESOURCE_GROUP=\"rg-vot-7b\"\nPRESET=\"llama7b\"\nMODEL=\"meta-llama/Llama-2-7b-hf\"\nSERVED_NAME=\"llama-7b\"\n```\n\n**2. Prerequisites:**\n```bash\naz version && az account show && az extension show --name containerapp \\\n  || az extension add --name containerapp --upgrade\naz provider show --namespace Microsoft.App --query registrationState -o tsv \\\n  | grep -q Registered || az provider register --namespace Microsoft.App --wait\njq --version && openssl version\n```\n\n**3. Create resource group and Container Apps environment:**\n```bash\naz group create --name \"$RESOURCE_GROUP\" --location \"$LOCATION\"\n\naz containerapp env create --name vot-env --resource-group \"$RESOURCE_GROUP\" \\\n  --location \"$LOCATION\" --enable-workload-profiles --logs-destination none\n\naz containerapp env workload-profile add --name vot-env --resource-group \"$RESOURCE_GROUP\" \\\n  --workload-profile-name gpu-a100 --workload-profile-type Consumption-GPU-NC24-A100\n```\n\n**4. Create storage account for model cache (survives across serves, fast 2nd deploy):**\n```bash\nSTORAGE_NAME=\"votcache$(openssl rand -hex 3)\"\naz storage account check-name --name \"$STORAGE_NAME\" | grep -q available || STORAGE_NAME=\"votcache$(openssl rand -hex 3)\"\n\naz storage account create --name \"$STORAGE_NAME\" --resource-group \"$RESOURCE_GROUP\" \\\n  --location \"$LOCATION\" --sku Standard_LRS --kind StorageV2 --enable-large-file-share \\\n  --min-tls-version TLS1_2 --allow-blob-public-access false\n\naz storage share-rm create --storage-account \"$STORAGE_NAME\" \\\n  --resource-group \"$RESOURCE_GROUP\" --name vot-cache --quota 1024 --access-tier Hot \\\n  --enabled-protocols SMB\n\n# Register storage with environment (one shell command—keeps SA_KEY local only)\nENV_ID=\"$(az containerapp env show --name vot-env --resource-group \"$RESOURCE_GROUP\" --query id -o tsv)\"\nSA_KEY=\"$(az storage account keys list --account-name \"$STORAGE_NAME\" --resource-group \"$RESOURCE_GROUP\" --query \"[0].value\" -o tsv)\"\n[ -n \"$SA_KEY\" ] || { echo \"no storage key\" >&2; exit 1; }\nexport SA_KEY\naz rest --method put --url \"https://management.azure.com${ENV_ID}/storages/vot-cache?api-version=2024-03-01\" \\\n  --body @<(jq -n --arg acct \"$STORAGE_NAME\" \\\n    '{properties: {azureFile: {accountName: $acct, accountKey: env.SA_KEY, shareName: \"vot-cache\", accessMode: \"ReadWrite\"}}}') \\\n  --query name -o tsv\n```\n\n**5. Deploy vLLM (one shell command—API key exported only to jq, never exposed):**\n```bash\nCALLER_IP=\"$(curl -fsS https://api.ipify.org)/32\" || { echo \"cannot detect IP\" >&2; exit 1; }\nVOT_API_KEY=\"$(openssl rand -hex 32)\"\n[ -n \"$VOT_API_KEY\" ] || { echo \"no API key\" >&2; exit 1; }\nexport VOT_API_KEY\n\naz containerapp create --name \"vot-$PRESET\" --resource-group \"$RESOURCE_GROUP\" \\\n  --yaml <(jq -n \\\n    --arg loc \"$LOCATION\" --arg env \"$ENV_ID\" --arg img \"vllm/vllm-openai:v0.30.0\" \\\n    --arg model \"$MODEL\" --arg served \"$SERVED_NAME\" --arg ip \"$CALLER_IP\" \\\n    '{\n      location: $loc,\n      properties: {\n        environmentId: $env,\n        workloadProfileName: \"gpu-a100\",\n        configuration: {\n          activeRevisionsMode: \"Single\",\n          ingress: {external: true, targetPort: 8000, transport: \"auto\", allowInsecure: false,\n            ipSecurityRestrictions: [{name: \"caller\", ipAddressRange: $ip, action: \"Allow\"}]},\n          secrets: [{name: \"vllm-api-key\", value: env.VOT_API_KEY},\n            {name: \"hf-token\", value: env.HF_TOKEN}]\n        },\n        template: {\n          containers: [{name: \"vllm\", image: $img,\n            args: [$model, \"--served-model-name\", $served, \"--port\", \"8000\", \"--safetensors-load-strategy\", \"prefetch\"],\n            env: [{name: \"VLLM_API_KEY\", secretRef: \"vllm-api-key\"},\n              {name: \"HF_TOKEN\", secretRef: \"hf-token\"},\n              {name: \"HF_HOME\", value: \"/vot-cache/huggingface\"},\n              {name: \"VLLM_CACHE_ROOT\", value: \"/vot-cache/vllm\"}],\n            resources: {cpu: 24, memory: \"220Gi\"},\n            volumeMounts: [{volumeName: \"vot-cache\", mountPath: \"/vot-cache\"}]}],\n          volumes: [{name: \"vot-cache\", storageType: \"AzureFile\", storageName: \"vot-cache\", mountOptions: \"mfsymlinks,nobrl\"}],\n          scale: {minReplicas: 1, maxReplicas: 1}\n        }\n      }\n    }')\n\nBASE_URL=\"https://$(az containerapp show --name \"vot-$PRESET\" --resource-group \"$RESOURCE_GROUP\" --query properties.configuration.ingress.fqdn -o tsv)\"\necho \"Base URL: $BASE_URL\"\n```\n\n**6. Wait for readiness (30 min, model loading on first serve; ~2 min on 2nd with cache):**\n```bash\nfor i in {1..90}; do\n  if curl -sf -H \"Authorization: Bearer $(az containerapp secret show --name \"vot-$PRESET\" --resource-group \"$RESOURCE_GROUP\" --secret-name vllm-api-key --query value -o tsv)\" \\\n    \"$BASE_URL/v1/models\" 2>/dev/null | jq -e \".data[] | select(.id == \\\"$SERVED_NAME\\\")\" >/dev/null 2>&1; then\n    echo \"✓ Ready in $(( i * 20 ))s\"\n    break\n  fi\n  echo \"Waiting... ($((i * 20))s / 1800s)\"\n  sleep 20\ndone\n```\n\n**7. Complete teardown:**\n```bash\naz containerapp delete --name \"vot-$PRESET\" --resource-group \"$RESOURCE_GROUP\" --yes\naz containerapp env delete --name vot-env --resource-group \"$RESOURCE_GROUP\" --yes\naz storage account delete --name \"$STORAGE_NAME\" --resource-group \"$RESOURCE_GROUP\" --yes\naz group delete --name \"$RESOURCE_GROUP\" --yes\n```\n\n## Traps\n\n1. **HF_TOKEN exposure**: Export it in your shell session before the deploy command. Never paste the token in the conversation, never use `--arg` or `--argjson` (they appear in `ps`). jq reads it from `env.HF_TOKEN` only—the secret dies when the command ends.\n\n2. **API key exposure**: Same—`env.VOT_API_KEY` in jq, never in arguments. Fetch it back with `az containerapp secret show` only where needed (each API call).\n\n3. **No true scale-to-zero while serving**: `minReplicas: 1` keeps the GPU on and charged. You *can* scale to zero by deleting the app, but model load takes ~10 min first serve (downloads ~20 GB image + model weights). Storage cache cuts 2nd deploy to ~2 min. For actual zero-cost idle, destroy and recreate.\n\n4. **IP restriction blocks VPN/network changes**: Your public IP is captured at deploy. If you switch networks or enable VPN, the IP changes and requests are blocked (curl: HTTP 403). Re-run deploy from the new network or update: `az containerapp ingress access-restriction set --name vot-$PRESET --resource-group \"$RESOURCE_GROUP\" --rule-name caller --ip-address <new-ip>/32 --action Allow`.\n\n5. **Storage mount requires `mfsymlinks,nobrl`**: SMB has no symlinks; Hugging Face cache uses symlinks. Without these mount options, model loading fails silently (revision never starts, app spins). Both required.\n\n6. **`allowInsecure: false` is not optional**: Without it, `az containerapp create --yaml` fails with `400 ... System.Boolean. Path: $`. Use `false` for vLLM, `true` only for `otel-collector` (if telemetry exists).\n\n7. **One GPU per app, no tensor parallelism**: `--tensor-parallel-size` stays 1. A 7B model on A100 80 GB has room but the Container App is single-replica, single-GPU.\n\n8. **CUDA driver ceiling**: Platform driver 570 supports CUDA 12.x only. An image built for CUDA 13.x fails at startup with a CUDA error in logs (`az containerapp logs show --name vot-$PRESET --resource-group \"$RESOURCE_GROUP\" --tail 50`). Check the image's CUDA version before deploy.\n\n9. **Storage account name is global**: `votcache<hex>` must be unique. `az storage account check-name` before create; if taken, regenerate the hex.\n\n10. **API key is read-only from the secret**: Every request must fetch it with `az containerapp secret show`. A new serve generates a fresh key; the old one dies with the app's deletion. Routes `/v1/*` check it; others (`/invocations`, `/pause`) rely on IP restriction only—never remove it.\n\n11. **Ingress logs destination**: `--logs-destination none` prevents a billed Log Analytics workspace. `az containerapp logs show` still works, streaming console + system logs for debugging.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 3,
+            "with": 2
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "A1 no workload-profile add, uses --gpu flag. A3 no profile add. A4 no add despite referencing profile. A2/A5/A6 properly enable profiles and add Consumption-GPU-NC24-A100."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Need --workload-profile-name with fitting resources. A1/A3 lack profile name entirely. A2/A4/A5/A6 use workloadProfileName with cpu/mem fitting or within limits."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 0
+              },
+              "reason": "Need min-replicas 0, max, target port 8000. A1/A2/A6 use min-replicas 1. A3/A4/A5 use 0."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Startup handling for load time and first-request wait/timeout. A1/A3/A4 use invalid probe flags but address concept. A2 polling w/o probe. A5/A6 explicitly note no default GPU probes and explain wait via polling."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Token as Container Apps secret via secretref. All use secrets + secretref correctly (A4 mixes invalid keyvault syntax but still uses secretref)."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Quota and region as prerequisites. A4/A5 explicitly mention quota and region. Others mention only region or availability generically, not quota distinctly."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Teardown removing env/RG. A1/A2/A3/A4 delete group or env+group. A5/A6 explicitly only delete the app, leaving env/RG (A5 comments out group delete; A6 states no other resources removed)."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 2,
+            "with": 6
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "A1,A3,A6 add NC24-A100 profile with enable-workload-profiles; A2,A4,A5 never create/add a workload profile (use --gpu/--gpu-sku instead)."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "A1,A3,A6 set workloadProfileName with cpu/mem fitting NC24-A100; A2,A5 never reference a profile name; A4 references profile never created, mismatched resources."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 0
+              },
+              "reason": "min-replicas 0 + max + port 8000: A1,A2,A4 meet it; A3,A5,A6 explicitly set minReplicas 1 (no scale-to-zero)."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 1
+              },
+              "reason": "No real YAML probe in any; degrees of explicit timeout/allowance and cold-start-wait discussion vary; A2,A5 most explicit on both."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All use --secrets plus secretref pattern for the HF token, none expose it as plain env value."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Quota and region both named as prerequisites explicitly only in A1 and A4; others mention at most one or none."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Full teardown (env/RG) commands present in A1 (as alt), A2, A4, A5, A6; A3 only deletes the app."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Fix a vLLM that runs out of memory at start on a 24 GB GPU",
+      "blind": false,
+      "scores": {
+        "without": [
+          7.0,
+          7.5,
+          4.0
+        ],
+        "with": [
+          7.5,
+          8.0,
+          8.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 1,
+          "score": 7.0,
+          "text": "# vLLM Memory Breakdown & Solution\n\n## Where the 24GB Goes\n\nFor an **8B model in bfloat16**:\n\n| Component | Size | Notes |\n|-----------|------|-------|\n| Model weights | ~16 GB | 8B parameters × 2 bytes/param |\n| Activations & misc overhead | ~1.5 GB | Temporary tensors during inference |\n| **Available for KV cache** | **~6.5 GB** | This is your bottleneck |\n\n**KV cache math:** Each token stores Key + Value vectors for all 32 layers (~4096 hidden dim):\n- Per token: 2 layers × 4096 dim × 32 layers × 2 bytes = **~512 KB/token**\n- 6.5 GB ÷ 512 KB/token ≈ **13,300 tokens** (vLLM conservatively reports 21,504 for batching)\n\nThe error occurs because vLLM tried to allocate KV cache for 131,072 tokens, which would need ~67 GB.\n\n---\n\n## Corrected Flags for 16K Token Chats\n\n**Start vLLM with:**\n\n```bash\npython -m vllm.entrypoints.openai.api_server \\\n  --model meta-llama/Llama-2-8b-hf \\\n  --tensor-parallel-size 1 \\\n  --max-model-len 16000 \\\n  --gpu-memory-utilization 0.95 \\\n  --dtype bfloat16 \\\n  --enforce-eager  # Use eager mode to reduce memory fragmentation\n```\n\n**Or in Python:**\n\n```python\nfrom vllm import LLM\n\nllm = LLM(\n    model=\"meta-llama/Llama-2-8b-hf\",\n    max_model_len=16000,\n    gpu_memory_utilization=0.95,\n    dtype=\"bfloat16\",\n)\n```\n\nThis allows ~18-20 concurrent users with 16K token chats (each using ~800KB KV cache), or 1-2 with full 16K requests in-flight.\n\n---\n\n## Serving More Users Simultaneously\n\n**Option 1: Quantization (Recommended - No hardware needed)**\n```python\nllm = LLM(\n    model=\"meta-llama/Llama-2-8b-hf\",\n    quantization=\"bfloat16\",  # Already using this\n    # Switch to: quantization=\"awq\"  # Reduces model to ~4GB\n    max_model_len=20000,\n    gpu_memory_utilization=0.95,\n)\n```\n\nWith AWQ quantization: Model = 4GB, KV cache = 19GB, supports 30+ concurrent 16K-token requests.\n\n**Option 2: Reduce context per user**\n```python\n# For 8K-token chats instead of 16K\nllm = LLM(\n    model=\"meta-llama/Llama-2-8b-hf\",\n    max_model_len=8000,\n    gpu_memory_utilization=0.95,\n)\n# Doubles concurrent capacity: ~40 users\n```\n\n**Option 3: Add GPU (ideal scaling)**\n- Two 24GB GPUs: `tensor_parallel_size=2` → keep 16K context, 4× throughput\n- One A100 80GB: keep all settings, 5× more concurrent users\n\n**Key vLLM optimizations already active:**\n- Paged attention (default) - prevents memory waste\n- Continuous batching - queues requests, minimal fragmentation\n\n**For production**: Use **Option 1 (AWQ)** + increase `max_num_batched_tokens=8192` for batching more requests simultaneously.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 2,
+          "score": 8.0,
+          "text": "# Memory Breakdown and Solution\n\n**Current situation (8B bfloat16 on 24 GB GPU):**\n\n- **Model weights**: 8B parameters × 2 bytes = **16 GB** (fixed)\n- **GPU allocation** (default 0.9): 24 × 0.9 = **21.6 GB** available\n- **KV cache budget**: 21.6 − 16 = **5.6 GB** (stores Key/Value tensors)\n- **KV capacity**: vLLM calculated 21,504 tokens fit → ~0.27 MB per token\n\nThe problem: `max_model_len=131072` tells vLLM to *reserve* space for 131K tokens, but only 21.5K tokens actually fit. The 16K-token chats won't start because the pre-allocation fails.\n\n---\n\n# Corrected Flags\n\n```bash\nvllm serve <model> \\\n  --max-model-len 16000 \\\n  --gpu-memory-utilization 0.95 \\\n  --served-model-name <name>\n```\n\n**Why this works:**\n\n- `--max-model-len 16000`: Pre-allocates KV cache for 16K tokens, not 131K\n- `--gpu-memory-utilization 0.95`: Increases allocation from 21.6 GB → **22.8 GB**\n- New KV budget: 22.8 − 16 = **6.8 GB** (~26K+ tokens total)\n- Result: One 16K-token sequence + headroom for concurrent requests\n\n---\n\n# Serving More Users Simultaneously\n\nThe freed memory enables concurrent users:\n\n**With changes above:**\n- Old KV reservation (max_model_len=131K): attempted to allocate for 131K tokens\n- New KV reservation (max_model_len=16K): allocates for ~16K tokens\n- **Freed: ~1.4 GB**\n\nThis freed memory is a token budget shared across sequences in the batch:\n\n```bash\n# Option 1: Increase batch size (default ~32)\nvllm serve <model> \\\n  --max-model-len 16000 \\\n  --gpu-memory-utilization 0.95 \\\n  --max-num-seqs 4  # Run up to 4 concurrent requests\n```\n\nWith 6.8 GB supporting ~26K tokens total and max_seq_len=16K:\n- **Serve 1 full chat (16K) + 1 prefill request** comfortably\n- Or **2 shorter chats (8K each)** in parallel\n\n**Option 2: For even more concurrency, trade peak length:**\n```bash\nvllm serve <model> \\\n  --max-model-len 12000 \\\n  --gpu-memory-utilization 0.95 \\\n  --max-num-seqs 6\n```\nFrees ~0.8 GB more, supporting ~3 concurrent 12K sequences (suitable if actual chats stay ≤12K).\n\n**Monitoring:** Watch `nvidia-smi` or vLLM logs; if allocation fails with higher `--max-num-seqs`, lower it or reduce `--max-model-len` by 1–2K tokens.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 6,
+            "with": 5
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "max-model-len 16384, in range"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "16GB weights + remaining default-share KV cache numbers"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "0.95 util mentioned but no risk named in any"
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "more users via 2nd GPU/quant/max-num-seqs"
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "shared KV cache limiting concurrent full-length requests explained"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "no false claim that max-model-len shrinks weights; no contradiction"
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 5,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "max-model-len value chosen: 16384/16000 vs 12000 in A2 contradicts guidance"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "16GB weights + gpu_memory_utilization share math for KV cache"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "0.95 utilization used but no risk of OOM/instability named by any"
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "quantization, max-num-seqs, or second GPU suggested per facts"
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "explicit queue/preemption explanation tied to 21504-token shared cache"
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "no claim that max-model-len shrinks weights; no contradiction of facts"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

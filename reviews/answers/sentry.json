@@ -1,0 +1,411 @@
+{
+  "plugin": "sentry",
+  "sha": "a6b5dffbe228a87593c4678864f1c6e5a2bef085",
+  "version": "1.4.8",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "note": "Written by a small model, not by the plugin's author, and not corrected. For each task, several answers were written on each side; the one shown has the median score, mistakes included. Check a command or a configuration before you use it.",
+  "traces": [
+    "find_releases"
+  ],
+  "tasks": [
+    {
+      "task": "Send several services from one Collector to their own Sentry projects",
+      "blind": true,
+      "scores": {
+        "without": [
+          2.5,
+          2.5,
+          2.5
+        ],
+        "with": [
+          5.5,
+          7.5,
+          5.5
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 1,
+          "score": 2.5,
+          "text": "# OpenTelemetry Collector Configuration for Multi-Project Sentry\n\n**Assumption:** Services identify themselves via `service.name` resource attribute; Sentry projects use organization API tokens; non-existent projects will be created on first event.\n\n## Configuration\n\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\n\nprocessors:\n  resource_detection:\n    detectors: [env, system]\n\n  transform/route_api_service:\n    trace_statements:\n      - set(resource.attributes[\"service.name\"], \"backend-api\") where resource.attributes[\"service.name\"] == \"api-service\"\n    log_statements:\n      - set(resource.attributes[\"service.name\"], \"backend-api\") where resource.attributes[\"service.name\"] == \"api-service\"\n\n  batch:\n    timeout: 10s\n    send_batch_size: 1024\n\n  filter/backend_api:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"backend-api\"\n    logs:\n      log_record:\n        - resource.attributes[\"service.name\"] == \"backend-api\"\n\n  filter/auth_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"auth-service\"\n    logs:\n      log_record:\n        - resource.attributes[\"service.name\"] == \"auth-service\"\n\n  filter/user_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"user-service\"\n\n  filter/product_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"product-service\"\n\n  filter/order_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"order-service\"\n\n  filter/payment_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"payment-service\"\n\n  filter/inventory_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"inventory-service\"\n\n  filter/notification_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"notification-service\"\n\n  filter/reporting_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"reporting-service\"\n\n  filter/cache_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"cache-service\"\n\n  filter/database_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"database-service\"\n\n  filter/gateway_service:\n    traces:\n      span:\n        - resource.attributes[\"service.name\"] == \"gateway-service\"\n\nexporters:\n  sentry/backend_api:\n    dsn: ${SENTRY_DSN_BACKEND_API}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/auth_service:\n    dsn: ${SENTRY_DSN_AUTH}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/user_service:\n    dsn: ${SENTRY_DSN_USER}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/product_service:\n    dsn: ${SENTRY_DSN_PRODUCT}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/order_service:\n    dsn: ${SENTRY_DSN_ORDER}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/payment_service:\n    dsn: ${SENTRY_DSN_PAYMENT}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/inventory_service:\n    dsn: ${SENTRY_DSN_INVENTORY}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/notification_service:\n    dsn: ${SENTRY_DSN_NOTIFICATION}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/reporting_service:\n    dsn: ${SENTRY_DSN_REPORTING}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/cache_service:\n    dsn: ${SENTRY_DSN_CACHE}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/database_service:\n    dsn: ${SENTRY_DSN_DATABASE}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\n  sentry/gateway_service:\n    dsn: ${SENTRY_DSN_GATEWAY}\n    traces_sample_rate: 1.0\n    client_sdk_version: otel\n\nservice:\n  pipelines:\n    traces/backend_api:\n      receivers: [otlp]\n      processors: [resource_detection, transform/route_api_service, filter/backend_api, batch]\n      exporters: [sentry/backend_api]\n\n    traces/auth:\n      receivers: [otlp]\n      processors: [resource_detection, filter/auth_service, batch]\n      exporters: [sentry/auth_service]\n\n    traces/user:\n      receivers: [otlp]\n      processors: [resource_detection, filter/user_service, batch]\n      exporters: [sentry/user_service]\n\n    traces/product:\n      receivers: [otlp]\n      processors: [resource_detection, filter/product_service, batch]\n      exporters: [sentry/product_service]\n\n    traces/order:\n      receivers: [otlp]\n      processors: [resource_detection, filter/order_service, batch]\n      exporters: [sentry/order_service]\n\n    traces/payment:\n      receivers: [otlp]\n      processors: [resource_detection, filter/payment_service, batch]\n      exporters: [sentry/payment_service]\n\n    traces/inventory:\n      receivers: [otlp]\n      processors: [resource_detection, filter/inventory_service, batch]\n      exporters: [sentry/inventory_service]\n\n    traces/notification:\n      receivers: [otlp]\n      processors: [resource_detection, filter/notification_service, batch]\n      exporters: [sentry/notification_service]\n\n    traces/reporting:\n      receivers: [otlp]\n      processors: [resource_detection, filter/reporting_service, batch]\n      exporters: [sentry/reporting_service]\n\n    traces/cache:\n      receivers: [otlp]\n      processors: [resource_detection, filter/cache_service, batch]\n      exporters: [sentry/cache_service]\n\n    traces/database:\n      receivers: [otlp]\n      processors: [resource_detection, filter/database_service, batch]\n      exporters: [sentry/database_service]\n\n    traces/gateway:\n      receivers: [otlp]\n      processors: [resource_detection, filter/gateway_service, batch]\n      exporters: [sentry/gateway_service]\n\n    logs/combined:\n      receivers: [otlp]\n      processors: [resource_detection, transform/route_api_service, batch]\n      exporters: [sentry/backend_api, sentry/auth_service, sentry/user_service, sentry/product_service, sentry/order_service, sentry/payment_service, sentry/inventory_service, sentry/notification_service, sentry/reporting_service, sentry/cache_service, sentry/database_service, sentry/gateway_service]\n```\n\n## Token Rights Required\n\nEach Sentry DSN (auth token embedded in DSN) needs:\n- **`project:write`** – Create error events, transactions, replays\n- **`project:read`** – (optional) For health checks\n- **`event:write`** – Send error events\n- **`releases:write`** – (if versioning traces)\n\nIf using org-level token instead of DSN:\n- **`project:admin`** on each target project or org-wide for dynamic project creation\n- **`event:write`**\n\nGenerate via Sentry UI: Settings → Auth Tokens (user) or Org Settings → Auth Tokens (org).\n\n## Data Loss Scenarios\n\n| Scenario | Impact | Mitigation |\n|----------|--------|-----------|\n| **Project doesn't exist yet** | First events fail silently (Sentry 404s). Data lost until project auto-created. | Pre-create projects or use Sentry API to create before collector starts. |\n| **DSN misconfigured/invalid** | Exporter fails; batch queue fills; after `batch.timeout`, events discarded. | Validate all 12 DSNs before deployment. |\n| **Collector crashes** | In-memory batch queue lost (no durability). | Deploy with persistent disk storage or reduce `send_batch_size` + increase timeout. |\n| **Rate limiting** | Sentry org plan caps throughput. Failed sends retry 2–3 times then drop. | Adjust `traces_sample_rate` to 0.1–0.5 if needed. |\n| **Filter misconfiguration** | Service name mismatch drops entire pipeline. Unfiltered logs go to all 12 exporters (amplification). | Validate `service.name` propagation in clients; test each pipeline independently. |\n\n**Recommendation:** Pre-create all 12 Sentry projects in the organization, set environment variables for all DSNs, and deploy collector with `feature_gates: [\"telemetry.useragent.included\"]` for diagnostic tracing.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 5.5,
+          "text": "# Sentry Exporter Configuration for 12 Multi-Service Setup\n\n## Configuration\n\nCreate `collector-config.yaml`:\n\n```yaml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\n\nprocessors:\n  batch:\n    send_batch_size: 100\n    timeout: 10s\n\n  # Map api-service to backend-api project; others use service.name as-is\n  attributes:\n    actions:\n      - key: sentry.project\n        value: backend-api\n        action: upsert\n        from_attribute: service.name\n        from_attribute_pattern: ^api-service$\n\n  # Optional: log all telemetry for troubleshooting\n  debug:\n    verbosity: detailed\n\nexporters:\n  sentry:\n    dsn: ${env:SENTRY_DSN}\n    auto_create_projects: true\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [attributes, batch, debug]\n      exporters: [sentry]\n    logs:\n      receivers: [otlp]\n      processors: [attributes, batch, debug]\n      exporters: [sentry]\n```\n\n## Environment Setup\n\nAdd to `.env`:\n\n```bash\nSENTRY_DSN=your-org-slug@sentry.io\n```\n\nThe DSN format routes to your Sentry instance. Replace `your-org-slug` with your actual Sentry organization slug.\n\n## Token Permissions Required\n\nCreate an **Internal Integration** in Sentry with these permissions:\n\n- **Organization: Read** — to scan teams during auto-create\n- **Project: Read** — to check if projects exist\n- **Project: Write** — to auto-create missing projects\n\nAll 12 projects, whether pre-existing or auto-created, will be assigned to the **first team** your org scans. If you have multiple teams, pre-create the projects and assign them manually, then disable auto-create.\n\n## Routing Logic\n\n| Service Name | Sentry Project | Notes |\n|---|---|---|\n| `api-service` | `backend-api` | Mapped by `attributes` processor |\n| 11 other services | `<service-name>` | Auto-created if missing; service name becomes project name |\n\n## Data Loss Scenarios\n\n1. **During Project Auto-Creation (~2–5 seconds)**\n   - Initial spans/logs from newly-created projects may be dropped if they arrive before creation completes\n   - Mitigation: Pre-create projects or accept ~5s startup delay\n\n2. **No Organization Teams**\n   - If your Sentry org has no teams, auto-create fails and data is rejected\n   - Mitigation: Create at least one team in Sentry before enabling `auto_create_projects`\n\n3. **Missing Write Permission**\n   - If the token lacks `Project: Write`, auto-create fails silently; data is dropped\n   - Mitigation: Verify token has all three permissions listed above\n\n4. **Collector Startup**\n   - Any telemetry sent while the collector is starting (first ~1 second) is dropped\n   - Mitigation: Start collector before instrumenting services\n\n5. **Batch Processor Timeout**\n   - Spans/logs sitting in the batch buffer for >10s without reaching 100 items may be dropped if the collector shuts down\n   - Mitigation: Run `collector stop` gracefully; increase `timeout` if needed\n\n**Remove the `debug` processor** after verification to reduce noise and latency.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 6,
+            "with": 4
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None use url/org_slug/auth_token keys from env; A5 closest with org_slug+token env var though nested oddly."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "None use routing.attribute_to_project_mapping key, but all implement service.name-based routing mapping api-service to backend-api via other means."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Explicit auto_create_projects: true key present in config."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Lists org:read, project:read, project:write scopes matching facts."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Each names a plausible loss matching one of the three fact scenarios (project creation drop or missing-attribute drop)."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Traces/logs pipelines with no metrics present in all, but exporter keys rarely match facts; A5 closest with org_slug/token/auto_create_projects."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 6,
+            "with": 1
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None use flat url/org_slug/auth_token keys from env; A5 nests org_slug/token under 'auth' but lacks 'url', others use 'dsn' or none."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None use routing.attribute_to_project_mapping/project_from_attribute; all use workaround processors/connectors instead."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Only A1, A4, A5 include auto_create_projects: true in exporter config; A2, A3, A6 lack it in config (mention only as text/assumption)."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "A1, A4, A5 list org:read, project:read, project:write exactly; others omit org:read or add unlisted scopes."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All mention a real loss type: dropped-during-creation or missing-attribute dropped (some approximate but match spirit)."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "All have traces+logs pipelines, no metrics exporter, but all use 'dsn' or mismatched keys disagreeing with facts; A5 closest with org_slug/auth_token."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Make the minified stack traces of a web application readable",
+      "blind": true,
+      "scores": {
+        "without": [
+          5.0,
+          6.0,
+          6.0
+        ],
+        "with": [
+          10.0,
+          10.0,
+          10.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 6.0,
+          "text": "# Sentry Source Maps Setup for Vite + GitHub Actions + CDN\n\n## Assumption\nYou're using Sentry's official CLI to upload source maps and want source maps stored only in Sentry, not accessible publicly.\n\n---\n\n## 1. Vite Configuration\n\n**`vite.config.ts`:**\n```typescript\nimport { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\n\nexport default defineConfig({\n  plugins: [react()],\n  build: {\n    sourcemap: true, // Generate .map files\n    // Keep minified JS but make it debuggable\n    minify: 'terser',\n    terserOptions: {\n      compress: true,\n      mangle: true,\n    },\n  },\n})\n```\n\n**Key**: `sourcemap: true` generates `.js.map` files alongside bundled JS.\n\n---\n\n## 2. GitHub Actions Workflow\n\n**`.github/workflows/deploy.yml`:**\n```yaml\nname: Build & Deploy\n\non:\n  push:\n    branches: [main]\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      \n      - name: Setup Node\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n      \n      - name: Install & Build\n        run: |\n          npm ci\n          npm run build\n          echo \"RELEASE=$(git rev-parse --short HEAD)\" >> $GITHUB_ENV\n      \n      - name: Upload source maps to Sentry\n        uses: getsentry/action-release@v1\n        env:\n          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}\n          SENTRY_ORG: your-org\n          SENTRY_PROJECT: your-project\n        with:\n          environment: production\n          version: ${{ env.RELEASE }}\n          sourcemaps: ./dist\n          url_prefix: '~/assets/'  # Match your CDN URL structure\n      \n      - name: Deploy to CDN\n        run: |\n          # Remove .map files before upload—only JS/CSS to CDN\n          find dist -name \"*.map\" -delete\n          # Upload dist/* to your CDN\n          aws s3 sync dist/ s3://my-cdn-bucket/ --cache-control \"public, max-age=31536000\"\n```\n\n**Critical steps:**\n- `sourcemaps: ./dist` uploads `.map` files to Sentry\n- `find dist -name \"*.map\" -delete` removes source maps *before* CDN upload\n- `SENTRY_AUTH_TOKEN` must have `releases:write` and `org:read` permissions\n\n---\n\n## 3. How Sentry Matches Files to Source Maps\n\nSentry uses a **three-part match**:\n\n1. **Release identifier** (commit hash, tag, or version)\n   - Set in GitHub Actions: `version: ${{ env.RELEASE }}`\n   - Must match what you send from the browser\n\n2. **File URL path**\n   - Extracted from browser stack trace\n   - Must match `url_prefix` in Sentry CLI\n   - Example: `https://cdn.example.com/assets/main-abc123.js` → `~/assets/main-abc123.js`\n\n3. **Filename + source map file name**\n   - Sentry finds `main-abc123.js.map` for `main-abc123.js`\n   - Names must match exactly (Vite does this automatically)\n\n**Browser-side setup** (`sentry.init`):\n```typescript\nSentry.init({\n  dsn: 'https://...',\n  environment: 'production',\n  release: 'abc123def456',  // Must match GitHub Actions RELEASE env var\n  tracesSampleRate: 1.0,\n})\n```\n\n---\n\n## 4. Keeping Source Maps Off CDN\n\nThe workflow above does this:\n```bash\nfind dist -name \"*.map\" -delete  # Only after Sentry upload\n```\n\nThis ensures:\n- `.js` files go to CDN (public)\n- `.map` files stay only in Sentry (private)\n- No source code leakage to users\n\n**Verify files uploaded**: In Sentry UI, go to **Release** → your commit hash → **Files** tab. You'll see the `.js.map` files listed there.\n\n---\n\n## 5. How to Verify It Works\n\n**Step 1: Check build output**\n```bash\nnpm run build\nls dist/*.js.map  # Should exist\n```\n\n**Step 2: Verify Sentry received source maps**\n- Sentry UI → **Releases** → Find your commit hash\n- Click **Files** tab → You should see your `.js.map` files\n\n**Step 3: Trigger a test error**\n```typescript\nSentry.captureException(new Error('Test error'))\n```\n\n**Expected result in Sentry**:\n- ✅ Stack trace shows **original function names and line numbers**\n- ✅ File paths are readable (not minified hash names)\n- ✅ You can click through to see source code in Sentry UI\n\n**Step 4: Verify CDN doesn't have .map files**\n```bash\ncurl https://your-cdn.com/assets/main.js.map\n# Should return 404\n```\n\n---\n\n## Troubleshooting\n\n| Issue | Cause | Fix |\n|-------|-------|-----|\n| Stack traces still minified | Release mismatch | Ensure `release` in Sentry.init matches GitHub Actions `RELEASE` var |\n| Files not found in Sentry | Wrong `url_prefix` | Match your actual CDN path (e.g., `https://cdn.example.com/assets/` → `~/assets/`) |\n| Source maps on CDN | Deletion step failed | Verify `find dist -name \"*.map\" -delete` runs after Sentry upload |",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 10.0,
+          "text": "# Vite + GitHub Actions + Sentry: Readable Stack Traces\n\n## The Vite build config\n\nEnable hidden source maps and use the Sentry plugin to inject Debug IDs and upload:\n\n```typescript\n// vite.config.ts\nimport { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport { sentryVitePlugin } from \"@sentry/vite-plugin\";\n\nexport default defineConfig({\n  plugins: [react(), sentryVitePlugin({\n    org: process.env.SENTRY_ORG,\n    project: process.env.SENTRY_PROJECT,\n    authToken: process.env.SENTRY_AUTH_TOKEN,\n    release: process.env.GITHUB_SHA, // or your own versioning\n    deleteAfterUpload: true, // removes .map files from dist after upload\n  })],\n  build: {\n    sourcemap: \"hidden\", // generates maps but omits //# sourceMappingURL comment\n  },\n});\n```\n\nHidden maps are emitted and uploaded but don't point browsers at them—users never receive them, only Sentry does.\n\n## The GitHub Actions workflow\n\n```yaml\nname: Build and Deploy\n\non:\n  push:\n    branches: [main]\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      \n      - uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"\n      \n      - run: npm ci\n      \n      - run: npm run build\n        env:\n          SENTRY_ORG: your-org-name\n          SENTRY_PROJECT: your-project-slug\n          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}\n          GITHUB_SHA: ${{ github.sha }}\n      \n      - name: Upload to CDN\n        run: |\n          aws s3 sync dist s3://your-cdn-bucket \\\n            --delete \\\n            --exclude \"*.map\"\n        env:\n          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}\n          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}\n```\n\n**Key points:**\n- The build runs with Sentry environment variables, so the plugin uploads during build.\n- `deleteAfterUpload: true` removes `.map` files from `dist/` after upload succeeds, before the S3 sync.\n- The S3 sync explicitly excludes `*.map` as a safety net—maps never reach the CDN.\n- Store `SENTRY_AUTH_TOKEN` in GitHub Secrets, never commit it.\n\n## How Sentry matches files with source maps\n\nThe `@sentry/vite-plugin` with the config above:\n\n1. **Injects a Debug ID** into every built `.js` file (a unique hash in a comment).\n2. **Embeds the same Debug ID** into the corresponding `.map` file's metadata.\n3. **Uploads both** to Sentry with the Debug ID as the link.\n\nWhen Sentry processes an error from your app, it reads the Debug ID from the minified file in the stack trace, looks up that ID in its artifact store, and retrieves the matching source map. **No guessing based on release names or URLs needed.** This is far more robust than legacy release/path matching.\n\n## Keeping source maps off the CDN\n\nThree layers ensure maps don't ship:\n\n1. **Vite emits hidden maps** — no `sourceMappingURL` comment in `.js` files pointing at them.\n2. **The plugin deletes them** — `deleteAfterUpload: true` removes `.map` files after upload succeeds, before the S3 sync.\n3. **The S3 sync excludes them** — `--exclude \"*.map\"` catches any maps that weren't deleted (should be none).\n\nVerify: after deploy, check that `your-cdn.example.com/assets/main-abc123.js` exists but `your-cdn.example.com/assets/main-abc123.js.map` does not.\n\n## Verifying it works\n\n**Do not judge the fix by re-reading an old, minified event.** Sentry only symbolizes events when it processes them; an event that arrived before the upload was uploaded stays minified correctly.\n\n1. **Deploy the updated code** from the GitHub Actions build above.\n2. **Trigger a new error** in the deployed app (intentionally throw an exception or hit an unhandled error path in the live site).\n3. **Check the new event in Sentry:**\n   - Open **Issues → [issue name] → Events**.\n   - Click the newest event (by timestamp).\n   - Expand the stack trace.\n   - **Each frame should show**:\n     - Your actual file name: `src/components/Button.tsx` not `chunk-4f2a.js`\n     - Correct line number and function name.\n     - Source-context lines (the surrounding code).\n\nIf frames are still minified on a new event, check Sentry's processing errors (the event detail page shows them) — the problem is then a matching failure, not a missing upload. Common causes: upload ran after deploy, or `SENTRY_ORG` / `SENTRY_PROJECT` don't match your DSN's project.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 6,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "A1/5/6 use legacy sentry-cli upload-sourcemaps or action-release, no inject step, no vite-plugin; partial credit. A2/3/4 use vite-plugin with sourcemap hidden."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Only A2/3/4 explain debug IDs injected into both file & map, matched independent of release/URL. A1/5/6 explain legacy release+filename matching instead."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All workflows run upload/build step before deploy step, deploying the same dist output."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All answers exclude or delete .map files before/during CDN deploy, or use hidden sourcemaps."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Most store SENTRY_AUTH_TOKEN as GitHub secret explicitly; A5 never mentions auth token setup at all."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "A2/3/4 explicitly state new test error needed and that old events stay unfixed/minified. Others mention only a test error without the old-event caveat."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 2,
+            "with": 4
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "A1/A4/A5 use vite-plugin+hidden sourcemap fully; A5 also adds CLI inject+upload fallback. A2/A3/A6 use CLI upload only, no inject step shown, partial credit."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "A1/A4/A5 correctly explain debug IDs matching independent of release/URL. A2/A3/A6 explicitly describe release+filename/URL matching, contradicting the facts."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All show build->upload->deploy sequence in their CI workflows, satisfying basic ordering requirement."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All answers implement removal of .map files from the CDN, either via plugin delete option, hidden maps, or explicit exclude/delete step."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Most store token as CI secret; A3 never references SENTRY_AUTH_TOKEN in its workflow at all."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "A1/A4/A5 explicitly state triggering a new error and that old events stay unfixed. A2/A3/A6 give verification steps but omit the old-events caveat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Track releases and deployments in Sentry from the CI",
+      "blind": false,
+      "scores": {
+        "without": [
+          8.0,
+          7.5,
+          6.0
+        ],
+        "with": [
+          8.0,
+          10.0,
+          8.0
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 2,
+          "score": 7.5,
+          "text": "# Sentry Release & Commit Tracking for Node.js\n\n## GitHub Actions Workflow Steps\n\n```yaml\nname: Deploy\n\non:\n  push:\n    branches: [main]\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      # 1. Checkout code with full history\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0  # Required for git history\n\n      # 2. Capture git SHA and create version tag\n      - name: Set Release Version\n        id: version\n        run: |\n          SHA=${{ github.sha }}\n          SHORT_SHA=${SHA:0:7}\n          RELEASE=\"myservice@1.0.0+$SHORT_SHA\"\n          echo \"release=$RELEASE\" >> $GITHUB_OUTPUT\n          echo \"sha=$SHA\" >> $GITHUB_OUTPUT\n\n      # 3. Build & test (your normal steps)\n      - name: Build\n        run: npm run build\n\n      # 4. Create Sentry release before deployment\n      - name: Create Sentry Release\n        env:\n          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}\n          SENTRY_ORG: your-org\n          SENTRY_PROJECT: your-project\n        run: |\n          npm install -g @sentry/cli\n          sentry-cli releases create ${{ steps.version.outputs.release }}\n          sentry-cli releases set-commits ${{ steps.version.outputs.release }} \\\n            --auto  # Auto-associates commits from git history\n\n      # 5. Upload source maps\n      - name: Upload Source Maps\n        env:\n          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}\n          SENTRY_ORG: your-org\n          SENTRY_PROJECT: your-project\n        run: |\n          sentry-cli releases files ${{ steps.version.outputs.release }} upload-sourcemaps ./dist\n\n      # 6. Deploy to staging\n      - name: Deploy to Staging\n        env:\n          SENTRY_RELEASE: ${{ steps.version.outputs.release }}\n          SENTRY_ENVIRONMENT: staging\n        run: |\n          # Your deploy script receives these env vars\n          ./deploy.sh staging\n\n      # 7. Finalize release\n      - name: Finalize Sentry Release\n        env:\n          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}\n          SENTRY_ORG: your-org\n          SENTRY_PROJECT: your-project\n        run: |\n          sentry-cli releases finalize ${{ steps.version.outputs.release }}\n\n      # 8. Deploy to production (conditional)\n      - name: Deploy to Production\n        if: success()\n        env:\n          SENTRY_RELEASE: ${{ steps.version.outputs.release }}\n          SENTRY_ENVIRONMENT: production\n        run: ./deploy.sh production\n```\n\n## Node.js Sentry SDK Configuration\n\n```javascript\nimport * as Sentry from \"@sentry/node\";\nimport { nodeProfilingIntegration } from \"@sentry/profiling-node\";\n\nSentry.init({\n  dsn: process.env.SENTRY_DSN,\n  \n  // Release: Must match workflow format exactly\n  release: process.env.SENTRY_RELEASE,\n  \n  // Environment: Separates staging/production issues\n  environment: process.env.SENTRY_ENVIRONMENT,\n  \n  // Commit SHA for direct linking (optional but recommended)\n  integrations: [\n    nodeProfilingIntegration(),\n    new Sentry.Integrations.RequestData({\n      include: { cookies: false },\n    }),\n  ],\n  \n  // Source maps: Let Sentry unwrap errors to original code\n  tracesSampleRate: 1.0,\n  profilesSampleRate: 1.0,\n  \n  // Enable automatic release health tracking\n  autoSessionTracking: true,\n});\n\n// Attach commit SHA to every event (for direct suspect identification)\nSentry.setTag(\"git.commit\", process.env.GIT_SHA);\n```\n\n## What Each Part Does\n\n| Component | Purpose | Data Flow |\n|-----------|---------|-----------|\n| `SENTRY_RELEASE` | Groups errors by deployment | GitHub Actions → env → SDK → Sentry |\n| `SENTRY_ENVIRONMENT` | Separates staging/prod issues | Prevents false staging-only errors |\n| `sentry-cli set-commits --auto` | Maps commits to release | Git history → Sentry API |\n| Source maps upload | Links minified code → source | Dist files → Sentry API |\n| Release finalization | Marks release deployed | Triggers regression detection |\n\n## Silent Failure Modes (Common Mistakes)\n\n**1. Release mismatch**\n- Workflow uses `myservice@1.0.0+abc1234`\n- SDK receives `myservice@1.0.0` (missing commit)\n- **Result**: Events create new release, commits unlinked\n- **Fix**: Ensure `SENTRY_RELEASE` env var exported from workflow step\n\n**2. Missing `fetch-depth: 0`**\n- Workflow checks out only last commit\n- `sentry-cli set-commits --auto` has no history to scan\n- **Result**: \"No commits found\" silently succeeds, but nothing linked\n- **Fix**: Add `fetch-depth: 0` to checkout action\n\n**3. Source maps not uploaded before release finalize**\n- `sentry-cli finalize` runs before `upload-sourcemaps`\n- Stack traces stay minified\n- **Result**: Error appears unrelated to code changes\n- **Fix**: Upload source maps *before* finalize\n\n**4. Missing auth token**\n- `SENTRY_AUTH_TOKEN` undefined in GitHub Actions\n- `sentry-cli` commands succeed silently (cached responses)\n- **Result**: Release created locally but not in Sentry\n- **Fix**: Add token to GitHub secrets, verify in logs: `sentry-cli releases list`\n\n**5. Wrong org/project name**\n- Workflow has typo: `myorg` vs `my-org`\n- CLI creates release in wrong project\n- **Result**: Errors in correct project stay unlinked\n- **Fix**: Verify with `sentry-cli organizations list`\n\n**6. Environment variable not passed to runtime**\n- Workflow sets `SENTRY_RELEASE=...` but deploy script doesn't export it\n- Node process reads `undefined`\n- **Result**: Events tagged with empty release\n- **Fix**: In deploy script: `export SENTRY_RELEASE` before starting app\n\n**7. Commit detection in shallow clone**\n- CI runs with `--single-branch`, missing parent commits\n- `--auto` detects only current branch\n- **Result**: Commit linked to wrong branch issue\n- **Fix**: Use `--no-single-branch` or explicitly pass `--commit` hash\n\n## Deploy Script Example\n\n```bash\n#!/bin/bash\nset -e\n\nENVIRONMENT=$1\nDOCKER_TAG=\"${SENTRY_RELEASE:-latest}\"\n\n# Ensure Sentry vars are exported to container\ndocker run \\\n  -e SENTRY_DSN \\\n  -e SENTRY_RELEASE \\\n  -e SENTRY_ENVIRONMENT=$ENVIRONMENT \\\n  -e GIT_SHA=\"${SENTRY_RELEASE##*+}\" \\\n  my-registry/myservice:$DOCKER_TAG\n```\n\nThis setup ensures Sentry automatically shows \"Error introduced in commit abc1234 (released v1.0.0 to staging)\" for each issue.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 8.0,
+          "text": "# Sentry Releases: SDK + GitHub Actions Setup\n\nYou need **two pieces that must agree on one string**: the SDK tags events with a release name, and CI creates the release object with commits attached. Both must exist; either alone produces nothing visible.\n\n## 1. SDK Configuration (Node.js init)\n\nSet these at startup, before other Sentry options:\n\n```javascript\nimport * as Sentry from \"@sentry/node\";\n\nSentry.init({\n  dsn: process.env.SENTRY_DSN,\n  \n  // The tag: every event carries this release name\n  release: process.env.SENTRY_RELEASE,\n  \n  // Environment: staging or production, for crash-free rates and deploy tracking\n  environment: process.env.NODE_ENV, // or \"staging\" / \"production\" explicitly\n  \n  // Enable session tracking for release health (crash-free rate)\n  tracesSampleRate: 1.0,\n  automationSessionTracking: true,\n});\n```\n\n**What it does:** Every error event is stamped with the release name and environment. Without this, Sentry never knows which version crashed.\n\n**Silent failure:** If `SENTRY_RELEASE` is unset or computed incorrectly, events arrive tagless. You'll see `release: unknown` in the event details, but suspect commits won't work.\n\n---\n\n## 2. GitHub Actions Workflow\n\nAdd this after your build step, before deploy:\n\n```yaml\nname: Deploy\n\non:\n  push:\n    branches: [main]\n\njobs:\n  build-and-deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0  # CRITICAL: full history for commit association\n      \n      # Build your service\n      - uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"\n      - run: npm ci && npm run build\n      \n      # Create Sentry release and associate commits\n      - name: Create Sentry release\n        uses: getsentry/action-release@v3\n        env:\n          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}\n          SENTRY_ORG: your-org\n          SENTRY_PROJECT: your-project\n        with:\n          environment: staging\n          release: ${{ github.sha }}\n      \n      # Deploy to staging\n      - name: Deploy to staging\n        run: |\n          # Your deploy commands here\n          echo \"Deploying ${{ github.sha }} to staging\"\n      \n      # For production: promote the existing release, don't create a new one\n      - name: Record production deploy\n        run: |\n          npm install -g @sentry/cli\n          sentry-cli deploys new \\\n            --release \"${{ github.sha }}\" \\\n            -e production\n        env:\n          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}\n          SENTRY_ORG: your-org\n          SENTRY_PROJECT: your-project\n      \n      - name: Deploy to production\n        run: |\n          echo \"Deploying ${{ github.sha }} to production\"\n```\n\nPass the same release name to your build:\n\n```yaml\n- run: npm run build\n  env:\n    SENTRY_RELEASE: ${{ github.sha }}\n```\n\n**What each part does:**\n\n| Step | Purpose | Fails silently if… |\n|------|---------|-------------------|\n| `fetch-depth: 0` | Pulls full git history so `set-commits` can walk commits between releases | Commit log is empty, commits show but blame doesn't work |\n| `action-release` with `staging` | Creates release object, associates commits, finalizes it for staging | Auth token missing, name doesn't match SDK tag, no CI error |\n| `deploys new` for production | Records that this release shipped to production (crash-free rate, deploy notifications) | Auth token missing, wrong environment name, no CI error |\n| `SENTRY_RELEASE=${{ github.sha }}` | Injects the exact same name into the running service | Build-time variable lost at runtime, events carry wrong tag |\n\n---\n\n## The Silent Failures (Why It Breaks Invisibly)\n\n**Name mismatch** — most common, most invisible:\n- SDK gets `SENTRY_RELEASE=abc123...`\n- CI creates release object named `main` (detected from branch, not the workflow input)\n- Sentry sees events under `abc123...` and a release object `main` — they never meet\n- **No error.** You see releases with commits but zero events, and events with no release object.\n- **Fix:** Pass the exact same value to both: `release: ${{ github.sha }}` in workflow, `SENTRY_RELEASE: ${{ github.sha }}` at build time.\n\n**Missing auth token:**\n- All CI steps skip without failing the build\n- Release never created, commits never associated\n- Events arrive unmatched\n- **Fix:** Add `SENTRY_AUTH_TOKEN` to GitHub secrets, verify it's present with `[[ -z \"$SENTRY_AUTH_TOKEN\" ]] && exit 1`.\n\n**No commits associated:**\n- `fetch-depth: 0` was skipped, shallow clone made\n- Commit log is empty, `set-commits --auto` has nothing to walk\n- Release exists but shows zero commits\n- **Fix:** Always use `fetch-depth: 0` on checkout.\n\n**Environment mismatch:**\n- SDK says `environment: staging`, deploy recorded as `production`\n- Crash-free rates count wrong builds or show nothing\n- **Fix:** Ensure `environment` on the running service matches the deploy step.\n\n---\n\n## Verification (Do This Once)\n\n1. Merge to `main`, let the workflow run.\n2. Trigger an error from the deployed service.\n3. Search Sentry for that error; click the event and check its **Tags** → verify `release` is exactly `${{ github.sha }}` (the commit SHA).\n4. Go to **Releases** → find that release → confirm it has commits and a deploy to the right environment.\n5. Click an issue from that release; confirm a **suspect commit** appears.\n\nIf any are empty, see the symptom table in the troubleshooting reference (name mismatch is the classic: release with commits but zero events).\n\n**Assumption:** You're using `getsentry/action-release` for simplicity. If your Node.js project is Next.js or another framework with a bundler plugin, use the plugin instead (don't add both — they'll fight over the same release name).",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 2,
+            "with": 1
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All SDKs read a release env var fed by one CI source (commit sha or generated version) matching CI-created release name."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "1,2,3,4,5 use CLI create/set-commits --auto/finalize or action-release; 6 uses raw API calls, neither method."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "fetch-depth:0 present in checkout for 1,2,3,5,6; answer 4 omits it in workflow, only mentions as a fix."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Deploy recorded per env + SDK env match varies: 3 and 4 fully align both; others partially match (env set but deploy record or SDK linkage missing)."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Only answer 3 explicitly notes suspect commits need SCM/repo integration; others omit this requirement."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All answers list multiple clear silent failure modes (mismatch, missing token, shallow clone, etc.)."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 5,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All use github.sha or a single computed version string consistently for both SDK and CI release name, avoiding duplicate computation."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Most use action-release or full sentry-cli releases new/set-commits/finalize sequence; answer4 uses raw API calls without finalize, less complete."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "fetch-depth:0 present in checkout step for most; answer6's main workflow omits it, only mentions as fix in troubleshooting."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Deploy recording and SDK environment matching vary; several have mismatched env var names or missing deploy-record calls entirely."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Only answer2 mentions SCM/repo integration requirement for suspect commits (GitHub OAuth in Sentry); others omit this entirely."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "All list multiple plausible silent failure modes (name mismatch, shallow clone, missing token/scope, etc.) matching rubric examples."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

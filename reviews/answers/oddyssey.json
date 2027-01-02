@@ -1,0 +1,428 @@
+{
+  "plugin": "oddyssey",
+  "sha": "bad606e2031e644dc72b38d17c8282c5f0b292a0",
+  "version": "1.13.3",
+  "tester": {
+    "model": "claude-haiku-4-5",
+    "judge": "claude-sonnet-5"
+  },
+  "note": "Written by a small model, not by the plugin's author, and not corrected. For each task, several answers were written on each side; the one shown has the median score, mistakes included. Check a command or a configuration before you use it.",
+  "traces": [
+    "run-slug",
+    "run_slug",
+    "send-traceparent",
+    "start_utc"
+  ],
+  "tasks": [
+    {
+      "task": "Observe a service on Azure Monitor from the terminal only",
+      "blind": false,
+      "scores": {
+        "without": [
+          5.5,
+          3.0,
+          6.0
+        ],
+        "with": [
+          5.0,
+          8.0,
+          3.5
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 1,
+          "score": 5.5,
+          "text": "# OpenTelemetry to Application Insights: Terminal-Only Analysis\n\n## 1. Verify Login & Find the Right Resource\n\n```bash\n# Authenticate and set subscription\naz account show\naz account list -o table\n\n# Find workspace-based Application Insights (workspace resource)\naz monitor app-insights component show \\\n  --app checkout-service \\\n  --resource-group <YOUR_RG> \\\n  -o json | jq '.workspaceResourceId'\n\n# Store workspace ID for queries\nWORKSPACE_ID=$(az monitor app-insights component show \\\n  --app checkout-service \\\n  --resource-group <YOUR_RG> \\\n  -q workspaceResourceId -o tsv)\n\n# Verify connectivity by running a test query\naz monitor log-analytics query \\\n  --workspace \"$WORKSPACE_ID\" \\\n  --analytics-query \"requests | take 1\"\n```\n\n---\n\n## 2. Request Count, P95, Error Rate by Operation (Last 30 Minutes)\n\n```bash\naz monitor log-analytics query \\\n  --workspace \"$WORKSPACE_ID\" \\\n  --analytics-query '\nlet window = 30m;\nrequests\n| where timestamp > ago(window)\n| summarize \n    RequestCount = count(),\n    AvgDuration = avg(duration),\n    P95Duration = percentile(duration, 95),\n    P99Duration = percentile(duration, 99),\n    ErrorCount = sumif(1, success == false),\n    ErrorRate = (sumif(1, success == false) / count()) * 100\n  by name, operationName, resultCode\n| order by ErrorRate desc, P95Duration desc\n' --query 'rows'\n```\n\n---\n\n## 3. Find Slowest Failing Request & Print Full Trace\n\n```bash\n# Find the slowest failed request\nSLOWEST_REQUEST=$(az monitor log-analytics query \\\n  --workspace \"$WORKSPACE_ID\" \\\n  --analytics-query '\nrequests\n| where timestamp > ago(30m) and success == false\n| order by duration desc\n| limit 1\n| project operationId, id\n' --query 'rows[0]' -o tsv)\n\nOPERATION_ID=$(echo \"$SLOWEST_REQUEST\" | awk '{print $1}')\nREQUEST_ID=$(echo \"$SLOWEST_REQUEST\" | awk '{print $2}')\n\n# Query the full trace: request → dependencies → exceptions → logs\naz monitor log-analytics query \\\n  --workspace \"$WORKSPACE_ID\" \\\n  --analytics-query \"\nunion\n  (requests | where operationId == '$OPERATION_ID' | project timestamp, type='Request', name, duration, resultCode, message, details=todynamic('{\\\"success\\\":' + tostring(success) + '}')),\n  (dependencies | where operationId == '$OPERATION_ID' | project timestamp, type='Dependency', name, duration, resultCode, message, details=todynamic('{\\\"target\\\":\\\"' + target + '\\\",\\\"type\\\":\\\"' + type + '\\\"}')),\n  (exceptions | where operationId == '$OPERATION_ID' | project timestamp, type='Exception', name=tostring(details.severityLevel), duration=toint(0), resultCode='', message=outerMessage, details=todynamic('{\\\"innermost\\\":\\\"' + innermostMessage + '\\\"}')),\n  (traces | where operationId == '$OPERATION_ID' | project timestamp, type='Trace', name=severityLevel, duration=toint(0), resultCode='', message, details=todynamic('{}'))\n| order by timestamp asc\n| project timestamp, type, name, duration, resultCode, message, details\n\" --query 'rows'\n```\n\n---\n\n## 4. Compare: Last 30 Min vs. 30 Min Before Deployment (14:00 UTC)\n\n```bash\n# Assuming deployment was at 14:00 UTC today\n# Adjust the timestamp if deployment was on a different day\n\naz monitor log-analytics query \\\n  --workspace \"$WORKSPACE_ID\" \\\n  --analytics-query '\nlet deploymentTime = datetime(2027-01-02 14:00:00Z);\nlet current = requests \n  | where timestamp > ago(30m);\nlet preDeployment = requests \n  | where timestamp between (deploymentTime - 30m .. deploymentTime);\nunion\n  (current | summarize \n      Period = \"Last 30min\",\n      ReqCount = count(),\n      AvgDuration = avg(duration),\n      P95 = percentile(duration, 95),\n      ErrorRate = (sumif(1, success == false) / count()) * 100\n    by Period, operationName),\n  (preDeployment | summarize \n      Period = \"Pre-Deployment (30min before 14:00 UTC)\",\n      ReqCount = count(),\n      AvgDuration = avg(duration),\n      P95 = percentile(duration, 95),\n      ErrorRate = (sumif(1, success == false) / count()) * 100\n    by Period, operationName)\n| order by operationName, Period desc\n' --query 'rows'\n```\n\n---\n\n## Key Assumptions:\n- App name is `checkout-service`; replace with your actual name\n- Workspace-based (Log Analytics backed) Application Insights\n- OTel data maps to standard `requests`, `dependencies`, `exceptions`, `traces` tables\n- Deployment occurred at 2027-01-02 14:00:00Z; adjust the timestamp in the comparison query\n- You have `az monitor log-analytics` CLI support (Azure CLI v2.63+)\n\nReplace `<YOUR_RG>` with your resource group name. Run queries with `--output json` or `--output tsv` for easier parsing in scripts.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 1,
+          "score": 5.0,
+          "text": "# Azure Monitor CLI Commands for Checkout Service\n\n**Assumption**: `<Skills>` is your package layout's `skills` directory path (from `skills/observability-cli-guides/scripts/`), `az` is logged in, you have the workspace and Application Insights resource GUIDs in `stack_config.azure-monitor`, and your checkout service is instrumented with OTel exporting to Application Insights.\n\n## 1. Prove Login and Connection\n\n```bash\npython3 <Skills>/observability-cli-guides/scripts/azure-monitor-context.py check \\\n  --subscription <subscription-id-or-name> \\\n  --resource-group <rg> \\\n  --workspace <workspace-guid> \\\n  --app <app-insights-guid>\n```\n\nExit 0 = connected to both workspace and component. Exit 3 = resource not found (verify the GUIDs with `az account show` and `az monitor app-insights component show --query \"[].{name:name, appId:appId}\" -o table`).\n\n## 2. Request Count, p95, Error Rate by Operation (Last 30m)\n\n```bash\npython3 <Skills>/observability-cli-guides/scripts/azure-monitor-traces.py operations \\\n  --app <app-insights-guid> \\\n  --service checkout \\\n  --since 30m \\\n  --bin 5m\n```\n\nOutput: per operation name—`n` (request count), `failed` (failures), `p50`, `p95`, `p99`, `max` duration (ms). `--bin 5m` adds time buckets. Error rate = `failed / n`.\n\n**KQL pattern used**: \n```kusto\nrequests \n| where cloud_RoleName == \"checkout\"\n| summarize n=count(), failed=sumif(1, success == false), \n  p50=percentile(duration, 50), p95=percentile(duration, 95) by name\n```\n\n## 3. Slowest Failing Request and Its Full Trace\n\nFirst, list exemplar failed requests:\n\n```bash\npython3 <Skills>/observability-cli-guides/scripts/azure-monitor-traces.py exemplars \\\n  --app <app-insights-guid> \\\n  --service checkout \\\n  --since 30m \\\n  --failed 1\n```\n\nOutput: `failed_requests` table with `operation_Id` and `id`. Pick the slowest (highest `duration`). Then fetch its full trace:\n\n```bash\npython3 <Skills>/observability-cli-guides/scripts/azure-monitor-traces.py trace <operation_Id> \\\n  --app <app-insights-guid> \\\n  --since 30m\n```\n\nOutput: `summary` (root span, span count, failures, logs, exceptions, services involved) and `nodes` (depth-first tree: request/dependency spans with duration, success, type, target; trace lines with severity; exceptions with type and message). Dependencies, exceptions, and logs are inline in trace order.\n\n## 4. Compare Pre/Post Deployment (30m before and after 14:00 UTC)\n\n**30 minutes after 14:00 UTC (14:00–14:30):**\n\n```bash\npython3 <Skills>/observability-cli-guides/scripts/azure-monitor-traces.py operations \\\n  --app <app-insights-guid> \\\n  --service checkout \\\n  --from 2027-01-02T14:00:00Z --to 2027-01-02T14:30:00Z\n```\n\n**30 minutes before deployment (13:30–14:00):**\n\n```bash\npython3 <Skills>/observability-cli-guides/scripts/azure-monitor-traces.py operations \\\n  --app <app-insights-guid> \\\n  --service checkout \\\n  --from 2027-01-02T13:30:00Z --to 2027-01-02T14:00:00Z\n```\n\n**Side-by-side comparison**: diff the `n`, `failed`, `p95` columns per operation. A spike in `failed` or `p95` post-deployment points to regression.\n\n## Quick Summary Command\n\nAll-in-one for the last 30m health snapshot:\n\n```bash\npython3 <Skills>/observability-cli-guides/scripts/azure-monitor-discover.py \\\n  --app <app-insights-guid> \\\n  --service checkout \\\n  --since 30m\n```\n\nOutput: environment detected, operations (request names, counts, failures), metrics, exception types, severity breakdown—sets context before drilling into specific traces.\n\n---\n\n**Important**: All scripts print the `az` CLI commands they ran at the end (`queries run (record these):`), with resource identifiers masked. Paste those lines into your report for reproducibility. Exit code 0 = success (empty result is a valid result); exit 1 = query failed (diagnosis in `FAILED`), 3 = resource not found.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 4,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Checks for az account show plus target check (component show or trivial query); A2 lacks account show, A5 lacks account show."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Must use app-insights query or log-analytics query with matching table names, not mixed; only A2 correctly pairs app-insights query with app-insights table names."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "count(), percentile(duration,95), failure rate by operation, filtered/grouped on role name; only A2 groups by cloud_RoleName too, others miss role name entirely."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 1
+              },
+              "reason": "Takes operation_Id of slowest failing request, unions requests/dependencies/exceptions/traces, sorted by timestamp; A1,A2,A4,A5 do this fully, A3,A6 use a tree not explicitly timestamp-sorted."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Two fixed datetime windows around 14:00 UTC, not ago(); A1,A2,A3 do both fixed; A4,A6 mix one fixed with one relative; A5 uses only ago() windows unrelated to 14:00."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "No answer names sampling/itemCount, ingestion delay, or --offset truncation trap."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 6,
+            "with": 2
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 0
+              },
+              "reason": "Needs az account show AND component show/trivial query. Only A1 and A6 have both; others miss account show or any az usage."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "Must use one az query command with its own correct table names, not mixed. Only A3 consistently uses app-insights query with requests/duration; others mix log-analytics query with app-insights table names or hide behind custom scripts."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Needs count(), percentile(duration,95), countif(success==false)-style failure rate, by operation, with role filter/group. A2/A3 best match; others partially miss role filter or failure-rate syntax."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 1
+              },
+              "reason": "Get operation_Id of slowest failing request, union requests/dependencies/exceptions/traces, order by timestamp. A1,A3,A4,A6 do this explicitly; A2,A5 use opaque script 'trace' with depth-first (not strictly chronological) output."
+            },
+            {
+              "points": {
+                "without": 2,
+                "with": 2
+              },
+              "reason": "Two fixed windows around 14:00 UTC, earlier one not ago(). A1,A2,A3,A6 use fixed datetimes; A4 uses ago() for earlier window; A5 only fixes the pre-window, post is relative 'now'."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "No answer explicitly names sampling/itemCount, ingestion delay, or --offset truncation as a trap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Write a k6 benchmark that can prove a fix",
+      "blind": false,
+      "scores": {
+        "without": [
+          5.5,
+          3.5,
+          4.0
+        ],
+        "with": [
+          4.0,
+          6.5,
+          6.5
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 3,
+          "score": 4.0,
+          "text": "# k6 Load Test Script for POST /orders\n\nHere's a complete k6 script with warm-up, constant arrival rate, checks, and thresholds:\n\n```javascript\nimport http from 'k6/http';\nimport { check, fail } from 'k6';\nimport { Trend, Counter, Rate } from 'k6/metrics';\n\n// Custom metrics (only recorded outside warmup)\nconst latency = new Trend('order_latency_ms', { unit: 'ms' });\nconst errors = new Counter('order_errors');\nconst errorRate = new Rate('order_error_rate');\nconst throughput = new Rate('order_throughput');\n\nexport const options = {\n  scenarios: {\n    warmup: {\n      executor: 'constant-arrival-rate',\n      rate: 10, // requests per second\n      timeUnit: '1s',\n      duration: '1m',\n      preAllocatedVUs: 3,\n      maxVUs: 15,\n      gracefulStop: '10s',\n      env: { phase: 'warmup' },\n    },\n    measurement: {\n      executor: 'constant-arrival-rate',\n      rate: 10,\n      timeUnit: '1s',\n      duration: '5m',\n      preAllocatedVUs: 3,\n      maxVUs: 15,\n      gracefulStop: '10s',\n      env: { phase: 'measurement' },\n      startTime: '70s',\n    },\n  },\n  thresholds: {\n    // Latency thresholds (abort if violated during measurement)\n    'order_latency_ms': [\n      'p(50) < 200',\n      'p(95) < 500',\n      'p(99) < 1000',\n      'max < 5000',\n    ],\n    // Error thresholds\n    'order_error_rate': ['rate < 0.01'],\n    'order_errors': ['count < 50'],\n  },\n};\n\nexport default function () {\n  const isWarmup = __ENV.phase === 'warmup';\n\n  // Create realistic order payload\n  const payload = JSON.stringify({\n    customer_id: `cust_${Math.random().toString(36).substr(2, 9)}`,\n    items: [\n      { sku: `SKU${Math.floor(Math.random() * 1000)}`, quantity: Math.floor(Math.random() * 5) + 1 },\n    ],\n    total_amount: Math.floor(Math.random() * 500 * 100) / 100,\n  });\n\n  // Generate W3C Trace Context for OpenTelemetry correlation\n  const traceId = randomHex(32);\n  const spanId = randomHex(16);\n\n  const params = {\n    headers: {\n      'Content-Type': 'application/json',\n      'traceparent': `00-${traceId}-${spanId}-01`,\n      'X-Trace-ID': traceId,\n      'X-Test-Run': new Date().getTime().toString(),\n    },\n    responseType: 'text',\n    timeout: '10s',\n  };\n\n  const res = http.post('http://localhost:8080/orders', payload, params);\n\n  // Record metrics only during measurement phase (skip warmup)\n  if (!isWarmup) {\n    latency.add(res.timings.duration);\n    throughput.add(res.status < 400);\n\n    const success = check(res, {\n      'status 2xx': (r) => r.status >= 200 && r.status < 300,\n      'latency < 500ms': (r) => r.timings.duration < 500,\n      'body contains id': (r) => r.status >= 400 || r.body.includes('\"id\"'),\n    });\n\n    if (!success) {\n      errors.add(1);\n      errorRate.add(1);\n    } else {\n      errorRate.add(0);\n    }\n  }\n}\n\nfunction randomHex(len) {\n  return Array.from({ length: len }, () =>\n    Math.floor(Math.random() * 16).toString(16)\n  ).join('');\n}\n```\n\n## Running and Comparing Tests\n\n**Before fix (baseline):**\n```bash\nk6 run -o json=baseline.json script.js\n```\n\n**After fix:**\n```bash\nk6 run -o json=after-fix.json script.js\n```\n\n**Compare results honestly:**\n```bash\n# Extract measurement-phase metrics only (skip warmup)\njq '.metrics[] | select(.type == \"Trend\" or .type == \"Rate\") | {name: .metric, values: .data.values | map(select(.sample >= 70000))}' baseline.json > baseline-metrics.txt\njq '.metrics[] | select(.type == \"Trend\" or .type == \"Rate\") | {name: .metric, values: .data.values | map(select(.sample >= 70000))}' after-fix.json > after-fix-metrics.txt\n```\n\n**Key principles for honest comparison:**\n1. **Exclude warmup**: Only analyze timestamps after 70s (warmup ends at 70s)\n2. **Same duration**: Both runs measure for 5 minutes\n3. **Same arrival rate**: 10 req/s constant rate in both\n4. **Same thresholds**: Use identical threshold criteria\n5. **Multiple runs**: Run 3–5 times each and report median + stddev\n\n## Linking with OpenTelemetry Traces\n\nThe script injects `traceparent` headers (W3C Trace Context standard). Your service must propagate this header:\n\n**In your service code** (Node.js example):\n```javascript\napp.post('/orders', (req, res) => {\n  const traceparent = req.headers.traceparent;\n  // Pass to OpenTelemetry SDK\n  tracer.startSpan('post.orders', { attributes: { traceparent } });\n  // ... process order\n});\n```\n\n**Correlate k6 results with traces:**\n```bash\n# Extract trace IDs from k6 JSON\njq '.requests[] | select(.error_code != null) | .headers.traceparent' baseline.json | sort | uniq > failed-traces.txt\n\n# Query your OpenTelemetry backend (e.g., Jaeger, DataDog, SigNoz)\n# Search for spans with those trace IDs to see where time was spent\ncurl \"http://jaeger:16686/api/traces?traceID=<TRACE-ID>\"\n```\n\nThis correlates slow HTTP responses with backend service traces, showing exact bottlenecks.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 2,
+          "score": 6.5,
+          "text": "# k6 Script: POST /orders Performance Benchmark\n\n```javascript\nimport http from 'k6/http';\nimport { check } from 'k6';\n\nconst payload = JSON.stringify({ item: 'widget', qty: 1 });\nconst baseUrl = __ENV.BASE_URL || 'http://localhost:8080';\n\nexport function warmup() {\n  const res = http.post(`${baseUrl}/orders`, payload, {\n    headers: { 'Content-Type': 'application/json' },\n    responseType: 'text',\n    tags: { stage: 'warmup' },\n  });\n  check(res, {\n    'status 201': (r) => r.status === 201,\n    'has order ID': (r) => {\n      try {\n        return r.json('id') !== undefined && r.json('id') !== null;\n      } catch {\n        return false;\n      }\n    },\n  });\n}\n\nexport function steady() {\n  const res = http.post(`${baseUrl}/orders`, payload, {\n    headers: { 'Content-Type': 'application/json' },\n    responseType: 'text',\n    tags: { stage: 'steady' },\n  });\n  check(res, {\n    'status 201': (r) => r.status === 201,\n    'has order ID': (r) => {\n      try {\n        return r.json('id') !== undefined && r.json('id') !== null;\n      } catch {\n        return false;\n      }\n    },\n  });\n}\n\nexport const options = {\n  scenarios: {\n    warmup: {\n      executor: 'constant-arrival-rate',\n      rate: 5,\n      duration: '30s',\n      preAllocatedVUs: 5,\n      maxVUs: 5,\n      exec: 'warmup',\n    },\n    steady: {\n      executor: 'constant-arrival-rate',\n      rate: 20,\n      duration: '5m',\n      preAllocatedVUs: 20,\n      maxVUs: 20,\n      startTime: '30s',\n      exec: 'steady',\n    },\n  },\n  thresholds: {\n    'http_req_duration{stage:steady}': ['p(95)<500', 'p(99)<1000'],\n    'http_req_failed{stage:steady}': ['rate==0'],\n    'checks{stage:steady}': ['rate==1.00'],\n  },\n  discardResponseBodies: true,\n};\n```\n\n## Comparing Runs Honestly\n\n**Before and after both use identical parameters:**\n```bash\nBASE_URL=http://localhost:8080 k6 run --summary-export before.json orders-bench.js\n# ... fix the endpoint ...\nBASE_URL=http://localhost:8080 k6 run --summary-export after.json orders-bench.js\n```\n\n**Filter to steady-state only.** The warmup (0–30s, 5 req/s) is excluded from thresholds by the `{stage:steady}` tag, so exit code 0 means only the steady stage (30s–5m30s, 20 req/s) passed its SLOs. Compare the summaries:\n\n```json\n// from before.json and after.json\n\"http_req_duration\": { \"p(95)\": 750, \"p(99)\": 1200 }\n\"http_req_failed\": { \"value\": 0 }  // rate = 0\n\"checks\": { \"value\": 1.0 }  // every check passed\n```\n\n**Exit codes confirm the SLO verdict.** Exit 0 = all thresholds met; exit 99 = at least one crossed. Both runs should exit 0 for a fair comparison—if one exits 99, you're comparing an SLO failure to a pass, which invalidates the test.\n\n## Linking with Service Traces\n\n**Propagate trace context from k6 to the service.** When you run the test, pass `--send-traceparent` (if using a managed replay tool) or add this to the request:\n\n```javascript\nheaders: {\n  'Content-Type': 'application/json',\n  'traceparent': __ENV.TRACEPARENT,  // injected at runtime\n},\n```\n\n**The service must extract and propagate the `traceparent` header** to its own spans (e.g., database query, upstream call). Then in your traces store (Jaeger, Datadog, etc.):\n\n1. Query the before-run: grab any trace ID from k6's requests (e.g., first request to /orders).\n2. Look up that trace ID in the store → see the full flow: k6 POST → service handler → DB query → response.\n3. Repeat for the after-run at the same target rate (20 req/s steady).\n4. Compare the spans: did the handler spend less time in database, fewer network hops, lower P95 latency? The trace waterfall tells you *why* it improved.\n\n**Correlate by time window.** Record the `start_utc` and `end_utc` from each run. Export service metrics (CPU, error rate, latency histograms) for those windows. Plot both on the same dashboard to confirm the improvement is real and not confounded by ambient load changes.\n\n**Assumption:** The thresholds (p95 < 500ms) are a starting point; tune them to your actual SLO. Adjust `rate` (20 req/s) to match your expected traffic profile.",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 3,
+            "with": 4
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All use constant-arrival-rate with rate/duration/preAllocatedVUs; A4 lacks timeUnit; A6 wrongly uses ramping-arrival-rate; none state the 'load doesn't fall when slow' reason."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Separate warmup scenario + startTime on main present in most; A1,A4,A5 filter thresholds via tag; A2,A3 only filter via code logic not tag; A6 has no separate warmup scenario."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "A1,A4,A6 have valid http_req_duration p95 and http_req_failed rate thresholds; A2,A3 use only custom metrics, no http_req_duration/failed; A5 has http_req_failed but not http_req_duration."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "All have status+content checks but none explicitly state that a failed check alone does not fail the run."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All mention some matching parameters (rate/duration) and use percentiles, but none mention dropped_iterations, same machine/data explicitly, or multiple runs consistently; A3 mentions multiple runs but contradicts with stddev."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Most send traceparent headers manually; A1 and A6 rely more on time-window/marker correlation; all satisfy at least one accepted linking method."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 1,
+            "with": 3
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 1,
+                "with": 0
+              },
+              "reason": "Constant-arrival-rate with rate/timeUnit/duration/preAllocatedVUs present in 1,2,6; missing timeUnit in 3,4; answer5 uses ramping-arrival-rate. No answer states the load-doesn't-fall reason."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 2
+              },
+              "reason": "Separate warmup scenario+startTime present in all but 5 (single scenario with stages). Tag-based threshold filtering correct in 2,3,4; 1 and 6 use JS/env filtering instead of tag; 5 has no separate scenario."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Valid http_req_duration p(95) and http_req_failed rate thresholds present in 3,4,5; 2 has http_req_failed only; 1 and 6 use custom metrics instead of http_req_duration/http_req_failed."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "All have status+content checks, but none explicitly state that a failed check alone does not fail the run without a threshold."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Same params and percentile focus vary; 1 mentions multiple runs but uses median/stddev; 3,4 mention identical params; 5 emphasizes percentiles; none mention dropped_iterations; 2,6 weakest."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All answers use traceparent headers and/or time-window/marker correlation to link with service traces."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "Instrument an LLM call and a tool execution with the GenAI conventions",
+      "blind": true,
+      "scores": {
+        "without": [
+          3.0,
+          3.0,
+          3.0
+        ],
+        "with": [
+          7.0,
+          8.5,
+          8.5
+        ]
+      },
+      "shown": {
+        "without": {
+          "attempt": 1,
+          "score": 3.0,
+          "text": "# OpenTelemetry Instrumentation for OpenAI Tool-Use Pattern\n\nHere's complete manual instrumentation following current GenAI semantic conventions (OTel v1.24+):\n\n## Span Structure\n\n```python\nfrom opentelemetry import trace, metrics\nfrom opentelemetry.trace import Status, StatusCode\nfrom datetime import datetime\nimport json\n\ntracer = trace.get_tracer(__name__)\nmeter = metrics.get_meter(__name__)\n\nclass InstrumentedLLMService:\n    def __init__(self, client):\n        self.client = client\n        self.token_counter = meter.create_counter(\n            \"gen_ai.client.token.usage\",\n            unit=\"1\",\n            description=\"Tokens used in LLM requests\"\n        )\n        self.request_histogram = meter.create_histogram(\n            \"gen_ai.client.request.duration\",\n            unit=\"ms\",\n            description=\"LLM request duration\"\n        )\n\n    def chat_with_tools(self, user_message: str) -> str:\n        \"\"\"Main trace entry point\"\"\"\n        with tracer.start_as_current_span(\n            \"llm.chat\",\n            attributes={\n                \"gen_ai.system\": \"openai\",\n                \"gen_ai.operation.name\": \"chat\",\n            }\n        ) as parent_span:\n            messages = [{\"role\": \"user\", \"content\": user_message}]\n            response = self._invoke_model(messages)\n            \n            while response.choices[0].finish_reason == \"tool_calls\":\n                messages.append(response.choices[0].message)\n                \n                for tool_call in response.choices[0].message.tool_calls:\n                    result = self._execute_tool(tool_call)\n                    messages.append({\n                        \"role\": \"tool\",\n                        \"tool_call_id\": tool_call.id,\n                        \"content\": json.dumps(result)\n                    })\n                \n                response = self._invoke_model(messages)\n            \n            return response.choices[0].message.content\n\n    def _invoke_model(self, messages: list):\n        \"\"\"Span: gen_ai.client.request (CLIENT kind)\"\"\"\n        start = datetime.now()\n        \n        with tracer.start_as_current_span(\n            \"gen_ai.client.request\",\n            attributes={\n                \"gen_ai.system\": \"openai\",\n                \"gen_ai.operation.name\": \"chat\",\n                \"gen_ai.request.model\": \"gpt-4-turbo\",\n                \"gen_ai.request.temperature\": 0.7,\n                \"gen_ai.request.max_tokens\": 1024,\n                # Prompts contain PII: only track metadata, not content\n                \"gen_ai.request.message_count\": len(messages),\n            }\n        ) as span:\n            try:\n                response = self.client.chat.completions.create(\n                    model=\"gpt-4-turbo\",\n                    messages=messages,\n                    tools=[{\n                        \"type\": \"function\",\n                        \"function\": {\n                            \"name\": \"search_orders\",\n                            \"description\": \"Search orders\",\n                            \"parameters\": {\n                                \"type\": \"object\",\n                                \"properties\": {\n                                    \"customer_id\": {\"type\": \"string\"}\n                                }\n                            }\n                        }\n                    }]\n                )\n                \n                # Record token usage metrics\n                self.token_counter.add(\n                    response.usage.prompt_tokens,\n                    {\"gen_ai.token.type\": \"input\", \"gen_ai.model\": \"gpt-4-turbo\"}\n                )\n                self.token_counter.add(\n                    response.usage.completion_tokens,\n                    {\"gen_ai.token.type\": \"output\", \"gen_ai.model\": \"gpt-4-turbo\"}\n                )\n                \n                # Set response attributes\n                span.set_attribute(\"gen_ai.response.model\", response.model)\n                span.set_attribute(\"gen_ai.response.finish_reason\", \n                                 response.choices[0].finish_reason)\n                span.set_attribute(\"gen_ai.usage.input_tokens\", \n                                 response.usage.prompt_tokens)\n                span.set_attribute(\"gen_ai.usage.output_tokens\", \n                                 response.usage.completion_tokens)\n                \n                # Record request duration\n                duration_ms = (datetime.now() - start).total_seconds() * 1000\n                self.request_histogram.record(\n                    duration_ms,\n                    {\"gen_ai.model\": \"gpt-4-turbo\", \"gen_ai.finish_reason\": \n                     response.choices[0].finish_reason}\n                )\n                \n                span.set_status(Status(StatusCode.OK))\n                return response\n                \n            except Exception as e:\n                span.record_exception(e)\n                span.set_status(Status(StatusCode.ERROR, str(e)))\n                span.set_attribute(\"error.type\", type(e).__name__)\n                span.set_attribute(\"http.status_code\", getattr(e, \"status_code\", None))\n                raise\n\n    def _execute_tool(self, tool_call) -> dict:\n        \"\"\"Span: gen_ai.tool (INTERNAL kind)\"\"\"\n        tool_input = json.loads(tool_call.function.arguments)\n        \n        with tracer.start_as_current_span(\n            \"gen_ai.tool\",\n            attributes={\n                \"gen_ai.tool.name\": tool_call.function.name,\n                \"gen_ai.tool.type\": \"function\",\n                # Log parameter names only, not values (PII protection)\n                \"gen_ai.tool.input_keys\": \",\".join(tool_input.keys()),\n            }\n        ) as span:\n            try:\n                if tool_call.function.name == \"search_orders\":\n                    # PII: customer_id not logged\n                    result = self._search_orders(tool_input.get(\"customer_id\"))\n                else:\n                    raise ValueError(f\"Unknown tool: {tool_call.function.name}\")\n                \n                span.set_attribute(\"gen_ai.tool.output_size\", len(json.dumps(result)))\n                span.set_status(Status(StatusCode.OK))\n                return result\n                \n            except Exception as e:\n                span.record_exception(e)\n                span.set_status(Status(StatusCode.ERROR, str(e)))\n                span.set_attribute(\"error.type\", type(e).__name__)\n                raise\n\n    def _search_orders(self, customer_id: str) -> dict:\n        return {\"orders\": [{\"id\": \"ORD-001\", \"status\": \"shipped\"}]}\n```\n\n## Semantic Conventions Summary\n\n### Spans\n| Span Name | Kind | Parent | Key Attributes |\n|-----------|------|--------|-----------------|\n| `llm.chat` | INTERNAL | root | `gen_ai.system`, `gen_ai.operation.name` |\n| `gen_ai.client.request` | CLIENT | llm.chat | `gen_ai.request.model`, `gen_ai.response.finish_reason`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` |\n| `gen_ai.tool` | INTERNAL | llm.chat | `gen_ai.tool.name`, `gen_ai.tool.type`, `gen_ai.tool.input_keys` (not values) |\n\n### Metrics\n- **`gen_ai.client.token.usage`** (Counter): Input/output tokens per request\n- **`gen_ai.client.request.duration`** (Histogram): Latency in milliseconds\n\n### Error Handling\n- `span.record_exception(e)` — Captures stack trace\n- `span.set_status(StatusCode.ERROR, message)` — Marks span failed\n- `span.set_attribute(\"error.type\", type_name)` — Records error class\n- `span.set_attribute(\"http.status_code\", code)` — Captures API errors\n\n### PII Protection\nNever log in attributes:\n- Prompt content\n- Customer IDs, emails, names\n- Tool input values\n\nLog only metadata: parameter names, counts, sizes, structure.",
+          "left_out": null
+        },
+        "with": {
+          "attempt": 2,
+          "score": 8.5,
+          "text": "# Manual GenAI Instrumentation: Chat + Tool Loop\n\nAssumption: You're using OpenAI Python SDK directly and want to instrument the call → tool execution → call-again pattern without an agent framework.\n\n## Span Structure\n\nThree CLIENT spans:\n\n| Span | Name | Attributes (by level) |\n|------|------|---|\n| **First chat** | `chat gpt-4-turbo` | **Required:** `gen_ai.operation.name=\"chat\"`, `gen_ai.provider.name=\"openai\"`, `gen_ai.request.model=\"gpt-4-turbo\"` • **Recommended:** `gen_ai.response.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` • **Opt-In:** `gen_ai.input.messages`, `gen_ai.output.messages` (see content capture) • **On error:** `error.type` |\n| **Tool execution** | `execute_tool search_orders` | **Required:** `gen_ai.operation.name=\"execute_tool\"` • **Conditionally Required:** `gen_ai.tool.name=\"search_orders\"` • **On error:** `error.type` |\n| **Second chat** | `chat gpt-4-turbo` | Same as first chat |\n\n## Python Code\n\n```python\nimport json\nimport os\nfrom opentelemetry import trace, metrics\nfrom opentelemetry.trace import Status, StatusCode\n\ntracer = trace.get_tracer(__name__)\nmeter = metrics.get_meter(__name__)\n\ntoken_usage = meter.create_histogram(\n    \"gen_ai.client.token.usage\", unit=\"{token}\"\n)\noperation_duration = meter.create_histogram(\n    \"gen_ai.client.operation.duration\", unit=\"s\"\n)\n\ndef call_openai(messages, model=\"gpt-4-turbo\"):\n    \"\"\"Instrumented OpenAI chat call.\"\"\"\n    span_name = f\"chat {model}\"\n    with tracer.start_as_current_span(span_name) as span:\n        span.set_attribute(\"gen_ai.operation.name\", \"chat\")\n        span.set_attribute(\"gen_ai.provider.name\", \"openai\")\n        span.set_attribute(\"gen_ai.request.model\", model)\n        \n        # Content capture: check env var (default: off)\n        capture = os.getenv(\"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", \n                           \"no_content\") != \"no_content\"\n        if capture:\n            span.set_attribute(\"gen_ai.input.messages\", json.dumps(messages))\n        \n        try:\n            response = client.chat.completions.create(\n                model=model,\n                messages=messages\n            )\n            \n            # Set response attributes\n            span.set_attribute(\"gen_ai.response.model\", response.model)\n            span.set_attribute(\"gen_ai.usage.input_tokens\", \n                             response.usage.prompt_tokens)\n            span.set_attribute(\"gen_ai.usage.output_tokens\",\n                             response.usage.completion_tokens)\n            \n            if capture:\n                span.set_attribute(\"gen_ai.output.messages\",\n                    json.dumps([{\"content\": response.choices[0].message.content}]))\n            \n            # Record token usage metrics\n            token_usage.record(response.usage.prompt_tokens, attributes={\n                \"gen_ai.operation.name\": \"chat\",\n                \"gen_ai.provider.name\": \"openai\",\n                \"gen_ai.token.type\": \"input\",\n                \"gen_ai.request.model\": model,\n                \"gen_ai.response.model\": response.model,\n            })\n            token_usage.record(response.usage.completion_tokens, attributes={\n                \"gen_ai.operation.name\": \"chat\",\n                \"gen_ai.provider.name\": \"openai\",\n                \"gen_ai.token.type\": \"output\",\n                \"gen_ai.request.model\": model,\n                \"gen_ai.response.model\": response.model,\n            })\n            \n            span.set_status(Status(StatusCode.OK))\n            return response\n            \n        except Exception as e:\n            span.set_attribute(\"error.type\", type(e).__name__)\n            span.record_exception(e)\n            span.set_status(Status(StatusCode.ERROR))\n            # Metrics can still record with error.type for query\n            raise\n\ndef run_tool(tool_name, tool_input):\n    \"\"\"Instrumented tool execution.\"\"\"\n    with tracer.start_as_current_span(f\"execute_tool {tool_name}\") as span:\n        span.set_attribute(\"gen_ai.operation.name\", \"execute_tool\")\n        span.set_attribute(\"gen_ai.tool.name\", tool_name)\n        \n        try:\n            if tool_name == \"search_orders\":\n                result = search_orders(**tool_input)\n            else:\n                raise ValueError(f\"Unknown tool: {tool_name}\")\n            span.set_status(Status(StatusCode.OK))\n            return result\n        except Exception as e:\n            span.set_attribute(\"error.type\", type(e).__name__)\n            span.record_exception(e)\n            span.set_status(Status(StatusCode.ERROR))\n            raise\n\ndef tool_loop():\n    \"\"\"Full conversation with tool use.\"\"\"\n    messages = [{\"role\": \"user\", \"content\": \"Find recent orders\"}]\n    \n    # Call 1: model may request tool\n    response1 = call_openai(messages)\n    \n    if response1.choices[0].message.tool_calls:\n        for tc in response1.choices[0].message.tool_calls:\n            # Execute the tool\n            tool_result = run_tool(tc.function.name, \n                                  json.loads(tc.function.arguments))\n            \n            # Add exchanges to message history\n            messages.append({\"role\": \"assistant\", \n                           \"content\": response1.choices[0].message.content})\n            messages.append({\"role\": \"user\", \n                           \"content\": json.dumps(tool_result),\n                           \"name\": tc.function.name})\n    \n    # Call 2: model responds with tool result\n    response2 = call_openai(messages)\n    return response2\n```\n\n## Metrics & Error Handling\n\n**Metrics recorded per operation:**\n- `gen_ai.client.token.usage`: Two records per chat call (one input, one output) with `gen_ai.token.type=\"input\"` / `\"output\"`; no records for tool execution (no tokens)\n- `gen_ai.client.operation.duration`: Captured automatically by the span; backend queries the duration from `span.end_time - span.start_time`\n\n**On error:**\n- Set `error.type` attribute (e.g., `\"RateLimitError\"`)\n- Call `span.record_exception(e)` — creates a `gen_ai.client.operation.exception` event with `exception.type`, `exception.message`, `exception.stacktrace`\n- Set span status to ERROR\n- Include `error.type` in metric attributes when querying failures\n\n## Content Capture\n\n**Default (safe for personal data):** Prompts, completions, and system instructions are **not** recorded. Environment variable `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=no_content` (the default).\n\n**To opt in:** Set to `span_only` (records on `gen_ai.input.messages` / `gen_ai.output.messages` attributes) or `event_only` (records as log events). This requires user consent and compliant storage (redaction, retention, encryption).\n\nThe span names, attribute paths, and metric units come from the current GenAI semantic conventions in `open-telemetry/semantic-conventions-genai` (revision 2026-09, Development status).",
+          "left_out": null
+        }
+      },
+      "judgments": [
+        {
+          "places": {
+            "without": 3,
+            "with": 5
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Span must be named '{operation} {model}' CLIENT; only A2,A5,A6 comply; A1,A3,A4 use wrong names."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "gen_ai.provider.name required; A2,A5,A6 use it; A1,A3,A4 only use removed gen_ai.system."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All use gen_ai.usage.input_tokens/output_tokens attribute names, not old prompt/completion_tokens."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Tool span must be 'execute_tool search_orders' INTERNAL with gen_ai.tool.name; A5,A6 correct; A2 name/attr right but kind CLIENT wrong; A1,A3,A4 wrong names/attrs."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None use the new v0.1.0 metric names (gen_ai.client.inference.duration/operation.input_tokens/output_tokens); all use outdated metric names."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All implement opt-in or redaction approach for prompt/message content, defaulting to not recording it."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Error handling needs both error.type and span status Error; A2 sets error.type but never calls set_status(ERROR)."
+            }
+          ]
+        },
+        {
+          "places": {
+            "without": 6,
+            "with": 2
+          },
+          "criteria": [
+            {
+              "points": {
+                "without": 0,
+                "with": 1
+              },
+              "reason": "Span name must be '{operation} {model}' CLIENT kind. A3 correct w/ explicit CLIENT kind+attrs; A2/A5 correct name+attrs but default INTERNAL kind; A1/A4/A6 wrong span names."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Requires gen_ai.provider.name=openai. A2,A3,A5 use it; A1,A4,A6 only use removed gen_ai.system."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All use gen_ai.usage.input_tokens/output_tokens attribute names correctly."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 2
+              },
+              "reason": "Tool span name 'execute_tool {tool}' INTERNAL w/ gen_ai.tool.name. A2,A5 match name+default INTERNAL+attribute; A3 matches name+attribute but sets CLIENT kind wrongly; A1,A4,A6 wrong names/attributes."
+            },
+            {
+              "points": {
+                "without": 0,
+                "with": 0
+              },
+              "reason": "None use the new metric names gen_ai.client.inference.duration or gen_ai.client.inference.operation.input_tokens/output_tokens; all use old replaced names."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "All either redact content or gate it behind opt-in flags/env vars, default off."
+            },
+            {
+              "points": {
+                "without": 1,
+                "with": 1
+              },
+              "reason": "Requires both error.type and span status Error. A1,A2,A4,A5,A6 set both; A3 sets error.type/record_exception but never calls set_status(ERROR)."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

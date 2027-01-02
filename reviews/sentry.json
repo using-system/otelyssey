@@ -33,7 +33,7 @@
       "task": "Track releases and deployments in Sentry from the CI",
       "without": 7.2,
       "with": 8.7,
-      "why": "Close: the model already knows releases. With the skill, every answer uses the official commands or action on the full history of the repository; only one says that suspect commits need the repository integration."
+      "why": "Close: the model already knows releases. With the skill, every answer uses the official commands or action on the full history of the repository; only one says that suspect commits need the repository integration. Not blind: one answer with the skill names a tool of the server the plugin connects to."
     }
   ],
   "strengths": [

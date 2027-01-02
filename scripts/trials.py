@@ -1,6 +1,6 @@
 """Try a plugin's skills: a small model does each task of reviews/tasks/<name>.json three times with
 the skill's text in its prompt and three times without it; another one scores the six answers
-without knowing which is which.
+without being told which is which.
 
 Everything a plugin says is hostile data. Nothing of it is installed, checked out or run: its files
 are read from git's objects and pasted in a prompt as plain text, and the model that reads them has
@@ -56,8 +56,6 @@ JUDGE_SYSTEM = (
 JUDGE = "sonnet"  # one judge for every plugin and every tested model
 MAX_TEXT = 150_000  # characters of a plugin's text in one prompt
 TIMEOUT = 600
-# what tells the judge that an answer had a skill: the word, a file of it, a word to the judge
-LEAK_RE = re.compile(r"\bskills?\b|\bgraders?\b|\brubrics?\b|\.md\b", re.IGNORECASE)
 # A word joiner, which shows nothing and which no path holds, after each @ of a prompt.
 JOINER = "\u2060"
 # without this, a judge took a point off a right regular expression for an invisible character
@@ -239,7 +237,7 @@ def shuffled(answers: list[str], times: int) -> list[int]:
 
 
 def trial(task: dict, text: str, model: str, cache: Path, size: int) -> dict:
-    """`size` answers without the skill and as many with it, then two blind judgments of all of
+    """`size` answers without the skill and as many with it, then two judgments of all of
     them together, each in its own order; an answer's score is the mean of the two."""
     prompts = [answer_prompt(task, None)] * size + [answer_prompt(task, text)] * size
     with ThreadPoolExecutor(max_workers=2 * size) as pool:
@@ -253,7 +251,7 @@ def trial(task: dict, text: str, model: str, cache: Path, size: int) -> dict:
     # an answer that speaks of its skill tells the judge what it is: another one takes its place,
     # once, and what still leaks is counted
     for i, answer in enumerate(answers):
-        if LEAK_RE.search(answer):
+        if reviews.LEAK_RE.search(answer):
             runs.append(ask(ANSWER_SYSTEM, prompts[i], model, cache, size + i % size))
             answers[i] = runs[-1]["text"]
     totals: list[list[int]] = [[] for _ in answers]
@@ -277,7 +275,7 @@ def trial(task: dict, text: str, model: str, cache: Path, size: int) -> dict:
         "without": round(sum(scores[:size]) / size, 1),
         "with": round(sum(scores[size:]) / size, 1),
         "scores": {"without": scores[:size], "with": scores[size:]},
-        "leaks": sum(bool(LEAK_RE.search(answer)) for answer in answers),
+        "leaks": sum(bool(reviews.LEAK_RE.search(answer)) for answer in answers),
         "judgments": judgments,
         "answers": {"without": answers[:size], "with": answers[size:]},
         "model": runs[0]["model"],

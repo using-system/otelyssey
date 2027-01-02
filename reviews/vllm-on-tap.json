@@ -21,19 +21,19 @@
       "task": "Serve a model with vLLM with an API key and its traces over OTLP",
       "without": 5.3,
       "with": 9.0,
-      "why": "With the skill, every answer sets --otlp-traces-endpoint, the flag that turns the traces on, and gets the HTTP variant right. Without it, all three rely on environment variables that do not enable them."
+      "why": "With the skill, every answer sets --otlp-traces-endpoint, the flag that turns the traces on, and gets the HTTP variant right. Without it, all three rely on environment variables that do not enable them. Not blind: two answers with it carry the plugin's own names."
     },
     {
       "task": "Run vLLM on a serverless GPU in Azure Container Apps",
       "without": 5.5,
       "with": 7.5,
-      "why": "With the skill, every answer creates the GPU workload profile; none does without it. But the plugin keeps one replica on, and two of the three answers with it lose the scaling to zero the task asked for."
+      "why": "With the skill, every answer creates the GPU workload profile; none does without it. But the plugin keeps one replica on, and two of the three answers with it lose the scaling to zero the task asked for. Not blind: all three carry the plugin's own names."
     },
     {
       "task": "Fix a vLLM that runs out of memory at start on a 24 GB GPU",
       "without": 6.2,
       "with": 7.8,
-      "why": "Close to the noise: the model already knows how to lower the context length. With the skill, the three answers agree on a length that fits; without it, one of the three contradicts itself on it. None, with or without it, names the risk of giving vLLM almost all the memory."
+      "why": "Close to the noise: the model already knows how to lower the context length. With the skill, the three answers agree on a length that fits; without it, one of the three contradicts itself on it. None, with or without it, names the risk of giving vLLM almost all the memory. Not blind: one answer with it carries a name of the plugin's own."
     }
   ],
   "strengths": [
