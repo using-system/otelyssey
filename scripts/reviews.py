@@ -30,8 +30,9 @@ METHODS = ("with-without", "read-only")
 RATINGS = ("usefulness", "accuracy", "clarity", "setup")
 TRIAL = ("task", "without", "with", "why")
 # usefulness is measured, never judged: from 1, one more for each of these mean gains reached.
-# A useless text gained 0.9 in the method's control: below 1.5 points, nothing is shown.
-GAINS = (-0.5, 1.5, 3, 4.5)
+# A useless text gained 0.9 in the method's control, and a mean gain over three tasks moves by 1.0
+# to 1.3 by itself (two standard errors): under 2 points nothing is shown, and a loss counts from 1.
+GAINS = (-1, 2, 3, 4.5)
 TASK = ("task", "prompt", "files", "rubric", "facts", "sources")
 # how long each text may be, in characters, and how many entries a list may have
 LENGTHS = {"verdict": 300, "best_for": 200, "task": 160, "why": 400, "entry": 300}

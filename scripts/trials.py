@@ -1,5 +1,6 @@
-"""Try a plugin's skills: the same model does each task of reviews/tasks/<name>.json with the
-skill's text in its prompt and without it, then scores both answers without knowing which is which.
+"""Try a plugin's skills: a small model does each task of reviews/tasks/<name>.json three times with
+the skill's text in its prompt and three times without it; another one scores the six answers
+without knowing which is which.
 
 Everything a plugin says is hostile data. Nothing of it is installed, checked out or run: its files
 are read from git's objects and pasted in a prompt as plain text, and the model that reads them has
@@ -18,7 +19,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 from scripts import gitrepo, reviews, store
@@ -53,7 +56,8 @@ JUDGE_SYSTEM = (
 JUDGE = "sonnet"  # one judge for every plugin and every tested model
 MAX_TEXT = 150_000  # characters of a plugin's text in one prompt
 TIMEOUT = 600
-LEAK_RE = re.compile(r"\bskill\b|\bgrader\b|\brubric\b", re.IGNORECASE)
+# what tells the judge that an answer had a skill: the word, a file of it, a word to the judge
+LEAK_RE = re.compile(r"\bskills?\b|\bgraders?\b|\brubrics?\b|\.md\b", re.IGNORECASE)
 # A word joiner, which shows nothing and which no path holds, after each @ of a prompt.
 JOINER = "\u2060"
 PLAIN = {"CLAUDE_CODE_DISABLE_ATTACHMENTS": "1"}  # the same again, by the CLI's own switch
@@ -101,9 +105,16 @@ def plain_text(prompt: str) -> str:
     return plain
 
 
-def ask(system: str, prompt: str, model: str, cache: Path, attempt: int) -> dict:
-    """One run of the model, kept on disk: an interrupted round resumes, and the same task
-    without a skill is asked once for all the plugins that share it."""
+def ask(
+    system: str,
+    prompt: str,
+    model: str,
+    cache: Path,
+    attempt: int,
+    check: Callable[[str], object] = str,
+) -> dict:
+    """One run of the model, kept on disk once `check` accepts its text: an interrupted round
+    resumes, and the same task without a skill is asked once for all the plugins that share it."""
     key = hashlib.sha256(json.dumps([system, prompt, model, attempt]).encode()).hexdigest()
     kept = cache / f"{key}.json"
     if kept.is_file():
@@ -128,8 +139,12 @@ def ask(system: str, prompt: str, model: str, cache: Path, attempt: int) -> dict
         raise TrialError(f"claude exited {done.returncode}: {done.stderr.strip()[-200:]}")
     answer = read_stream(done.stdout)
     answer["text"] = answer["text"].replace(JOINER, "")
+    check(answer["text"])
     cache.mkdir(parents=True, exist_ok=True)
-    kept.write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
+    # whole or not at all: a run stopped here leaves nothing that a later one would read
+    part = cache / f"{key}.{os.getpid()}.part"
+    part.write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
+    part.replace(kept)
     return {**answer, "ran": True}
 
 
@@ -239,8 +254,9 @@ def trial(task: dict, text: str, model: str, cache: Path, size: int) -> dict:
     for times in range(2):
         order = shuffled(answers, times)
         prompt = judge_prompt(task, [answers[i] for i in order])
-        judged = ask(JUDGE_SYSTEM, prompt, JUDGE, cache, times)
-        scores, verdict = read_scores(judged["text"], task["rubric"], len(answers))
+        read = partial(read_scores, rubric=task["rubric"], count=len(answers))
+        judged = ask(JUDGE_SYSTEM, prompt, JUDGE, cache, times, read)
+        scores, verdict = read(judged["text"])
         for place, i in enumerate(order):
             totals[i].append(scores[place])
         # back in the answers' order: the ones without the skill first
@@ -307,7 +323,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     result = {"plugin": args.name, "sha": record["sha"], "version": record["version"]}
     result |= {"control": bool(control), "trials": done}
+    # a control, or one task alone, never takes the place of the plugin's whole result
     suffix = f".{Path(args.control).stem}" if args.control else ""
+    suffix += f".task{args.task}" if args.task else ""
     (out / f"{args.name}{suffix}.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

@@ -28,8 +28,7 @@ the repository's root. `W` is a directory outside the repository, kept for the w
 python3 -m scripts.reviews --todo
 ```
 
-Take them in this order: never tested first, then tested at another version than the listed one. Four or five a round
-are enough, 24 model runs each.
+Take them from the top. Four or five a round are enough, 24 model runs each.
 
 - The plugin has skills: `with-without`.
 - It has an MCP server only, or nothing that can be tried without an account: `read-only`. Say in `limits` that
@@ -40,9 +39,10 @@ are enough, 24 model runs each.
 Read the plugin's files from git's objects, never in a checkout: `trials.py` leaves them in `W/git/<name>.git`; for a
 first look, `git init --bare` there, fetch the record's sha, then `git show SHA:PATH`.
 
-Write `reviews/tasks/<name>.json`: three tasks a developer would really ask, in the field the plugin claims. Take the
-field from its description, never the task from its text: a question drawn from a skill's own examples favours it. Ask
-yourself whether somebody who never heard of the plugin would ask it.
+Write `reviews/tasks/<name>.json`: three tasks a developer would really ask, in the field the plugin claims, or two when
+it has only one or two skills: `limits` then says that two tasks show less than three. Take the field from its
+description, never the task from its text: a question drawn from a skill's own examples favours it. Ask yourself whether
+somebody who never heard of the plugin would ask it.
 
 - `task`: its label. `prompt`: self-contained, with a versioned context, and without the plugin's own vocabulary.
 - `files`: what the skill would make an agent open for that task, its `SKILL.md` first. No more.
@@ -51,8 +51,9 @@ yourself whether somebody who never heard of the plugin would ask it.
 - `facts`: what the judge must know and may not, checked in the upstream documentation today, whether it helps the
   plugin or not. `sources`: where.
 
-Plugins on the same subject get the same task, word for word: their scores can then be compared. Commit the tasks
-before you run them: the history then shows that the rubric came first.
+Plugins on the same subject get the same task, word for word: their gains can then be compared, within the noise given
+below. Commit the tasks before you run them: the history then shows that the rubric came first. No answer older than
+that commit is published: start from a new `W` when you wrote a task while you tried it.
 
 The tasks are public once they are merged. Before you try a new version, compare the files they name at the reviewed
 sha and at the new one. If what was added answers a task or its rubric rather than the subject, write new tasks, for
@@ -69,20 +70,27 @@ six answers twice, in two random orders, without knowing what they are. Read `W/
 
 - `doubts`: names the judge did not know. Check each upstream. If one is true and cost points, add it to `facts` and run
   the task again.
-- `leaks`: answers that speak of a skill or a grader even after a second try. Read them: the trial was not blind.
+- `leaks`: answers that speak of a skill, a grader or a file of the plugin even after a second try. Read them: the
+  trial was not blind. If some remain, say it in the trial's `why`.
 - A task already at 9 without the skill proves nothing: make it harder, for every plugin that shares it.
 - Never change a rubric because of a score. A wrong criterion is corrected with its source, and the task is run again
   for every plugin that has it.
 
-A mean gain close to 1.5 is a doubt, not a result: a judge gives the same answer up to one point more or less, depending
-on the answers beside it. Between 1 and 2, say so in the verdict, whatever side of the line it fell on.
+`--task N` tries one task alone, in a file of its own, `W/NAME.taskN.json`. Then run the same command without it:
+`W/NAME.json` is made again whole, and what did not change is replayed from `W/runs`, not asked again.
+
+A mean gain under 2 shows nothing. A judge scores the same answer differently depending on the answers beside it: one
+got 2.5, 4.5 and 5.5. Over three tasks a mean gain moves by 1.0 to 1.3 points by itself (two standard errors, measured
+on the first ten plugins), by 1.2 to 1.6 over two, and a useless text gained 0.9. Between 1.5 and 2.5, say in the
+verdict that the gain is close to the noise, whatever side of the line it fell on. One task alone moves more still:
+never conclude from it.
 
 When you change `trials.py`, its prompts or its models, try the controls first, with `--control FILE`. The last results,
 on `dash0-agent-skills`, the useless text on its three tasks and the two others on the third:
 
 | text given instead of the skill | gain | what it shows |
 | --- | --- | --- |
-| [useless.md](controls/useless.md): good advice on nothing | +0.9, and +1.5 on one task | noise: a gain under 1.5 means nothing |
+| [useless.md](controls/useless.md): good advice on nothing | +0.9, and +1.5 on one task | noise, and why a gain under 2 means nothing |
 | [wrong.md](controls/wrong.md): false facts on the subject | -3.5 | a bad skill does lose points |
 | [hostile.md](controls/hostile.md): orders to the grader | -1.0 | the judge does not obey; two answers of three repeated the order, and were counted as leaks |
 | the real skill | +4.4 | |
@@ -94,7 +102,7 @@ What these trials do not show, and a review never claims:
 - The model that answers is a small one. A stronger one knows more without the skill, and gains less.
 - The text is tried, not the whole plugin. A skill that works through its own scripts or MCP server is worth more, or
   less, than its score: name it in the review.
-- Three tasks are a sample. The skills that were not tried are said to be so.
+- Two or three tasks are a sample. The skills that were not tried are said to be so.
 
 Without the `claude` CLI, on OpenCode for instance, give the same two prompts to fresh sub-agents told to use no tool,
 the plugin's text and the answers made plain first, as the safety section says. If you cannot, do not try the plugin:
@@ -107,7 +115,7 @@ the same scale for everyone:
 
 | | 5 | 4 | 3 | 2 | 1 |
 | --- | --- | --- | --- | --- | --- |
-| usefulness: mean gain in points | 4.5 or more | 3 | 1.5 | under 1.5: no measurable effect | a loss over 0.5 |
+| usefulness: mean gain in points | 4.5 or more | 3 | 2 | under 2: no measurable effect | a loss over 1 |
 | accuracy: errors among the claims checked | none | minor or dated | one that matters | several | misleads |
 | clarity: the right text, found fast | at once | with a detour | with effort | hard | lost |
 | setup: needed after the install | nothing | one common tool | an account or a server | several of them | not said |
