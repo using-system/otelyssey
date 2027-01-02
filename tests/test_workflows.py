@@ -246,3 +246,31 @@ def test_the_admission_compares_again_before_it_writes_to_the_store():
     condition = re.search(r"if: failure\(\) && \((.*)\)\n", steps[restart]).group(1)
     watched = re.findall(r"steps\.(\w+)\.outcome == 'failure'", condition)
     assert watched == ["record", "close"] and "id: close\n" in steps[again]
+
+
+@pytest.mark.parametrize(
+    ("ci", "refusals", "code", "tries"),
+    [(0, 0, 0, 1), (0, 2, 0, 3), (0, 9, 1, 6), (1, 0, 1, 0)],
+)
+def test_the_admission_tries_a_refused_merge_again(tmp_path: Path, ci, refusals, code, tries):
+    """A few times, always for the same commit, and never without ci."""
+    step = jobs("admission.yml")["admit"].split("- name: Wait for the required checks")[1]
+    script = textwrap.dedent(step.split("        run: |\n")[1].split("      - name: ")[0])
+    log = tmp_path / "log"
+    gh = f"""#!/bin/sh
+        [ "$2" = checks ] && exit {ci}
+        echo "gh $*" >> "{log}"
+        [ "$(grep -c '^gh' "{log}")" -gt {refusals} ]
+        """
+    sleep = f"""#!/bin/sh
+        echo sleep >> "{log}"
+        """
+    for name, text in {"gh": gh, "sleep": sleep if not ci else "#!/bin/sh\n"}.items():
+        (tmp_path / name).write_text(textwrap.dedent(text))
+        (tmp_path / name).chmod(0o755)
+    log.touch()
+    path = f"{tmp_path}{os.pathsep}{os.environ['PATH']}"
+    env = {**os.environ, "PATH": path, "PR_URL": "the-pr", "HEAD_SHA": "a" * 40}
+    assert subprocess.run(["bash", "-e", "-c", script], env=env).returncode == code
+    merge = f"gh pr merge the-pr --squash --delete-branch --match-head-commit {'a' * 40}"
+    assert log.read_text().splitlines() == ([merge, "sleep"] * tries)[:-1]

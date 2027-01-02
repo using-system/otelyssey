@@ -174,8 +174,15 @@ jobs:
             sleep 10
           done
           gh pr checks "$PR_URL" --watch --fail-fast --required
-          # --match-head-commit: the merge is refused when the head moved after the guards ran
-          gh pr merge "$PR_URL" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+          # --match-head-commit: the merge is refused when the head moved after the guards ran.
+          # Six tries: for a moment after ci passed, GitHub may still refuse it as not passed. One
+          # that merged though its answer was lost is none the worse: gh exits 0 on a merged one
+          tries=1
+          until gh pr merge "$PR_URL" --squash --delete-branch --match-head-commit "$HEAD_SHA"; do
+            [ "$tries" -lt 6 ] || exit 1
+            tries=$((tries + 1))
+            sleep 10
+          done
       - name: Canonical record, rebuilt artifacts, pushed to main
         run: |
           git checkout main
